@@ -389,7 +389,7 @@
             <div class="flex flex-col gap-1.5">
               <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Ejemplos en 1 toque:</span>
               ${examples.map(ex => `
-                <button onclick="analyzeVoiceTextInput('${esc(ex)}')" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left text-[11px] font-semibold text-on-surface-variant">«${esc(ex)}»</button>
+                <button data-act="analyze-voice-example" data-example="${esc(ex)}" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left text-[11px] font-semibold text-on-surface-variant">«${esc(ex)}»</button>
               `).join('')}
             </div>
           ` : `

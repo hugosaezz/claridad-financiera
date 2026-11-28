@@ -1821,11 +1821,11 @@
       }
 
       const sectionNames = {
-        inicio: 'Inicio',
-        gastos: 'Todos los movimientos',
-        cuentas: 'Social · Deudas y Grupos',
-        analitica: 'Stats y Analítica',
-        ajustes: 'Yo y Ajustes'
+        inicio: 'Bolsillo',
+        gastos: 'Movimientos',
+        cuentas: 'Grupos · P2P',
+        analitica: 'Plan',
+        ajustes: 'Más'
       };
       if (subEl) subEl.textContent = sectionNames[activeMainView] || 'Claridad Financiera';
 
@@ -1915,3 +1915,123 @@
         window._spotifyAutoChargeBusy = false;
       }
     }
+
+    // ============================================================================
+    // 7B. CENTRALIZED SAFE EVENT DELEGATION (Zero Inline String Interpolation XSS)
+    // ============================================================================
+    let safeDelegationBound = false;
+    function initSafeEventDelegation() {
+      if (safeDelegationBound || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+      safeDelegationBound = true;
+
+      document.addEventListener('click', (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+        if (!el) return;
+        const act = el.dataset.act;
+        if (!act) return;
+
+        switch (act) {
+          case 'whatsapp-claim':
+            sendIndividualWhatsAppClaim(el.dataset.person || '', Number(el.dataset.amount || 0), el.dataset.note || '');
+            break;
+          case 'submit-cloud-pay':
+            submitCloudPayment(Number(el.dataset.userId), el.dataset.userName || 'Miembro', el.dataset.groupName || 'Grupo');
+            break;
+          case 'remove-group-member':
+            closeUniversalModal();
+            removeMemberFromCurrentGroup(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'copy-sensitive':
+            copySensitiveToClipboard(el.dataset.text || '', el.dataset.label || 'Dato');
+            break;
+          case 'share-native':
+            shareTextNatively(el.dataset.title || 'Recordatorio Bizum', el.dataset.text || '');
+            break;
+          case 'send-reminder':
+            if (el.dataset.closeModal === '1') closeUniversalModal();
+            sendConfigurableReminder(el.dataset.person || '', Number(el.dataset.cents || 0), el.dataset.tone || 'suave');
+            break;
+          case 'accept-detected-sub':
+            acceptDetectedSubscription(el.dataset.alertId || '', el.dataset.merchant || '', Number(el.dataset.cents || 0), el.dataset.cat || 'susc', Number(el.dataset.day || 1));
+            break;
+          case 'coach-prompt':
+            sendCoachChatPrompt(el.dataset.prompt || '');
+            break;
+          case 'split-toggle-item-person':
+            haptic('selection');
+            toggleSmartSplitItemPerson(el.dataset.itemId || '', el.dataset.person || '');
+            break;
+          case 'split-share-delta': {
+            const person = el.dataset.person || '';
+            const delta = Number(el.dataset.delta || 0);
+            if (typeof smartSplitState !== 'undefined' && smartSplitState) {
+              pushSmartSplitUndo();
+              smartSplitState.sharesInputs[person] = Math.max(0, Number(smartSplitState.sharesInputs[person] || 1) + delta);
+              renderSmartSplitModal();
+            }
+            break;
+          }
+          case 'split-remove-person':
+            removeSmartSplitParticipant(el.dataset.person || '');
+            break;
+          case 'record-group-settlement':
+            recordGroupSettlement(el.dataset.groupId || '', el.dataset.from || '', el.dataset.to || '', Number(el.dataset.cents || 0));
+            break;
+          case 'settle-all-person':
+            settleAllWithPerson(el.dataset.person || '');
+            break;
+          case 'disconnect-bank':
+            if (confirm(`¿Desconectar ${el.dataset.bankName || 'este banco'}? Se conservará tu historial importado.`)) {
+              disconnectBankConnection(el.dataset.connId || '', true);
+            }
+            break;
+          case 'delete-voice-synonym':
+            if (S && S.voiceSynonyms) {
+              delete S.voiceSynonyms[el.dataset.kw || ''];
+              saveLocalState(false);
+              renderAjustesView();
+            }
+            break;
+          case 'cloud-user-details':
+            openCloudUserDetailsModal(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'indiv-charge-modal':
+            openIndivChargeModal(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'cloud-pay-modal':
+            if (el.dataset.groupId) changeSupabaseGroup(el.dataset.groupId);
+            openCloudPaymentModal(Number(el.dataset.userId), el.dataset.userName || '', Number(el.dataset.deuda || 0));
+            break;
+          case 'bizum-claim-modal':
+            openBizumClaimModal(el.dataset.person || '', Number(el.dataset.amount || 0), el.dataset.concept || 'Grupo');
+            break;
+          case 'undo-cloud-action':
+            undoLastCloudAction(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'person-timeline':
+            openPersonSocialTimelineModal(el.dataset.person || '');
+            break;
+          case 'analyze-voice-example':
+            analyzeVoiceTextInput(el.dataset.example || '');
+            break;
+          default:
+            break;
+        }
+      });
+
+      document.addEventListener('change', (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-change-act]') : null;
+        if (!el) return;
+        const act = el.dataset.changeAct;
+        if (act === 'split-exact-input' && typeof smartSplitState !== 'undefined' && smartSplitState) {
+          pushSmartSplitUndo();
+          smartSplitState.exactInputs[el.dataset.person || ''] = el.value;
+          renderSmartSplitModal();
+        } else if (act === 'split-percent-input' && typeof smartSplitState !== 'undefined' && smartSplitState) {
+          pushSmartSplitUndo();
+          smartSplitState.percentInputs[el.dataset.person || ''] = Number(el.value);
+          renderSmartSplitModal();
+        }
+      });
+    }
+    if (typeof document !== 'undefined') initSafeEventDelegation();

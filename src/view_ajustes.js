@@ -780,7 +780,7 @@
                           <span class="text-on-surface-variant">${c.lastSyncedAt ? `Últ. sync: ${new Date(c.lastSyncedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Pendiente de sync'}</span>
                           <div class="flex items-center gap-2">
                             <button onclick="syncBankConnection('${c.id}')" class="font-extrabold text-primary hover:underline">Sincronizar</button>
-                            <button onclick="if(confirm('¿Desconectar ${esc(c.bankName)}? Se conservará tu historial importado.')) disconnectBankConnection('${c.id}', true)" class="font-bold text-tertiary hover:underline">Desconectar</button>
+                            <button data-act="disconnect-bank" data-conn-id="${esc(c.id)}" data-bank-name="${esc(c.bankName)}" class="font-bold text-tertiary hover:underline">Desconectar</button>
                           </div>
                         </div>
                       </div>`;
@@ -848,7 +848,7 @@
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                           ${a.type === 'recurring_candidate' ? `
-                            <button onclick="acceptDetectedSubscription('${a.id}', '${esc(a.merchant)}', ${a.amount_cents}, '${a.cat}', ${a.day})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-[11px] font-extrabold active-scale">Añadir fija</button>
+                            <button data-act="accept-detected-sub" data-alert-id="${esc(a.id)}" data-merchant="${esc(a.merchant)}" data-cents="${a.amount_cents}" data-cat="${esc(a.cat)}" data-day="${a.day}" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-[11px] font-extrabold active-scale">Añadir fija</button>
                           ` : ''}
                           ${a.type === 'salary_503020' ? `
                             <button onclick="applySalary503020Plan('${a.id}', ${a.salary_cents})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-[11px] font-extrabold active-scale">Aplicar 50/30/20</button>
@@ -951,7 +951,7 @@
                   ${voiceSyns.map(([kw, catId]) => `
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/35 text-[11px] font-bold text-on-surface">
                       «${esc(kw)}» → <span class="text-primary">${esc(catById(catId).name)}</span>
-                      <button onclick="delete S.voiceSynonyms['${esc(kw)}']; saveLocalState(false); renderAjustesView()" class="text-outline hover:text-tertiary">×</button>
+                      <button data-act="delete-voice-synonym" data-kw="${esc(kw)}" class="text-outline hover:text-tertiary">×</button>
                     </span>
                   `).join('')}
                 </div>

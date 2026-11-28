@@ -34,7 +34,7 @@ def main():
         for m in re.finditer(r"<script(?:\s+[^>]*)?>([\s\S]*?)</script>", html)
         if m.group(1).strip()
     ]
-    assert len(scripts) >= 3, f"Expected >=3 script blocks, found {len(scripts)}"
+    assert len(scripts) >= 2, f"Expected >=2 script blocks, found {len(scripts)}"
 
     # 1. Syntax check every script block in index.html
     for idx, code in enumerate(scripts):
@@ -88,7 +88,7 @@ globalThis.clearTimeout = () => {};
 globalThis.setInterval = () => 1;
 globalThis.clearInterval = () => {};
 let lastToastMsg = '';
-""" + scripts[1] + "\n" + scripts[2] + r"""
+""" + scripts[-2] + "\n" + scripts[-1] + r"""
 // Override showToast for test inspection
 showToast = (m) => { lastToastMsg = String(m || ''); };
 
@@ -623,7 +623,25 @@ assert(stRes.days === 8, 'Streak breaks after weekly graces + 2 freezes (expecte
     print(out)
     assert "ASYNC_SUITES_OK" in out, "Async test suite did not finish cleanly"
 
-    # 3b. Validate manifest.json PWA share_target & shortcuts
+    # 3b. Phase 2 UI/UX & Security Static Checks (Zero Tailwind CDN, Zero inline XSS, Liquid Glass 4-Tab Nav)
+    assert "cdn.tailwindcss.com" not in html, "Runtime Tailwind CDN must be removed from index.html"
+    assert "tabular-nums" in html, "tabular-nums typography must be present in index.html"
+    assert "@media (prefers-reduced-transparency: reduce)" in html, "prefers-reduced-transparency fallback missing"
+    assert "@media (prefers-reduced-motion: reduce)" in html, "prefers-reduced-motion fallback missing"
+    for tab_label in ("Bolsillo", "Plan", "Grupos", "Más"):
+        assert tab_label in html, f"4-tab navigation label missing: {tab_label}"
+    assert 'id="fab-add-btn"' in html and 'id="qa-amount"' in html, "Independent '+' Quick-Add FAB and Bottom Sheet missing"
+
+    vuln_inline = []
+    for fp in (ROOT / "src").glob("*"):
+        if fp.is_file():
+            for ln, line in enumerate(fp.read_text(encoding="utf-8").splitlines(), 1):
+                if re.search(r'on(?:click|change|input|submit|keypress)="[^"]*\$\{esc\(', line):
+                    vuln_inline.append(f"{fp.name}:{ln}")
+    assert not vuln_inline, f"Vulnerable inline on* handlers with ${{esc( found: {vuln_inline}"
+    print("✓ Phase 2 UI & XSS audit passed (0 Tailwind CDN, 0 vulnerable inline onclick, Liquid Glass 4-tab + Quick-Add, a11y media queries)")
+
+    # 3c. Validate manifest.json PWA share_target & shortcuts
     import json
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     assert "share_target" in manifest and manifest["share_target"]["action"] == "./index.html", "manifest share_target valid"

@@ -7,451 +7,965 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="Claridad"/>
-  <meta name="theme-color" id="meta-theme-color" content="#f6f7fb"/>
+  <meta name="theme-color" id="meta-theme-color" content="#F5F5F7"/>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png"/>
   <link rel="manifest" href="manifest.json"/>
-  <title>Claridad Financiera — Control Mensual &amp; Deudas</title>
+  <title>Claridad Financiera — Bolsillo, Plan y Grupos</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans (icons are 100% self-hosted inline SVGs) -->
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-
-  <!-- Supabase JS v2 & Canvas Confetti -->
+  <!-- Supabase JS v2 & Canvas Confetti (optional runtime enhancers; UI is 100% offline-first) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
 
-  <!-- Tailwind CSS with Refined Neo-Fintech Design Tokens -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "on-error": "#ffffff",
-            "surface-container-highest": "var(--surface-container-highest)",
-            "secondary": "var(--secondary)",
-            "surface-container-lowest": "var(--surface-container-lowest)",
-            "primary-fixed-dim": "#c3c0ff",
-            "on-secondary-container": "#047857",
-            "inverse-surface": "#182033",
-            "secondary-container": "#a7f3d0",
-            "error-container": "#ffe4e6",
-            "on-tertiary-fixed": "#4c0519",
-            "tertiary-fixed": "#ffe4e6",
-            "surface": "var(--surface)",
-            "inverse-primary": "#c7d2fe",
-            "background": "var(--background)",
-            "on-error-container": "#9f1239",
-            "on-surface": "var(--on-surface)",
-            "inverse-on-surface": "#f1f5f9",
-            "outline-variant": "var(--outline-variant)",
-            "surface-tint": "#4f46e5",
-            "on-primary": "#ffffff",
-            "secondary-fixed": "#d1fae5",
-            "surface-dim": "#dce2f5",
-            "on-surface-variant": "var(--on-surface-variant)",
-            "tertiary": "var(--tertiary)",
-            "on-primary-fixed": "#1e1b4b",
-            "tertiary-fixed-dim": "#fda4af",
-            "outline": "var(--outline)",
-            "on-secondary-fixed": "#064e3b",
-            "on-tertiary-fixed-variant": "#be123c",
-            "surface-container-low": "var(--surface-container-low)",
-            "primary-fixed": "#e0e7ff",
-            "primary": "var(--primary)",
-            "primary-container": "var(--primary-container)",
-            "on-tertiary-container": "#ffe4e6",
-            "on-primary-fixed-variant": "#3730a3",
-            "tertiary-container": "#e11d48",
-            "secondary-fixed-dim": "#6ee7b7",
-            "surface-bright": "var(--surface-bright)",
-            "on-secondary": "#ffffff",
-            "surface-container": "var(--surface-container)",
-            "on-tertiary": "#ffffff",
-            "on-background": "var(--on-background)",
-            "on-secondary-fixed-variant": "#065f46",
-            "surface-variant": "#e2e8f0",
-            "surface-container-high": "var(--surface-container-high)",
-            "error": "#dc2626",
-            "on-primary-container": "#e0e7ff"
-          },
-          borderRadius: {
-            "DEFAULT": "0.5rem",
-            "md": "0.75rem",
-            "lg": "1rem",
-            "xl": "1.25rem",
-            "2xl": "1.5rem",
-            "3xl": "1.75rem",
-            "full": "9999px"
-          },
-          fontFamily: {
-            "sans": ["Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
-            "body-md": ["Plus Jakarta Sans", "sans-serif"],
-            "display-currency": ["Plus Jakarta Sans", "sans-serif"],
-            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
-            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
-            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
-            "label-md": ["Plus Jakarta Sans", "sans-serif"],
-            "display-currency-mobile": ["Plus Jakarta Sans", "sans-serif"],
-            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
-            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
-            "label-sm": ["Plus Jakarta Sans", "sans-serif"]
-          },
-          fontSize: {
-            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "display-currency": ["40px", { "lineHeight": "46px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
-            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-            "display-currency-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
-            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
-            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "700" }]
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    :root {
-      --surface: #f6f7fb;
-      --surface-bright: #ffffff;
-      --surface-container-lowest: #ffffff;
-      --surface-container-low: #f1f3f9;
-      --surface-container: #e8ebf5;
-      --surface-container-high: #dde2f0;
-      --surface-container-highest: #cfd6eb;
-      --on-surface: #0f172a;
-      --on-surface-variant: #475569;
-      --outline: #64748b;
-      --outline-variant: #cbd5e1;
-      --primary: #4338ca;
-      --primary-container: #4f46e5;
-      --secondary: #059669;
-      --tertiary: #e11d48;
-      --background: #f6f7fb;
-      --on-background: #0f172a;
-      --glass-bg: rgba(255, 255, 255, 0.82);
-      --glass-border: rgba(203, 213, 225, 0.55);
-    }
-    html.dark {
-      --surface: #0b0f19;
-      --surface-bright: #131b2e;
-      --surface-container-lowest: #111827;
-      --surface-container-low: #172035;
-      --surface-container: #1e2942;
-      --surface-container-high: #263454;
-      --surface-container-highest: #314166;
-      --on-surface: #f1f5f9;
-      --on-surface-variant: #94a3b8;
-      --outline: #64748b;
-      --outline-variant: #29354d;
-      --primary: #818cf8;
-      --primary-container: #6366f1;
-      --secondary: #10b981;
-      --tertiary: #fb7185;
-      --background: #0b0f19;
-      --on-background: #f1f5f9;
-      --glass-bg: rgba(15, 23, 42, 0.80);
-      --glass-border: rgba(51, 65, 85, 0.55);
-    }
+  <style id="claridad-static-css">
+/* ============================================================================
+ * CLARIDAD FINANCIERA — DESIGN SYSTEM "APPLE CALM / LIQUID PRECISION"
+ * 100% Static Offline CSS (Zero Tailwind Runtime CDN)
+ * ============================================================================ */
 
-    html, body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--background);
-      color: var(--on-surface);
-      min-height: 100dvh;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-text-size-adjust: 100%;
-      touch-action: pan-x pan-y;
-      overscroll-behavior-y: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+:root {
+  color-scheme: light;
+  --background: #F5F5F7;
+  --surface: #F5F5F7;
+  --surface-bright: #FFFFFF;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #EFEFF3;
+  --surface-container: #E6E7EE;
+  --surface-container-high: #DCDDE6;
+  --surface-container-highest: #CFD1DD;
+  --on-surface: #111315;
+  --on-background: #111315;
+  --on-surface-variant: #63666F;
+  --outline: #6E717C;
+  --outline-variant: #D5D7DF;
 
-    /* Subtle Ambient Aura Background (Apple/Revolut depth without visual noise) */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(600px circle at 10% -5%, rgba(79, 70, 229, 0.08), transparent 60%),
-        radial-gradient(500px circle at 92% 8%, rgba(16, 185, 129, 0.06), transparent 55%);
-    }
-    html.dark body::before {
-      background:
-        radial-gradient(650px circle at 12% -5%, rgba(99, 102, 241, 0.14), transparent 60%),
-        radial-gradient(520px circle at 90% 10%, rgba(16, 185, 129, 0.09), transparent 55%);
-    }
+  /* Brand & Non-Anxious Semantics */
+  --primary: #1F5EFF;
+  --primary-container: #154BE0;
+  --on-primary: #FFFFFF;
+  --primary-fixed: #E5EEFF;
+  --on-primary-fixed: #0B256B;
+  --primary-fixed-dim: #B8CEFF;
 
-    input, textarea, select {
-      user-select: text;
-      -webkit-user-select: text;
-    }
-    @media (max-width: 640px) {
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-    }
+  --secondary: #129A63;
+  --on-secondary: #FFFFFF;
+  --secondary-fixed: #DCF7EB;
+  --on-secondary-fixed: #064E31;
+  --secondary-container: #B5EED6;
 
-    .app-header-safe {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-    .app-tabbar-safe {
-      padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
-    }
-    .app-body-safe {
-      padding-bottom: calc(108px + env(safe-area-inset-bottom, 16px));
-    }
+  --warning: #D9822B;
+  --tertiary: #D64550;
+  --on-tertiary: #FFFFFF;
+  --tertiary-fixed: #FCE4E6;
+  --on-tertiary-fixed: #5C1118;
+  --tertiary-container: #C63440;
+  --error: #D64550;
+  --on-error: #FFFFFF;
+  --error-container: #FCE4E6;
 
-    /* Self-Hosted Inline SVG Icon System */
-    .app-icon {
-      width: 1.15em;
-      height: 1.15em;
-      display: inline-block;
-      vertical-align: -0.15em;
-      flex-shrink: 0;
-      user-select: none;
-      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), fill-opacity 150ms ease, stroke-width 150ms ease, color 150ms ease;
-    }
-    .app-icon.is-filled {
-      transform: scale(1.06);
-    }
+  /* Warm P2P Tones */
+  --p2p-owed: #1D8A56;
+  --p2p-owe: #C85A32;
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum" 1;
-    }
+  /* Inverse & Liquid Glass Layer (Navigation Only) */
+  --inverse-surface: #181B21;
+  --inverse-on-surface: #F2F4F7;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(17, 19, 21, 0.08);
+  --dock-shadow: 0 12px 34px -8px rgba(17, 19, 21, 0.14), 0 2px 10px rgba(17, 19, 21, 0.06);
+  --card-shadow: 0 1px 2px rgba(17, 19, 21, 0.03), 0 4px 16px -6px rgba(17, 19, 21, 0.05);
+}
 
-    /* Privacy Mode Mask (Shows •••• cleanly when toggled via eye button) */
-    body.privacy-blur .privacy-val {
-      position: relative;
-      color: transparent !important;
-      user-select: none;
-      transition: opacity 0.18s ease;
-    }
-    body.privacy-blur .privacy-val * {
-      color: transparent !important;
-    }
-    body.privacy-blur .privacy-val::after {
-      content: "••••";
-      position: absolute;
-      inset: 0;
-      display: inline-flex;
-      align-items: center;
-      color: var(--on-surface);
-      letter-spacing: 0.08em;
-      font-weight: 800;
-      pointer-events: none;
-    }
-    body.privacy-blur .hero-indigo .privacy-val::after,
-    body.privacy-blur .hero-emerald .privacy-val::after {
-      color: rgba(255, 255, 255, 0.92);
-    }
-    .privacy-val {
-      transition: opacity 0.18s ease;
-    }
+html.dark {
+  color-scheme: dark;
+  --background: #0F1115;
+  --surface: #0F1115;
+  --surface-bright: #181B21;
+  --surface-container-lowest: #181B21;
+  --surface-container-low: #1D2129;
+  --surface-container: #22262F;
+  --surface-container-high: #2A2F3B;
+  --surface-container-highest: #343A48;
+  --on-surface: #F2F4F7;
+  --on-background: #F2F4F7;
+  --on-surface-variant: #9AA0AE;
+  --outline: #7D8494;
+  --outline-variant: #2D3340;
 
-    /* Swipeable Transaction Rows & Multi-Select */
-    .tx-swipe-wrap {
-      position: relative;
-      overflow: hidden;
-      touch-action: pan-y;
-    }
-    .tx-swipe-bg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 18px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 140ms ease;
-    }
-    .tx-swipe-content {
-      position: relative;
-      z-index: 1;
-      background-color: var(--surface-container-lowest);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
-    }
-    .tx-swipe-wrap.is-swiping .tx-swipe-content {
-      transition: none;
-    }
-    .tx-swipe-wrap.is-swiping .tx-swipe-bg {
-      opacity: 1;
-    }
-    .tx-swipe-wrap.is-selected .tx-swipe-content {
-      background-color: color-mix(in srgb, var(--primary) 10%, var(--surface-container-lowest));
-    }
+  --primary: #5B8BFF;
+  --primary-container: #3D73FF;
+  --on-primary: #FFFFFF;
+  --primary-fixed: #1B2A52;
+  --on-primary-fixed: #D6E3FF;
+  --primary-fixed-dim: #2E4680;
 
-    /* Onboarding Float Animation */
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .animate-float-soft {
-      animation: floatSoft 3.6s ease-in-out infinite;
-    }
-    .animate-float-soft-delay {
-      animation: floatSoft 4.2s ease-in-out 0.8s infinite;
-    }
+  --secondary: #19B374;
+  --on-secondary: #042617;
+  --secondary-fixed: #113829;
+  --on-secondary-fixed: #A7F3D0;
+  --secondary-container: #154A35;
 
-    /* FAB Long-Press Pulse */
-    #fab-add-btn.is-longpressing {
-      transform: scale(0.92);
-      box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.28), 0 16px 36px -10px rgba(67, 56, 202, 0.55);
-    }
+  --warning: #E59842;
+  --tertiary: #E5606A;
+  --on-tertiary: #FFFFFF;
+  --tertiary-fixed: #401B20;
+  --on-tertiary-fixed: #FECDD3;
+  --tertiary-container: #B93842;
+  --error: #E5606A;
+  --on-error: #FFFFFF;
+  --error-container: #401B20;
 
-    @media (prefers-reduced-motion: reduce) {
-      .animate-float-soft, .animate-float-soft-delay, .animate-slide-up, .animate-fade-in {
-        animation: none !important;
-      }
-      .app-icon, .tx-swipe-content {
-        transition: none !important;
-      }
-    }
+  --p2p-owed: #23A869;
+  --p2p-owe: #DC7148;
 
-    .custom-scroll::-webkit-scrollbar {
-      display: none;
-    }
-    .custom-scroll {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+  --inverse-surface: #22262F;
+  --inverse-on-surface: #F2F4F7;
+  --glass-bg: rgba(24, 27, 33, 0.78);
+  --glass-border: rgba(242, 244, 247, 0.10);
+  --dock-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 244, 247, 0.06);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 22px -8px rgba(0, 0, 0, 0.32);
+}
 
-    @keyframes slideUpSpring {
-      0% { transform: translateY(28px) scale(0.98); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-    .animate-slide-up {
-      animation: slideUpSpring 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+/* Preflight / Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  border: 0 solid var(--outline-variant);
+}
 
-    /* Elevated Glass & Bento Cards */
-    .glass-bar {
-      background-color: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-color: var(--glass-border);
-    }
-    .bento-card {
-      background-color: var(--surface-container-lowest);
-      border: 1px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -6px rgba(15, 23, 42, 0.05);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    html.dark .bento-card {
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 10px 26px -8px rgba(0, 0, 0, 0.35);
-    }
-    .bento-card:hover {
-      border-color: color-mix(in srgb, var(--primary) 35%, var(--outline-variant));
-    }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  background-color: var(--background);
+  color: var(--on-surface);
+  min-height: 100dvh;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-y: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-    /* Flagship Hero Card Mesh Gradient (Apple Card / Revolut Metal feel) */
-    .hero-indigo {
-      background:
-        radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.42), transparent 45%),
-        radial-gradient(circle at 12% 95%, rgba(16, 185, 129, 0.26), transparent 48%),
-        linear-gradient(135deg, #4f46e5 0%, #3730a3 55%, #1e1b4b 100%);
-      box-shadow: 0 16px 36px -10px rgba(67, 56, 202, 0.45), 0 4px 12px -2px rgba(15, 23, 42, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .hero-emerald {
-      background:
-        radial-gradient(circle at 90% 10%, rgba(110, 231, 183, 0.35), transparent 45%),
-        linear-gradient(135deg, #059669 0%, #047857 58%, #064e3b 100%);
-      box-shadow: 0 14px 32px -10px rgba(5, 150, 105, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+  margin: 0;
+}
 
-    .active-scale {
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .active-scale:active {
-      transform: scale(0.96);
-    }
+button {
+  background: transparent;
+  cursor: pointer;
+}
 
-    /* Floating Dock Pill Navigation for Mobile & Desktop */
-    .floating-dock {
-      background-color: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 34px -8px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-    html.dark .floating-dock {
-      box-shadow: 0 14px 38px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    }
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+  font-variant-numeric: tabular-nums;
+}
 
-    /* Skeleton pulse loader */
-    .skeleton-shimmer {
-      background: linear-gradient(90deg, var(--surface-container-low) 25%, var(--surface-container) 50%, var(--surface-container-low) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite linear;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+img, svg {
+  display: block;
+  max-width: 100%;
+}
 
-    /* WCAG 2.2 AA Focus Visible, Skip Link, High Contrast & Reduced Motion */
-    :focus-visible {
-      outline: 2.5px solid var(--primary);
-      outline-offset: 2px;
-      border-radius: 8px;
-    }
-    .skip-link {
-      position: fixed;
-      top: -100px;
-      left: 12px;
-      z-index: 9999;
-      background: var(--primary);
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      transition: top 0.15s ease;
-    }
-    .skip-link:focus {
-      top: 12px;
-    }
-    html.high-contrast {
-      --on-surface: #000000;
-      --on-surface-variant: #1e293b;
-      --outline-variant: #475569;
-      --primary: #1d4ed8;
-    }
-    html.dark.high-contrast {
-      --on-surface: #ffffff;
-      --on-surface-variant: #e2e8f0;
-      --outline-variant: #94a3b8;
-      --primary: #93c5fd;
-    }
-    html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.001ms !important;
-      scroll-behavior: auto !important;
-    }
-  </style>
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1, h2, h3, h4, p, ul, ol {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Safe Areas */
+.app-header-safe { padding-top: env(safe-area-inset-top, 0px); }
+.app-tabbar-safe { padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)); }
+.app-body-safe { padding-bottom: calc(112px + env(safe-area-inset-bottom, 16px)); }
+
+/* Tabular Numbers Enforced on All Currency & Metrics */
+.tabular-nums,
+.privacy-val,
+.font-display-currency,
+.font-display-currency-mobile {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Typography Scale Helpers */
+.font-headline-lg { font-size: 26px; line-height: 32px; letter-spacing: -0.025em; font-weight: 800; }
+.font-headline-md { font-size: 20px; line-height: 26px; letter-spacing: -0.015em; font-weight: 700; }
+.font-headline-sm { font-size: 16px; line-height: 22px; letter-spacing: -0.01em; font-weight: 700; }
+.font-body-lg { font-size: 15px; line-height: 22px; font-weight: 500; }
+.font-body-md { font-size: 14px; line-height: 20px; font-weight: 400; }
+.font-body-sm { font-size: 13px; line-height: 18px; font-weight: 400; }
+.font-label-lg { font-size: 14px; line-height: 20px; letter-spacing: -0.01em; font-weight: 600; }
+.font-label-md { font-size: 12px; line-height: 16px; letter-spacing: 0.01em; font-weight: 600; }
+.font-label-sm { font-size: 10px; line-height: 14px; letter-spacing: 0.04em; font-weight: 700; }
+.font-display-currency { font-size: 38px; line-height: 44px; letter-spacing: -0.03em; font-weight: 800; }
+.font-display-currency-mobile { font-size: 30px; line-height: 36px; letter-spacing: -0.025em; font-weight: 800; }
+
+/* Self-Hosted Inline SVG Icon System */
+.app-icon {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+  user-select: none;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), fill-opacity 150ms ease, color 150ms ease;
+}
+.app-icon.is-filled { transform: scale(1.06); }
+
+/* Layer 1: Solid, Legible Bento Content Cards (Zero Glass Over Lists or Numbers) */
+.bento-card {
+  background-color: var(--surface-container-lowest);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 65%, transparent);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.bento-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--outline-variant));
+}
+
+/* Precision Hero Cards (Calm Apple / P2P Warm) */
+.hero-indigo, .hero-calm {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(139, 179, 255, 0.32), transparent 46%),
+    radial-gradient(circle at 12% 95%, rgba(18, 154, 99, 0.22), transparent 50%),
+    linear-gradient(135deg, #1F5EFF 0%, #1648CC 58%, #0E2F8C 100%);
+  box-shadow: 0 14px 32px -10px rgba(31, 94, 255, 0.38), 0 4px 12px -2px rgba(17, 19, 21, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hero-emerald {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(110, 231, 183, 0.28), transparent 45%),
+    linear-gradient(135deg, #1D8A56 0%, #146E43 60%, #0D4D2F 100%);
+  box-shadow: 0 12px 28px -10px rgba(29, 138, 86, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hero-p2p-warm {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(251, 191, 146, 0.26), transparent 46%),
+    linear-gradient(135deg, #C85A32 0%, #A44422 60%, #7A3016 100%);
+  box-shadow: 0 12px 28px -10px rgba(200, 90, 50, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Warm P2P Semantic Utilities */
+.text-p2p-owed { color: var(--p2p-owed); }
+.text-p2p-owe { color: var(--p2p-owe); }
+.bg-p2p-owed-soft { background-color: color-mix(in srgb, var(--p2p-owed) 12%, transparent); }
+.bg-p2p-owe-soft { background-color: color-mix(in srgb, var(--p2p-owe) 12%, transparent); }
+.text-warning-pace { color: var(--warning); }
+.bg-warning-pace-soft { background-color: color-mix(in srgb, var(--warning) 14%, transparent); }
+
+/* Layer 2: Translucent Liquid Glass Navigation Bar & Independent Quick-Add FAB */
+.glass-bar {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-color: var(--glass-border);
+}
+.floating-dock, .liquid-dock {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--dock-shadow);
+}
+.liquid-fab {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -6px color-mix(in srgb, var(--primary) 55%, transparent), 0 2px 8px rgba(17, 19, 21, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Privacy Mode Mask */
+body.privacy-blur .privacy-val {
+  position: relative;
+  color: transparent !important;
+  user-select: none;
+}
+body.privacy-blur .privacy-val * { color: transparent !important; }
+body.privacy-blur .privacy-val::after {
+  content: "••••";
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  color: var(--on-surface);
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  pointer-events: none;
+}
+body.privacy-blur .hero-indigo .privacy-val::after,
+body.privacy-blur .hero-calm .privacy-val::after,
+body.privacy-blur .hero-emerald .privacy-val::after,
+body.privacy-blur .hero-p2p-warm .privacy-val::after {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Swipeable Transaction Rows & Multi-Select */
+.tx-swipe-wrap { position: relative; overflow: hidden; touch-action: pan-y; }
+.tx-swipe-bg {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; pointer-events: none; opacity: 0; transition: opacity 140ms ease;
+}
+.tx-swipe-content {
+  position: relative; z-index: 1; background-color: var(--surface-container-lowest);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+}
+.tx-swipe-wrap.is-swiping .tx-swipe-content { transition: none; }
+.tx-swipe-wrap.is-swiping .tx-swipe-bg { opacity: 1; }
+.tx-swipe-wrap.is-selected .tx-swipe-content {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--surface-container-lowest));
+}
+
+/* Subtle Micro-Interactions & Animations */
+.active-scale { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1); }
+.active-scale:active { transform: scale(0.96); }
+
+#fab-add-btn.is-longpressing {
+  transform: scale(0.92);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 28%, transparent), 0 16px 36px -10px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+@keyframes floatSoft { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+.animate-float-soft { animation: floatSoft 3.6s ease-in-out infinite; }
+.animate-float-soft-delay { animation: floatSoft 4.2s ease-in-out 0.8s infinite; }
+
+@keyframes slideUpSpring {
+  0% { transform: translateY(24px) scale(0.98); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.animate-slide-up { animation: slideUpSpring 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.20s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.animate-spin { animation: spin 1s linear infinite; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+.custom-scroll::-webkit-scrollbar { display: none; }
+.custom-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--surface-container-low) 25%, var(--surface-container) 50%, var(--surface-container-low) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* WCAG 2.2 AA Focus, Skip Link, High Contrast, Reduced Transparency & Reduced Motion */
+:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.skip-link {
+  position: fixed; top: -100px; left: 12px; z-index: 9999;
+  background: var(--primary); color: #ffffff; padding: 8px 14px;
+  border-radius: 12px; font-size: 12px; font-weight: 800; transition: top 0.15s ease;
+}
+.skip-link:focus { top: 12px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+html.high-contrast {
+  --on-surface: #000000;
+  --on-surface-variant: #1F242D;
+  --outline-variant: #4B5563;
+  --primary: #1044C6;
+}
+html.dark.high-contrast {
+  --on-surface: #FFFFFF;
+  --on-surface-variant: #E5E7EB;
+  --outline-variant: #9CA3AF;
+  --primary: #7AA2FF;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar,
+  .floating-dock,
+  .liquid-dock {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--surface-container-lowest) !important;
+    border-color: var(--outline-variant) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-soft, .animate-float-soft-delay, .animate-slide-up, .animate-fade-in, .animate-pulse {
+    animation: none !important;
+  }
+  .app-icon, .tx-swipe-content, .bento-card, .active-scale {
+    transition: none !important;
+  }
+}
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+
+/* Compiled Static Utilities (Zero Runtime Tailwind CDN) */
+.-bottom-0\.5{bottom:-0.125rem}
+.-mt-1{margin-top:-0.25rem}
+.-right-0\.5{right:-0.125rem}
+.-translate-y-full{transform:translateY(-100%)}
+.absolute{position:absolute}
+.accent-indigo-600{accent-color:#154BE0}
+.accent-primary{accent-color:var(--primary)}
+.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.backdrop-blur-md{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.backdrop-blur-sm{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.backdrop-blur-xl{backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.backdrop-blur-xs{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.bg-amber-100{background-color:#fef3c7}
+.bg-amber-400\/25{background-color:color-mix(in srgb, #fbbf24 25%, transparent)}
+.bg-amber-500{background-color:#D9822B}
+.bg-amber-500\/10{background-color:color-mix(in srgb, #D9822B 10%, transparent)}
+.bg-amber-500\/12{background-color:color-mix(in srgb, #D9822B 12%, transparent)}
+.bg-amber-500\/15{background-color:color-mix(in srgb, #D9822B 15%, transparent)}
+.bg-amber-500\/5{background-color:color-mix(in srgb, #D9822B 5%, transparent)}
+.bg-amber-500\/8{background-color:color-mix(in srgb, #D9822B 8%, transparent)}
+.bg-background{background-color:var(--background)}
+.bg-background\/98{background-color:color-mix(in srgb, var(--background) 98%, transparent)}
+.bg-emerald-400\/25{background-color:color-mix(in srgb, #34d399 25%, transparent)}
+.bg-emerald-500\/15{background-color:color-mix(in srgb, #129A63 15%, transparent)}
+.bg-error{background-color:var(--error)}
+.bg-error-container{background-color:var(--error-container)}
+.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-grad-from,transparent),var(--tw-grad-to,transparent))}
+.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-grad-from,transparent),var(--tw-grad-to,transparent))}
+.bg-indigo-500\/15{background-color:color-mix(in srgb, #1F5EFF 15%, transparent)}
+.bg-inverse-surface{background-color:var(--inverse-surface)}
+.bg-on-surface{background-color:var(--on-surface)}
+.bg-outline-variant{background-color:var(--outline-variant)}
+.bg-outline-variant\/40{background-color:color-mix(in srgb, var(--outline-variant) 40%, transparent)}
+.bg-outline-variant\/60{background-color:color-mix(in srgb, var(--outline-variant) 60%, transparent)}
+.bg-pink-500\/15{background-color:color-mix(in srgb, #ec4899 15%, transparent)}
+.bg-primary{background-color:var(--primary)}
+.bg-primary-fixed{background-color:var(--primary-fixed)}
+.bg-primary\/10{background-color:color-mix(in srgb, var(--primary) 10%, transparent)}
+.bg-primary\/12{background-color:color-mix(in srgb, var(--primary) 12%, transparent)}
+.bg-primary\/15{background-color:color-mix(in srgb, var(--primary) 15%, transparent)}
+.bg-primary\/5{background-color:color-mix(in srgb, var(--primary) 5%, transparent)}
+.bg-primary\/50{background-color:color-mix(in srgb, var(--primary) 50%, transparent)}
+.bg-primary\/6{background-color:color-mix(in srgb, var(--primary) 6%, transparent)}
+.bg-primary\/8{background-color:color-mix(in srgb, var(--primary) 8%, transparent)}
+.bg-rose-400\/25{background-color:color-mix(in srgb, #E5606A 25%, transparent)}
+.bg-rose-500\/15{background-color:color-mix(in srgb, #D64550 15%, transparent)}
+.bg-secondary{background-color:var(--secondary)}
+.bg-secondary-fixed{background-color:var(--secondary-fixed)}
+.bg-secondary\/10{background-color:color-mix(in srgb, var(--secondary) 10%, transparent)}
+.bg-secondary\/12{background-color:color-mix(in srgb, var(--secondary) 12%, transparent)}
+.bg-secondary\/15{background-color:color-mix(in srgb, var(--secondary) 15%, transparent)}
+.bg-secondary\/5{background-color:color-mix(in srgb, var(--secondary) 5%, transparent)}
+.bg-secondary\/8{background-color:color-mix(in srgb, var(--secondary) 8%, transparent)}
+.bg-sky-500\/15{background-color:color-mix(in srgb, #0ea5e9 15%, transparent)}
+.bg-sky-500\/20{background-color:color-mix(in srgb, #0ea5e9 20%, transparent)}
+.bg-slate-500\/15{background-color:color-mix(in srgb, #64748b 15%, transparent)}
+.bg-slate-950\/45{background-color:color-mix(in srgb, #020617 45%, transparent)}
+.bg-slate-950\/50{background-color:color-mix(in srgb, #020617 50%, transparent)}
+.bg-slate-950\/55{background-color:color-mix(in srgb, #020617 55%, transparent)}
+.bg-surface-container{background-color:var(--surface-container)}
+.bg-surface-container-high{background-color:var(--surface-container-high)}
+.bg-surface-container-highest{background-color:var(--surface-container-highest)}
+.bg-surface-container-low{background-color:var(--surface-container-low)}
+.bg-surface-container-low\/60{background-color:color-mix(in srgb, var(--surface-container-low) 60%, transparent)}
+.bg-surface-container-low\/70{background-color:color-mix(in srgb, var(--surface-container-low) 70%, transparent)}
+.bg-surface-container-low\/80{background-color:color-mix(in srgb, var(--surface-container-low) 80%, transparent)}
+.bg-surface-container-low\/90{background-color:color-mix(in srgb, var(--surface-container-low) 90%, transparent)}
+.bg-surface-container-lowest{background-color:var(--surface-container-lowest)}
+.bg-surface-container-lowest\/80{background-color:color-mix(in srgb, var(--surface-container-lowest) 80%, transparent)}
+.bg-teal-500{background-color:#14b8a6}
+.bg-teal-500\/15{background-color:color-mix(in srgb, #14b8a6 15%, transparent)}
+.bg-tertiary{background-color:var(--tertiary)}
+.bg-tertiary-fixed{background-color:var(--tertiary-fixed)}
+.bg-tertiary\/10{background-color:color-mix(in srgb, var(--tertiary) 10%, transparent)}
+.bg-tertiary\/12{background-color:color-mix(in srgb, var(--tertiary) 12%, transparent)}
+.bg-tertiary\/15{background-color:color-mix(in srgb, var(--tertiary) 15%, transparent)}
+.bg-tertiary\/5{background-color:color-mix(in srgb, var(--tertiary) 5%, transparent)}
+.bg-tertiary\/6{background-color:color-mix(in srgb, var(--tertiary) 6%, transparent)}
+.bg-tertiary\/8{background-color:color-mix(in srgb, var(--tertiary) 8%, transparent)}
+.bg-violet-500\/15{background-color:color-mix(in srgb, #8b5cf6 15%, transparent)}
+.bg-white{background-color:#ffffff}
+.bg-white\/12{background-color:color-mix(in srgb, #ffffff 12%, transparent)}
+.bg-white\/14{background-color:color-mix(in srgb, #ffffff 14%, transparent)}
+.bg-white\/15{background-color:color-mix(in srgb, #ffffff 15%, transparent)}
+.bg-white\/20{background-color:color-mix(in srgb, #ffffff 20%, transparent)}
+.block{display:block}
+.border{border-width:1px}
+.border-2{border-width:2px}
+.border-amber-300\/35{border-color:color-mix(in srgb, #fcd34d 35%, transparent)}
+.border-amber-500\/25{border-color:color-mix(in srgb, #D9822B 25%, transparent)}
+.border-amber-500\/30{border-color:color-mix(in srgb, #D9822B 30%, transparent)}
+.border-amber-500\/60{border-color:color-mix(in srgb, #D9822B 60%, transparent)}
+.border-b{border-bottom-width:1px}
+.border-dashed{border-style:dashed}
+.border-l{border-left-width:1px}
+.border-l-4{border-left-width:4px}
+.border-l-amber-500{border-left-color:#D9822B}
+.border-l-primary{border-left-color:var(--primary)}
+.border-l-secondary{border-left-color:var(--secondary)}
+.border-l-tertiary{border-left-color:var(--tertiary)}
+.border-outline-variant{border-color:var(--outline-variant)}
+.border-outline-variant\/15{border-color:color-mix(in srgb, var(--outline-variant) 15%, transparent)}
+.border-outline-variant\/20{border-color:color-mix(in srgb, var(--outline-variant) 20%, transparent)}
+.border-outline-variant\/25{border-color:color-mix(in srgb, var(--outline-variant) 25%, transparent)}
+.border-outline-variant\/30{border-color:color-mix(in srgb, var(--outline-variant) 30%, transparent)}
+.border-outline-variant\/35{border-color:color-mix(in srgb, var(--outline-variant) 35%, transparent)}
+.border-outline-variant\/40{border-color:color-mix(in srgb, var(--outline-variant) 40%, transparent)}
+.border-outline-variant\/45{border-color:color-mix(in srgb, var(--outline-variant) 45%, transparent)}
+.border-outline-variant\/50{border-color:color-mix(in srgb, var(--outline-variant) 50%, transparent)}
+.border-outline-variant\/60{border-color:color-mix(in srgb, var(--outline-variant) 60%, transparent)}
+.border-primary{border-color:var(--primary)}
+.border-primary\/20{border-color:color-mix(in srgb, var(--primary) 20%, transparent)}
+.border-primary\/25{border-color:color-mix(in srgb, var(--primary) 25%, transparent)}
+.border-primary\/30{border-color:color-mix(in srgb, var(--primary) 30%, transparent)}
+.border-primary\/35{border-color:color-mix(in srgb, var(--primary) 35%, transparent)}
+.border-primary\/45{border-color:color-mix(in srgb, var(--primary) 45%, transparent)}
+.border-primary\/50{border-color:color-mix(in srgb, var(--primary) 50%, transparent)}
+.border-secondary{border-color:var(--secondary)}
+.border-secondary\/20{border-color:color-mix(in srgb, var(--secondary) 20%, transparent)}
+.border-secondary\/25{border-color:color-mix(in srgb, var(--secondary) 25%, transparent)}
+.border-secondary\/30{border-color:color-mix(in srgb, var(--secondary) 30%, transparent)}
+.border-secondary\/35{border-color:color-mix(in srgb, var(--secondary) 35%, transparent)}
+.border-sky-500\/35{border-color:color-mix(in srgb, #0ea5e9 35%, transparent)}
+.border-t{border-top-width:1px}
+.border-tertiary{border-color:var(--tertiary)}
+.border-tertiary\/25{border-color:color-mix(in srgb, var(--tertiary) 25%, transparent)}
+.border-tertiary\/30{border-color:color-mix(in srgb, var(--tertiary) 30%, transparent)}
+.border-tertiary\/40{border-color:color-mix(in srgb, var(--tertiary) 40%, transparent)}
+.border-tertiary\/50{border-color:color-mix(in srgb, var(--tertiary) 50%, transparent)}
+.border-white\/10{border-color:color-mix(in srgb, #ffffff 10%, transparent)}
+.border-white\/15{border-color:color-mix(in srgb, #ffffff 15%, transparent)}
+.border-white\/20{border-color:color-mix(in srgb, #ffffff 20%, transparent)}
+.bottom-0{bottom:0px}
+.bottom-1{bottom:0.25rem}
+.bottom-24{bottom:6rem}
+.capitalize{text-transform:capitalize}
+.col-span-1{grid-column:span 1 / span 1}
+.col-span-2{grid-column:span 2 / span 2}
+.col-span-3{grid-column:span 3 / span 3}
+.col-span-4{grid-column:span 4 / span 4}
+.col-span-5{grid-column:span 5 / span 5}
+.col-span-7{grid-column:span 7 / span 7}
+.cursor-pointer{cursor:pointer}
+html.dark .dark\:text-amber-200{color:#fde68a}
+html.dark .dark\:text-amber-300{color:#fcd34d}
+html.dark .dark\:text-amber-400{color:#fbbf24}
+html.dark .dark\:text-emerald-400{color:#34d399}
+html.dark .dark\:text-indigo-400{color:#5B8BFF}
+html.dark .dark\:text-pink-400{color:#f472b6}
+html.dark .dark\:text-rose-400{color:#E5606A}
+html.dark .dark\:text-sky-300{color:#7dd3fc}
+html.dark .dark\:text-sky-400{color:#38bdf8}
+html.dark .dark\:text-slate-400{color:#94a3b8}
+html.dark .dark\:text-teal-400{color:#2dd4bf}
+html.dark .dark\:text-violet-400{color:#a78bfa}
+.disabled\:opacity-40:disabled{opacity:0.4}
+.disabled\:opacity-45:disabled{opacity:0.45}
+.duration-200{transition-duration:200ms}
+.duration-500{transition-duration:500ms}
+.first\:border-0{border-width:0}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-shrink-0{flex-shrink:0}
+.flex-wrap{flex-wrap:wrap}
+.focus\:border-primary:focus{border-color:var(--primary)}
+.focus\:ring-2:focus{box-shadow:0 0 0 2px var(--tw-ring-color,var(--primary))}
+.focus\:ring-primary:focus{--tw-ring-color:var(--primary)}
+.focus\:ring-primary\/15:focus{--tw-ring-color:color-mix(in srgb, var(--primary) 15%, transparent)}
+.font-bold{font-weight:700}
+.font-extrabold{font-weight:800}
+.font-medium{font-weight:500}
+.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.font-normal{font-weight:400}
+.font-semibold{font-weight:600}
+.from-amber-500{--tw-grad-from:#D9822B}
+.from-amber-500\/12{--tw-grad-from:color-mix(in srgb, #D9822B 12%, transparent)}
+.from-emerald-600{--tw-grad-from:#0f8354}
+.from-primary{--tw-grad-from:var(--primary)}
+.from-rose-600{--tw-grad-from:#be2f3a}
+.gap-0\.5{gap:0.125rem}
+.gap-1{gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.gap-3{gap:0.75rem}
+.gap-3\.5{gap:0.875rem}
+.gap-4{gap:1rem}
+.gap-5{gap:1.25rem}
+.grid{display:grid}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.grid-cols-8{grid-template-columns:repeat(8,minmax(0,1fr))}
+.group:hover .group-hover\:ring-primary\/50{--tw-ring-color:color-mix(in srgb, var(--primary) 50%, transparent)}
+.h-1{height:0.25rem}
+.h-1\.5{height:0.375rem}
+.h-10{height:2.5rem}
+.h-11{height:2.75rem}
+.h-12{height:3rem}
+.h-14{height:3.5rem}
+.h-16{height:4rem}
+.h-2{height:0.5rem}
+.h-2\.5{height:0.625rem}
+.h-24{height:6rem}
+.h-28{height:7rem}
+.h-3{height:0.75rem}
+.h-3\.5{height:0.875rem}
+.h-36{height:9rem}
+.h-4{height:1rem}
+.h-5{height:1.25rem}
+.h-6{height:1.5rem}
+.h-7{height:1.75rem}
+.h-8{height:2rem}
+.h-9{height:2.25rem}
+.h-\[60px\]{height:60px}
+.h-full{height:100%}
+.hidden{display:none}
+.hover\:bg-amber-500\/10:hover{background-color:color-mix(in srgb, #D9822B 10%, transparent)}
+.hover\:bg-amber-500\/25:hover{background-color:color-mix(in srgb, #D9822B 25%, transparent)}
+.hover\:bg-amber-600:hover{background-color:#b86819}
+.hover\:bg-primary:hover{background-color:var(--primary)}
+.hover\:bg-primary-container:hover{background-color:var(--primary-container)}
+.hover\:bg-primary\/10:hover{background-color:color-mix(in srgb, var(--primary) 10%, transparent)}
+.hover\:bg-primary\/12:hover{background-color:color-mix(in srgb, var(--primary) 12%, transparent)}
+.hover\:bg-primary\/14:hover{background-color:color-mix(in srgb, var(--primary) 14%, transparent)}
+.hover\:bg-primary\/15:hover{background-color:color-mix(in srgb, var(--primary) 15%, transparent)}
+.hover\:bg-primary\/18:hover{background-color:color-mix(in srgb, var(--primary) 18%, transparent)}
+.hover\:bg-primary\/20:hover{background-color:color-mix(in srgb, var(--primary) 20%, transparent)}
+.hover\:bg-primary\/25:hover{background-color:color-mix(in srgb, var(--primary) 25%, transparent)}
+.hover\:bg-primary\/5:hover{background-color:color-mix(in srgb, var(--primary) 5%, transparent)}
+.hover\:bg-secondary\/20:hover{background-color:color-mix(in srgb, var(--secondary) 20%, transparent)}
+.hover\:bg-secondary\/25:hover{background-color:color-mix(in srgb, var(--secondary) 25%, transparent)}
+.hover\:bg-surface-container:hover{background-color:var(--surface-container)}
+.hover\:bg-surface-container-high:hover{background-color:var(--surface-container-high)}
+.hover\:bg-surface-container-low:hover{background-color:var(--surface-container-low)}
+.hover\:bg-surface-container-low\/50:hover{background-color:color-mix(in srgb, var(--surface-container-low) 50%, transparent)}
+.hover\:bg-surface-container-low\/60:hover{background-color:color-mix(in srgb, var(--surface-container-low) 60%, transparent)}
+.hover\:bg-tertiary\/15:hover{background-color:color-mix(in srgb, var(--tertiary) 15%, transparent)}
+.hover\:bg-tertiary\/20:hover{background-color:color-mix(in srgb, var(--tertiary) 20%, transparent)}
+.hover\:bg-white\/15:hover{background-color:color-mix(in srgb, #ffffff 15%, transparent)}
+.hover\:bg-white\/20:hover{background-color:color-mix(in srgb, #ffffff 20%, transparent)}
+.hover\:bg-white\/25:hover{background-color:color-mix(in srgb, #ffffff 25%, transparent)}
+.hover\:border-primary:hover{border-color:var(--primary)}
+.hover\:border-primary\/40:hover{border-color:color-mix(in srgb, var(--primary) 40%, transparent)}
+.hover\:border-primary\/50:hover{border-color:color-mix(in srgb, var(--primary) 50%, transparent)}
+.hover\:opacity-90:hover{opacity:0.9}
+.hover\:opacity-95:hover{opacity:0.95}
+.hover\:text-amber-600:hover{color:#b86819}
+.hover\:text-error:hover{color:var(--error)}
+.hover\:text-on-primary:hover{color:var(--on-primary)}
+.hover\:text-on-surface:hover{color:var(--on-surface)}
+.hover\:text-primary:hover{color:var(--primary)}
+.hover\:text-tertiary:hover{color:var(--tertiary)}
+.hover\:text-white:hover{color:#ffffff}
+.hover\:underline:hover{text-decoration:underline}
+.inline-block{display:inline-block}
+.inline-flex{display:inline-flex}
+.inset-0{inset:0}
+.items-baseline{align-items:baseline}
+.items-center{align-items:center}
+.items-end{align-items:flex-end}
+.items-start{align-items:flex-start}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.last\:border-0{border-width:0}
+.leading-7{line-height:1.75rem}
+.leading-8{line-height:2.0rem}
+.leading-9{line-height:2.25rem}
+.leading-none{line-height:1}
+.leading-relaxed{line-height:1.625}
+.leading-snug{line-height:1.375}
+.leading-tight{line-height:1.25}
+.left-0{left:0px}
+.left-1\/2{left:50%}
+.left-3\.5{left:0.875rem}
+.lowercase{text-transform:lowercase}
+.max-h-36{max-height:9rem}
+.max-h-40{max-height:10rem}
+.max-h-48{max-height:12rem}
+.max-h-52{max-height:13rem}
+.max-h-56{max-height:14rem}
+.max-h-60{max-height:15rem}
+.max-h-64{max-height:16rem}
+.max-h-72{max-height:18rem}
+.max-h-80{max-height:20rem}
+.max-h-\[420px\]{max-height:420px}
+.max-h-\[60vh\]{max-height:60vh}
+.max-h-\[92dvh\]{max-height:92dvh}
+.max-w-5xl{max-width:64rem}
+.max-w-\[140px\]{max-width:140px}
+.max-w-\[260px\]{max-width:260px}
+.max-w-\[85\%\]{max-width:85%}
+.max-w-\[90\%\]{max-width:90%}
+.max-w-\[92vw\]{max-width:92vw}
+.max-w-lg{max-width:32rem}
+.max-w-md{max-width:28rem}
+.max-w-sm{max-width:24rem}
+.max-w-xs{max-width:20rem}
+.mb-0\.5{margin-bottom:0.125rem}
+.mb-1{margin-bottom:0.25rem}
+.mb-1\.5{margin-bottom:0.375rem}
+.mb-2{margin-bottom:0.5rem}
+.min-h-\[62px\]{min-height:62px}
+.min-h-screen{min-height:100dvh}
+.min-w-0{min-width:0}
+.min-w-\[16px\]{min-width:16px}
+.ml-0\.5{margin-left:0.125rem}
+.ml-1{margin-left:0.25rem}
+.ml-auto{margin-left:auto}
+.mt-0\.5{margin-top:0.125rem}
+.mt-1{margin-top:0.25rem}
+.mt-1\.5{margin-top:0.375rem}
+.mt-2{margin-top:0.5rem}
+.mt-3{margin-top:0.75rem}
+.mt-4{margin-top:1rem}
+.mx-1{margin-left:0.25rem;margin-right:0.25rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.my-auto{margin-top:auto;margin-bottom:auto}
+.object-cover{object-fit:cover}
+.opacity-0{opacity:0.0}
+.opacity-100{opacity:1.0}
+.opacity-45{opacity:0.45}
+.opacity-55{opacity:0.55}
+.opacity-60{opacity:0.6}
+.opacity-75{opacity:0.75}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
+.p-0{padding:0px}
+.p-0\.5{padding:0.125rem}
+.p-1{padding:0.25rem}
+.p-1\.5{padding:0.375rem}
+.p-10{padding:2.5rem}
+.p-2{padding:0.5rem}
+.p-2\.5{padding:0.625rem}
+.p-3{padding:0.75rem}
+.p-3\.5{padding:0.875rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-7{padding:1.75rem}
+.p-8{padding:2rem}
+.pb-0\.5{padding-bottom:0.125rem}
+.pb-1{padding-bottom:0.25rem}
+.pb-2{padding-bottom:0.5rem}
+.pb-2\.5{padding-bottom:0.625rem}
+.pb-3{padding-bottom:0.75rem}
+.pl-0{padding-left:0px}
+.pl-10{padding-left:2.5rem}
+.pl-2\.5{padding-left:0.625rem}
+.pl-4{padding-left:1rem}
+.pl-9{padding-left:2.25rem}
+.pointer-events-auto{pointer-events:auto}
+.pointer-events-none{pointer-events:none}
+.pr-0\.5{padding-right:0.125rem}
+.pr-1{padding-right:0.25rem}
+.pr-3\.5{padding-right:0.875rem}
+.pr-4{padding-right:1rem}
+.pr-6{padding-right:1.5rem}
+.pt-1{padding-top:0.25rem}
+.pt-2{padding-top:0.5rem}
+.pt-2\.5{padding-top:0.625rem}
+.pt-3{padding-top:0.75rem}
+.pt-4{padding-top:1rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.relative{position:relative}
+.right-0{right:0px}
+.right-1\.5{right:0.375rem}
+.right-2{right:0.5rem}
+.right-4{right:1rem}
+.ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,var(--primary))}
+.ring-2{box-shadow:0 0 0 2px var(--tw-ring-color,var(--primary))}
+.ring-primary{--tw-ring-color:var(--primary)}
+.ring-primary\/20{--tw-ring-color:color-mix(in srgb, var(--primary) 20%, transparent)}
+.ring-primary\/40{--tw-ring-color:color-mix(in srgb, var(--primary) 40%, transparent)}
+.ring-secondary{--tw-ring-color:var(--secondary)}
+.ring-surface{--tw-ring-color:var(--surface)}
+.ring-tertiary{--tw-ring-color:var(--tertiary)}
+.ring-tertiary\/40{--tw-ring-color:color-mix(in srgb, var(--tertiary) 40%, transparent)}
+.rounded{border-radius:0.5rem}
+.rounded-2xl{border-radius:1.5rem}
+.rounded-3xl{border-radius:1.75rem}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:1rem}
+.rounded-t-3xl{border-top-left-radius:1.75rem;border-top-right-radius:1.75rem}
+.rounded-xl{border-radius:1.25rem}
+.select-none{user-select:none;-webkit-user-select:none}
+.selection\:bg-primary\/20::selection{background-color:color-mix(in srgb, var(--primary) 20%, transparent)}
+.self-end{align-self:flex-end}
+.self-start{align-self:flex-start}
+.shadow-2xl{box-shadow:0 24px 48px -12px rgba(17,19,21,0.28)}
+.shadow-lg{box-shadow:0 10px 24px -4px rgba(17,19,21,0.12), 0 4px 8px -4px rgba(17,19,21,0.06)}
+.shadow-md{box-shadow:0 4px 12px -2px rgba(17,19,21,0.10), 0 2px 4px -2px rgba(17,19,21,0.06)}
+.shadow-sm{box-shadow:0 1px 3px rgba(17,19,21,0.08), 0 1px 2px rgba(17,19,21,0.04)}
+.shadow-xs{box-shadow:0 1px 2px rgba(17,19,21,0.05)}
+.sticky{position:sticky}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-\[10px\]{font-size:10px}
+.text-\[11px\]{font-size:11px}
+.text-\[13px\]{font-size:13px}
+.text-\[14px\]{font-size:14px}
+.text-\[15px\]{font-size:15px}
+.text-\[16px\]{font-size:16px}
+.text-\[17px\]{font-size:17px}
+.text-\[18px\]{font-size:18px}
+.text-\[19px\]{font-size:19px}
+.text-\[20px\]{font-size:20px}
+.text-\[22px\]{font-size:22px}
+.text-\[24px\]{font-size:24px}
+.text-\[26px\]{font-size:26px}
+.text-\[28px\]{font-size:28px}
+.text-\[30px\]{font-size:30px}
+.text-\[32px\]{font-size:32px}
+.text-\[34px\]{font-size:34px}
+.text-\[9px\]{font-size:9px}
+.text-amber-100{color:#fef3c7}
+.text-amber-200{color:#fde68a}
+.text-amber-600{color:#b86819}
+.text-amber-700{color:#92400e}
+.text-amber-800{color:#78350f}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-center{text-align:center}
+.text-emerald-600{color:#0f8354}
+.text-error{color:var(--error)}
+.text-indigo-600{color:#154BE0}
+.text-inverse-on-surface{color:var(--inverse-on-surface)}
+.text-left{text-align:left}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-on-error{color:var(--on-error)}
+.text-on-primary{color:var(--on-primary)}
+.text-on-primary-fixed{color:var(--on-primary-fixed)}
+.text-on-secondary{color:var(--on-secondary)}
+.text-on-secondary-fixed{color:var(--on-secondary-fixed)}
+.text-on-surface{color:var(--on-surface)}
+.text-on-surface-variant{color:var(--on-surface-variant)}
+.text-on-tertiary{color:var(--on-tertiary)}
+.text-on-tertiary-fixed{color:var(--on-tertiary-fixed)}
+.text-outline{color:var(--outline)}
+.text-outline-variant\/40{color:color-mix(in srgb, var(--outline-variant) 40%, transparent)}
+.text-pink-600{color:#db2777}
+.text-primary{color:var(--primary)}
+.text-right{text-align:right}
+.text-rose-600{color:#be2f3a}
+.text-secondary{color:var(--secondary)}
+.text-sky-500{color:#0ea5e9}
+.text-sky-600{color:#0284c7}
+.text-sky-700{color:#0369a1}
+.text-slate-600{color:#475569}
+.text-sm{font-size:0.875rem;line-height:1.25rem}
+.text-surface-container-high{color:var(--surface-container-high)}
+.text-teal-600{color:#0d9488}
+.text-tertiary{color:var(--tertiary)}
+.text-violet-600{color:#7c3aed}
+.text-white{color:#ffffff}
+.text-white\/75{color:color-mix(in srgb, #ffffff 75%, transparent)}
+.text-white\/80{color:color-mix(in srgb, #ffffff 80%, transparent)}
+.text-white\/85{color:color-mix(in srgb, #ffffff 85%, transparent)}
+.text-white\/90{color:color-mix(in srgb, #ffffff 90%, transparent)}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:0.75rem;line-height:1rem}
+.to-indigo-400{--tw-grad-to:#5B8BFF}
+.to-orange-500\/5{--tw-grad-to:color-mix(in srgb, #C85A32 5%, transparent)}
+.to-orange-600{--tw-grad-to:#a84824}
+.to-red-700{--tw-grad-to:#991b1b}
+.to-secondary{--tw-grad-to:var(--secondary)}
+.top-0{top:0px}
+.top-1\.5{top:0.375rem}
+.top-1\/2{top:50%}
+.top-2\.5{top:0.625rem}
+.tracking-\[0\.5em\]{letter-spacing:0.5em}
+.tracking-tight{letter-spacing:-0.025em}
+.tracking-wider{letter-spacing:0.05em}
+.tracking-widest{letter-spacing:0.1em}
+.transition{transition-property:color,background-color,border-color,opacity,transform,box-shadow;transition-duration:150ms;transition-timing-function:cubic-bezier(0.4,0,0.2,1)}
+.transition-all{transition-property:all;transition-duration:150ms;transition-timing-function:cubic-bezier(0.4,0,0.2,1)}
+.transition-colors{transition-property:color,background-color,border-color;transition-duration:150ms}
+.transition-transform{transition-property:transform;transition-duration:150ms}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.underline{text-decoration:underline}
+.uppercase{text-transform:uppercase}
+.w-0\.5{width:0.125rem}
+.w-10{width:2.5rem}
+.w-11{width:2.75rem}
+.w-12{width:3rem}
+.w-14{width:3.5rem}
+.w-2{width:0.5rem}
+.w-2\.5{width:0.625rem}
+.w-20{width:5rem}
+.w-24{width:6rem}
+.w-28{width:7rem}
+.w-3{width:0.75rem}
+.w-3\.5{width:0.875rem}
+.w-32{width:8rem}
+.w-4{width:1rem}
+.w-5{width:1.25rem}
+.w-6{width:1.5rem}
+.w-7{width:1.75rem}
+.w-8{width:2rem}
+.w-9{width:2.25rem}
+.w-\[60px\]{width:60px}
+.w-full{width:100%}
+.z-10{z-index:10}
+.z-40{z-index:40}
+.z-50{z-index:50}
+.z-\[60\]{z-index:60}
+.z-\[70\]{z-index:70}
+@media (min-width:640px){.sm\:flex-row{flex-direction:row}.sm\:gap-5{gap:1.25rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:hidden{display:none}.sm\:inline{display:inline}.sm\:items-center{align-items:center}.sm\:max-w-none{max-width:none}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:pl-13{padding-left:3.25rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:rounded-3xl{border-radius:1.75rem}.sm\:self-auto{align-self:auto}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[15px\]{font-size:15px}.sm\:text-\[22px\]{font-size:22px}.sm\:text-\[26px\]{font-size:26px}.sm\:text-\[32px\]{font-size:32px}.sm\:text-\[38px\]{font-size:38px}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+@media (min-width:768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-6{grid-column:span 6 / span 6}.md\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 </head>
 
 <body class="bg-background text-on-surface antialiased min-h-screen flex flex-col font-body-md app-body-safe selection:bg-primary/20">
@@ -466,10 +980,10 @@
     </div>
   </div>
 
-  <!-- PERSISTENT GLOBAL GLASS HEADER (Single Clean Navigation Paradigm) -->
+  <!-- PERSISTENT GLOBAL GLASS HEADER -->
   <header class="sticky top-0 z-40 glass-bar border-b transition-all duration-200 app-header-safe">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-5 h-[62px] flex justify-between items-center gap-2">
-      <!-- Left: Clear Session/Local Status (Never ambiguous "Invitado sin sesión") -->
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-5 h-[60px] flex justify-between items-center gap-2">
+      <!-- Left: Session/Local Status -->
       <button onclick="haptic('selection'); switchMainView('ajustes')" class="flex items-center gap-2.5 min-w-0 text-left group focus:outline-none active-scale" title="Perfil y estado de datos">
         <div class="relative flex-shrink-0">
           <div id="header-avatar" class="w-9 h-9 rounded-full bg-primary/12 text-primary font-extrabold text-xs flex items-center justify-center ring-2 ring-primary/20 group-hover:ring-primary/50 transition-all">
@@ -482,12 +996,12 @@
             <span id="header-user-name" class="font-headline-sm text-[14px] sm:text-[15px] font-extrabold text-on-surface leading-tight tracking-tight truncate">Modo local</span>
             <span id="header-mode-pill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant flex-shrink-0">💾 Local</span>
           </div>
-          <span id="header-section-subtitle" class="font-label-sm text-[11px] text-on-surface-variant font-medium truncate">Inicio</span>
+          <span id="header-section-subtitle" class="font-label-sm text-[11px] text-on-surface-variant font-medium truncate">Bolsillo</span>
         </div>
       </button>
 
-      <!-- Center: Global Month Selector (Tap month to open Month Picker) -->
-      <div id="header-month-switcher" class="flex items-center gap-0.5 bg-surface-container-low/90 px-1 py-1 rounded-2xl border border-outline-variant/40 flex-shrink-0">
+      <!-- Center: Global Month Selector -->
+      <div id="header-month-switcher" class="flex items-center gap-0.5 bg-surface-container-low px-1 py-1 rounded-2xl border border-outline-variant/50 flex-shrink-0">
         <button onclick="haptic('selection'); shiftMonth(-1)" aria-label="Mes anterior" class="w-8 h-8 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors active-scale">
           <span data-ico="chevron_left" data-ico-cls="text-[17px]"></span>
         </button>
@@ -500,7 +1014,7 @@
         </button>
       </div>
 
-      <!-- Right: Privacy Eye & Notifications Bell ONLY -->
+      <!-- Right: Privacy Eye & Notifications Bell -->
       <div class="flex items-center gap-1 flex-shrink-0">
         <button onclick="togglePrivacyMode()" id="btn-privacy-toggle" aria-label="Ocultar o mostrar importes" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-all active-scale" title="Modo privacidad (ocultar importes)">
           <span id="privacy-icon" data-ico="visibility" data-ico-cls="text-[20px]"></span>
@@ -508,7 +1022,7 @@
 
         <button onclick="haptic('selection'); toggleNotificationsDrawer()" aria-label="Centro de avisos" class="relative w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-all active-scale" title="Centro de avisos">
           <span data-ico="notifications" data-ico-cls="text-[20px]"></span>
-          <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-error text-on-error text-[10px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-surface">0</span>
+          <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-error text-on-error text-[10px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-surface tabular-nums">0</span>
         </button>
       </div>
     </div>
@@ -516,9 +1030,9 @@
 
   <!-- NOTIFICATIONS & ALERTS RIGHT DRAWER -->
   <div id="notifications-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex justify-end">
-    <div class="bg-surface-container-lowest w-full max-w-md h-full shadow-2xl border-l border-outline-variant/30 flex flex-col justify-between p-5 app-header-safe app-tabbar-safe overflow-y-auto animate-fade-in">
+    <div class="bg-surface-container-lowest w-full max-w-md h-full shadow-2xl border-l border-outline-variant/40 flex flex-col justify-between p-5 app-header-safe app-tabbar-safe overflow-y-auto animate-fade-in">
       <div class="flex flex-col gap-4 pt-2">
-        <div class="flex items-center justify-between pb-3 border-b border-outline-variant/30">
+        <div class="flex items-center justify-between pb-3 border-b border-outline-variant/35">
           <div class="flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
               <span data-ico="notifications_active" data-ico-cls="text-[19px]"></span>
@@ -540,81 +1054,68 @@
     </div>
   </div>
 
-  <!-- QUICK ACTION BOTTOM SHEET (6 Actions in 2x3 Grid — Triggered by Central '+' FAB) -->
+  <!-- QUICK-ADD BOTTOM SHEET (<3s Expense Capture + Voice + Secondary Actions) -->
   <div id="quick-action-sheet" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-surface-container-lowest w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/30 flex flex-col gap-4 animate-slide-up max-h-[90dvh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-outline-variant/60 mx-auto -mt-1 sm:hidden"></div>
+    <div class="bg-surface-container-lowest w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/40 flex flex-col gap-4 animate-slide-up max-h-[92dvh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto -mt-1 sm:hidden"></div>
 
-      <div class="flex justify-between items-center pb-2 border-b border-outline-variant/25">
+      <div class="flex justify-between items-center pb-2 border-b border-outline-variant/30">
         <div>
-          <h3 class="font-headline-sm text-base text-on-surface font-extrabold">Añadir movimiento</h3>
-          <p class="font-body-sm text-xs text-on-surface-variant">Mantén pulsado «+» para dictar directo por voz</p>
+          <h3 class="font-headline-sm text-base text-on-surface font-extrabold">Registrar en segundos</h3>
+          <p class="font-body-sm text-xs text-on-surface-variant">Importe, categoría o dictado por voz</p>
         </div>
         <button onclick="closeQuickActionSheet()" aria-label="Cerrar menú añadir" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center active-scale">
           <span data-ico="close" data-ico-cls="text-[19px]"></span>
         </button>
       </div>
 
-      <!-- 2x3 Grid of 6 Core Actions -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="haptic('light'); closeQuickActionSheet(); openTxModal('exp')" class="p-3.5 rounded-2xl border border-outline-variant/40 bg-surface-container-low hover:bg-surface-container transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
-            <span data-ico="edit_note" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">✍️ Gasto manual</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Importe, categoría y #tags</p>
+      <!-- Instant <3s Expense Form -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input id="qa-amount" type="number" inputmode="decimal" step="0.01" placeholder="0,00" aria-label="Importe del gasto" class="w-full px-4 py-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/60 text-2xl font-extrabold text-on-surface tabular-nums"/>
           </div>
-        </button>
+          <button type="button" onclick="haptic('medium'); closeQuickActionSheet(); openCompoundVoiceModal(true)" aria-label="Dictar gasto por voz" title="Dictar por voz" class="w-14 h-14 rounded-2xl bg-primary/12 text-primary hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition active-scale">
+            <span data-ico="mic" data-ico-cls="text-[24px]"></span>
+          </button>
+        </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openTxModal('inc')" class="p-3.5 rounded-2xl border border-secondary/25 bg-secondary/5 hover:bg-secondary/10 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
-            <span data-ico="trending_up" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">💰 Ingreso</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Nómina, Bizum o extra</p>
-          </div>
-        </button>
+        <!-- Category Quick Pills -->
+        <div id="qa-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll py-0.5">
+          <button type="button" data-qa-cat="comida" onclick="selectQuickAddCat('comida')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale">Alimentación</button>
+          <button type="button" data-qa-cat="ocio" onclick="selectQuickAddCat('ocio')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Ocio</button>
+          <button type="button" data-qa-cat="transporte" onclick="selectQuickAddCat('transporte')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Transporte</button>
+          <button type="button" data-qa-cat="compras" onclick="selectQuickAddCat('compras')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Compras</button>
+          <button type="button" data-qa-cat="hogar" onclick="selectQuickAddCat('hogar')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Hogar</button>
+          <button type="button" data-qa-cat="salud" onclick="selectQuickAddCat('salud')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Salud</button>
+          <button type="button" data-qa-cat="susc" onclick="selectQuickAddCat('susc')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Suscripciones</button>
+          <button type="button" data-qa-cat="otros" onclick="selectQuickAddCat('otros')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Otros</button>
+        </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openEnhancedReceiptScannerModal()" class="p-3.5 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-            <span data-ico="photo_camera" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">📸 Escanear ticket</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">OCR por ítems + garantía</p>
-          </div>
-        </button>
+        <input id="qa-note" type="text" placeholder="Concepto opcional (ej. Café, Mercadona...)" aria-label="Concepto del gasto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-medium text-on-surface"/>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openCompoundVoiceModal(true)" class="p-3.5 rounded-2xl border border-tertiary/25 bg-tertiary/5 hover:bg-tertiary/10 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
-            <span data-ico="mic" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">🎤 Dictar</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">«Cenamos 68€, debe mitad»</p>
-          </div>
+        <button type="button" onclick="submitQuickAddFast()" class="w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale">
+          Guardar gasto
         </button>
+      </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openP2PDebtModal('owed')" class="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/8 hover:bg-amber-500/14 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-            <span data-ico="handshake" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">🤝 Me deben / Debo</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Crear deuda P2P rápida</p>
-          </div>
+      <!-- Compact Secondary Actions Strip -->
+      <div class="grid grid-cols-4 gap-2 pt-2 border-t border-outline-variant/25">
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openTxModal('inc')" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-secondary" data-ico="trending_up" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">Ingreso</span>
         </button>
-
-        <button onclick="haptic('light'); closeQuickActionSheet(); openGroupSplitShortcut()" class="p-3.5 rounded-2xl border border-primary/25 bg-surface-container-low hover:bg-surface-container transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center">
-            <span data-ico="groups" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">👥 Repartir en grupo</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Partes iguales o exactas</p>
-          </div>
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openEnhancedReceiptScannerModal()" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-primary" data-ico="photo_camera" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">Ticket</span>
+        </button>
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openP2PDebtModal('owed')" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-p2p-owe" data-ico="handshake" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">P2P</span>
+        </button>
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openGroupSplitShortcut()" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-primary" data-ico="groups" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">Grupo</span>
         </button>
       </div>
 
@@ -623,11 +1124,11 @@
     </div>
   </div>
 
-  <!-- MULTI-SELECT FLOATING ACTION BAR (Activated on Long-Press of Transaction Row) -->
+  <!-- MULTI-SELECT FLOATING ACTION BAR -->
   <div id="bulk-select-bar" class="hidden fixed bottom-24 left-0 right-0 z-40 px-4 pointer-events-none">
     <div class="pointer-events-auto max-w-md mx-auto bg-inverse-surface text-inverse-on-surface rounded-2xl px-4 py-3 shadow-2xl border border-white/10 flex items-center justify-between gap-2 animate-slide-up">
       <div class="flex items-center gap-2 min-w-0">
-        <span id="bulk-select-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-primary text-white">0</span>
+        <span id="bulk-select-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-primary text-white tabular-nums">0</span>
         <span class="text-xs font-bold truncate">seleccionados</span>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -640,74 +1141,68 @@
     </div>
   </div>
 
-  <!-- MAIN CANVAS CONTAINER -->
+  <!-- MAIN CANVAS CONTAINER (Layer 1: Solid Content) -->
   <main id="app-main-canvas" class="w-full max-w-5xl mx-auto px-3.5 sm:px-5 pt-4 flex flex-col gap-4 sm:gap-5">
-
-    <!-- VIEW 1: INICIO (UNIFIED DASHBOARD) -->
+    <!-- TAB 1: BOLSILLO (Safe-to-Spend + Pace + P2P Pill + Recent Movements) -->
     <div id="view-inicio" class="flex flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
-    <!-- VIEW 2: TODOS LOS MOVIMIENTOS DEL MES (Accessible from Inicio & Stats) -->
+    <!-- SUB-VIEW: TODOS LOS MOVIMIENTOS DEL MES -->
     <div id="view-gastos" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
-    <!-- VIEW 3: SOCIAL (DEUDAS + GRUPOS: Balance / Grupos / Historial) -->
-    <div id="view-cuentas" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
-
-    <!-- VIEW 4: STATS (ANALÍTICA & PREDICTIVA) -->
+    <!-- TAB 2: PLAN (Presupuestos, Suscripciones, Objetivos, Score 0-100, Simulador) -->
     <div id="view-analitica" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
-    <!-- VIEW 5: YO (PERFIL, METAS, AJUSTES, BACKUP, PAPELERA, AVANZADO) -->
-    <div id="view-ajustes" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
+    <!-- TAB 3: GRUPOS (P2P Me deben / Debo + Grupos compartidos) -->
+    <div id="view-cuentas" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
+    <!-- TAB 4: MÁS (Viaje, Devoluciones, Apple Pay, Seguridad/E2E, Portabilidad, Ajustes) -->
+    <div id="view-ajustes" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
   </main>
 
-  <!-- SINGLE BOTTOM NAVIGATION DOCK (5 Slots: Inicio | Social | + | Stats | Yo) -->
-  <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-3 app-tabbar-safe">
-    <div class="pointer-events-auto max-w-md mx-auto floating-dock rounded-[28px] grid grid-cols-5 items-center px-1.5 py-1.5 min-h-[68px]">
-      <!-- Slot 1: Inicio -->
-      <button onclick="haptic('selection'); switchMainView('inicio')" id="nav-inicio" class="nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1.5 rounded-2xl transition-all active-scale">
-        <span class="nav-pill px-3 py-1 rounded-full bg-primary/15 flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="home" data-ico="home" data-filled="true" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Inicio</span>
-      </button>
-
-      <!-- Slot 2: Social -->
-      <button onclick="haptic('selection'); switchMainView('cuentas')" id="nav-cuentas" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale relative">
-        <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="groups" data-ico="groups" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Social</span>
-      </button>
-
-      <!-- Slot 3: Elevated Floating '+' FAB (Tap = 2x3 Sheet | Long-press = Direct Voice) -->
-      <div class="flex flex-col items-center justify-center">
-        <button id="fab-add-btn" aria-label="Añadir movimiento (mantén pulsado para dictar por voz)" class="w-14 h-14 -mt-7 rounded-[20px] hero-indigo text-white flex items-center justify-center shadow-xl ring-4 ring-surface transition-all select-none">
-          <span data-ico="add" data-ico-cls="text-[28px]"></span>
+  <!-- LAYER 2: iOS 26 LIQUID GLASS FLOATING 4-TAB CAPSULE + INDEPENDENT '+' QUICK-ADD FAB -->
+  <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-3.5 app-tabbar-safe">
+    <div class="max-w-md mx-auto flex items-center justify-center gap-2.5">
+      <!-- 4-Tab Translucent Liquid Glass Pill -->
+      <div class="pointer-events-auto flex-1 liquid-dock rounded-full grid grid-cols-4 items-center px-1.5 py-1.5 min-h-[62px]">
+        <button onclick="haptic('selection'); switchMainView('inicio')" id="nav-inicio" class="nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1 rounded-full transition-all active-scale">
+          <span class="nav-pill px-3 py-1 rounded-full bg-primary/15 flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="account_balance_wallet" data-ico="account_balance_wallet" data-filled="true" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Bolsillo</span>
         </button>
-        <span class="text-[10px] font-extrabold text-primary mt-0.5 leading-tight">Añadir</span>
+
+        <button onclick="haptic('selection'); switchMainView('analitica')" id="nav-analitica" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale">
+          <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="insights" data-ico="insights" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Plan</span>
+        </button>
+
+        <button onclick="haptic('selection'); switchMainView('cuentas')" id="nav-cuentas" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale relative">
+          <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="groups" data-ico="groups" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Grupos</span>
+        </button>
+
+        <button onclick="haptic('selection'); switchMainView('ajustes')" id="nav-ajustes" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale">
+          <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="tune" data-ico="tune" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Más</span>
+        </button>
       </div>
 
-      <!-- Slot 4: Stats -->
-      <button onclick="haptic('selection'); switchMainView('analitica')" id="nav-analitica" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale">
-        <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="insights" data-ico="insights" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Stats</span>
-      </button>
-
-      <!-- Slot 5: Yo -->
-      <button onclick="haptic('selection'); switchMainView('ajustes')" id="nav-ajustes" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale">
-        <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="person" data-ico="person" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Yo</span>
+      <!-- Independent Floating '+' Quick-Add Button (Tap = <3s Sheet | Long-press = Voice) -->
+      <button id="fab-add-btn" aria-label="Añadir gasto rápido (mantén pulsado para dictar por voz)" class="pointer-events-auto w-[60px] h-[60px] rounded-full liquid-fab flex items-center justify-center flex-shrink-0 transition-all active-scale select-none">
+        <span data-ico="add" data-ico-cls="text-[26px]"></span>
       </button>
     </div>
   </nav>
 
   <!-- UNIVERSAL MODAL CONTAINER -->
   <div id="universal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="universal-modal-box" class="bg-surface-container-lowest w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/30 max-h-[92dvh] overflow-y-auto animate-slide-up">
+    <div id="universal-modal-box" class="bg-surface-container-lowest w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/40 max-h-[92dvh] overflow-y-auto animate-slide-up">
     </div>
   </div>
 
@@ -2715,11 +3210,11 @@
       }
 
       const sectionNames = {
-        inicio: 'Inicio',
-        gastos: 'Todos los movimientos',
-        cuentas: 'Social · Deudas y Grupos',
-        analitica: 'Stats y Analítica',
-        ajustes: 'Yo y Ajustes'
+        inicio: 'Bolsillo',
+        gastos: 'Movimientos',
+        cuentas: 'Grupos · P2P',
+        analitica: 'Plan',
+        ajustes: 'Más'
       };
       if (subEl) subEl.textContent = sectionNames[activeMainView] || 'Claridad Financiera';
 
@@ -2809,6 +3304,126 @@
         window._spotifyAutoChargeBusy = false;
       }
     }
+
+    // ============================================================================
+    // 7B. CENTRALIZED SAFE EVENT DELEGATION (Zero Inline String Interpolation XSS)
+    // ============================================================================
+    let safeDelegationBound = false;
+    function initSafeEventDelegation() {
+      if (safeDelegationBound || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+      safeDelegationBound = true;
+
+      document.addEventListener('click', (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+        if (!el) return;
+        const act = el.dataset.act;
+        if (!act) return;
+
+        switch (act) {
+          case 'whatsapp-claim':
+            sendIndividualWhatsAppClaim(el.dataset.person || '', Number(el.dataset.amount || 0), el.dataset.note || '');
+            break;
+          case 'submit-cloud-pay':
+            submitCloudPayment(Number(el.dataset.userId), el.dataset.userName || 'Miembro', el.dataset.groupName || 'Grupo');
+            break;
+          case 'remove-group-member':
+            closeUniversalModal();
+            removeMemberFromCurrentGroup(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'copy-sensitive':
+            copySensitiveToClipboard(el.dataset.text || '', el.dataset.label || 'Dato');
+            break;
+          case 'share-native':
+            shareTextNatively(el.dataset.title || 'Recordatorio Bizum', el.dataset.text || '');
+            break;
+          case 'send-reminder':
+            if (el.dataset.closeModal === '1') closeUniversalModal();
+            sendConfigurableReminder(el.dataset.person || '', Number(el.dataset.cents || 0), el.dataset.tone || 'suave');
+            break;
+          case 'accept-detected-sub':
+            acceptDetectedSubscription(el.dataset.alertId || '', el.dataset.merchant || '', Number(el.dataset.cents || 0), el.dataset.cat || 'susc', Number(el.dataset.day || 1));
+            break;
+          case 'coach-prompt':
+            sendCoachChatPrompt(el.dataset.prompt || '');
+            break;
+          case 'split-toggle-item-person':
+            haptic('selection');
+            toggleSmartSplitItemPerson(el.dataset.itemId || '', el.dataset.person || '');
+            break;
+          case 'split-share-delta': {
+            const person = el.dataset.person || '';
+            const delta = Number(el.dataset.delta || 0);
+            if (typeof smartSplitState !== 'undefined' && smartSplitState) {
+              pushSmartSplitUndo();
+              smartSplitState.sharesInputs[person] = Math.max(0, Number(smartSplitState.sharesInputs[person] || 1) + delta);
+              renderSmartSplitModal();
+            }
+            break;
+          }
+          case 'split-remove-person':
+            removeSmartSplitParticipant(el.dataset.person || '');
+            break;
+          case 'record-group-settlement':
+            recordGroupSettlement(el.dataset.groupId || '', el.dataset.from || '', el.dataset.to || '', Number(el.dataset.cents || 0));
+            break;
+          case 'settle-all-person':
+            settleAllWithPerson(el.dataset.person || '');
+            break;
+          case 'disconnect-bank':
+            if (confirm(`¿Desconectar ${el.dataset.bankName || 'este banco'}? Se conservará tu historial importado.`)) {
+              disconnectBankConnection(el.dataset.connId || '', true);
+            }
+            break;
+          case 'delete-voice-synonym':
+            if (S && S.voiceSynonyms) {
+              delete S.voiceSynonyms[el.dataset.kw || ''];
+              saveLocalState(false);
+              renderAjustesView();
+            }
+            break;
+          case 'cloud-user-details':
+            openCloudUserDetailsModal(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'indiv-charge-modal':
+            openIndivChargeModal(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'cloud-pay-modal':
+            if (el.dataset.groupId) changeSupabaseGroup(el.dataset.groupId);
+            openCloudPaymentModal(Number(el.dataset.userId), el.dataset.userName || '', Number(el.dataset.deuda || 0));
+            break;
+          case 'bizum-claim-modal':
+            openBizumClaimModal(el.dataset.person || '', Number(el.dataset.amount || 0), el.dataset.concept || 'Grupo');
+            break;
+          case 'undo-cloud-action':
+            undoLastCloudAction(Number(el.dataset.userId), el.dataset.userName || '');
+            break;
+          case 'person-timeline':
+            openPersonSocialTimelineModal(el.dataset.person || '');
+            break;
+          case 'analyze-voice-example':
+            analyzeVoiceTextInput(el.dataset.example || '');
+            break;
+          default:
+            break;
+        }
+      });
+
+      document.addEventListener('change', (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-change-act]') : null;
+        if (!el) return;
+        const act = el.dataset.changeAct;
+        if (act === 'split-exact-input' && typeof smartSplitState !== 'undefined' && smartSplitState) {
+          pushSmartSplitUndo();
+          smartSplitState.exactInputs[el.dataset.person || ''] = el.value;
+          renderSmartSplitModal();
+        } else if (act === 'split-percent-input' && typeof smartSplitState !== 'undefined' && smartSplitState) {
+          pushSmartSplitUndo();
+          smartSplitState.percentInputs[el.dataset.person || ''] = Number(el.value);
+          renderSmartSplitModal();
+        }
+      });
+    }
+    if (typeof document !== 'undefined') initSafeEventDelegation();
 
     // ============================================================================
     // 1B. INTEGER-CENTS MONEY ENGINE, MULTICURRENCY, ACCOUNTS & INDEXEDDB LAYER
@@ -5290,7 +5905,7 @@
           </div>
 
           <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5">
-            ${quickChips.map(ch => `<button onclick="sendCoachChatPrompt('${esc(ch)}')" class="px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/35 text-[11px] font-bold text-on-surface flex-shrink-0">${esc(ch)}</button>`).join('')}
+            ${quickChips.map(ch => `<button data-act="coach-prompt" data-prompt="${esc(ch)}" class="px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/35 text-[11px] font-bold text-on-surface flex-shrink-0">${esc(ch)}</button>`).join('')}
           </div>
 
           <div class="flex items-center gap-2">
@@ -5861,7 +6476,7 @@
                     const active = it.assigned.includes(p);
                     const col = SPLIT_AVATAR_COLORS[pIdx % SPLIT_AVATAR_COLORS.length];
                     return `
-                      <button type="button" onclick="haptic('selection'); toggleSmartSplitItemPerson('${it.id}','${esc(p)}')" style="${active ? `background:${col};color:#fff;border-color:${col}` : ''}" class="px-2.5 py-1 rounded-full border text-[11px] font-bold transition ${active ? '' : 'border-outline-variant/50 text-on-surface-variant bg-surface-container-lowest'}">
+                      <button type="button" data-act="split-toggle-item-person" data-item-id="${esc(it.id)}" data-person="${esc(p)}" style="${active ? `background:${col};color:#fff;border-color:${col}` : ''}" class="px-2.5 py-1 rounded-full border text-[11px] font-bold transition ${active ? '' : 'border-outline-variant/50 text-on-surface-variant bg-surface-container-lowest'}">
                         ${esc(p)}
                       </button>`;
                   }).join('')}
@@ -5890,7 +6505,7 @@
             ${st.participants.map(p => `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low">
                 <span class="text-xs font-bold text-on-surface">${esc(p)} ${p === st.payer ? '<span class="text-[10px] text-primary">(Pagó)</span>' : ''}</span>
-                <input type="number" step="0.01" value="${esc(st.exactInputs[p] || '')}" placeholder="0.00" onchange="pushSmartSplitUndo(); smartSplitState.exactInputs['${esc(p)}']=this.value; renderSmartSplitModal()" class="w-28 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
+                <input type="number" step="0.01" value="${esc(st.exactInputs[p] || '')}" placeholder="0.00" data-change-act="split-exact-input" data-person="${esc(p)}" class="w-28 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
               </div>
             `).join('')}
             <div class="flex items-center justify-between text-xs pt-1">
@@ -5905,7 +6520,7 @@
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low">
                 <span class="text-xs font-bold text-on-surface">${esc(p)}</span>
                 <div class="flex items-center gap-1.5">
-                  <input type="number" step="1" min="0" max="100" value="${Number(st.percentInputs[p] || 0)}" onchange="pushSmartSplitUndo(); smartSplitState.percentInputs['${esc(p)}']=Number(this.value); renderSmartSplitModal()" class="w-20 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
+                  <input type="number" step="1" min="0" max="100" value="${Number(st.percentInputs[p] || 0)}" data-change-act="split-percent-input" data-person="${esc(p)}" class="w-20 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
                   <span class="text-xs font-bold text-outline">%</span>
                 </div>
               </div>
@@ -5919,9 +6534,9 @@
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low">
                 <span class="text-xs font-bold text-on-surface">${esc(p)}</span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="pushSmartSplitUndo(); smartSplitState.sharesInputs['${esc(p)}']=Math.max(0,(Number(smartSplitState.sharesInputs['${esc(p)}']||1)-0.5)); renderSmartSplitModal()" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">−</button>
+                  <button data-act="split-share-delta" data-person="${esc(p)}" data-delta="-0.5" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">−</button>
                   <span class="w-10 text-center text-xs font-extrabold tabular-nums">${Number(st.sharesInputs[p] || 0)}×</span>
-                  <button onclick="pushSmartSplitUndo(); smartSplitState.sharesInputs['${esc(p)}']=(Number(smartSplitState.sharesInputs['${esc(p)}']||1)+0.5); renderSmartSplitModal()" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">+</button>
+                  <button data-act="split-share-delta" data-person="${esc(p)}" data-delta="0.5" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">+</button>
                 </div>
               </div>
             `).join('')}
@@ -5981,7 +6596,7 @@
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-container text-on-surface">
                   <span class="w-2 h-2 rounded-full" style="background:${SPLIT_AVATAR_COLORS[idx % SPLIT_AVATAR_COLORS.length]}"></span>
                   ${esc(p)}
-                  ${st.participants.length > 2 ? `<button onclick="removeSmartSplitParticipant('${esc(p)}')" class="text-outline hover:text-tertiary ml-0.5">×</button>` : ''}
+                  ${st.participants.length > 2 ? `<button data-act="split-remove-person" data-person="${esc(p)}" class="text-outline hover:text-tertiary ml-0.5">×</button>` : ''}
                 </span>
               `).join('')}
             </div>
@@ -6254,7 +6869,7 @@
               ${ico('call_split', 'text-[15px]')} + Repartir gasto
             </button>
             <button onclick="addGroupRecurringRule('${g.id}')" class="py-2.5 px-3 rounded-xl bg-surface-container-low text-on-surface text-xs font-bold hover:bg-surface-container">+ Fijo mensual</button>
-            <button onclick="copySensitiveToClipboard('Únete a mi grupo «${esc(g.name)}» en Claridad Financiera con el código ${esc(g.inviteCode)}', 'Invitación')" class="py-2.5 px-3 rounded-xl bg-surface-container-low text-primary text-xs font-bold hover:bg-surface-container">Invitar</button>
+            <button data-act="copy-sensitive" data-text="Únete a mi grupo «${esc(g.name)}» en Claridad Financiera con el código ${esc(g.inviteCode)}" data-label="Invitación" class="py-2.5 px-3 rounded-xl bg-surface-container-low text-primary text-xs font-bold hover:bg-surface-container">Invitar</button>
           </div>
 
           <!-- Simplification Before / After Comparison -->
@@ -6274,7 +6889,7 @@
                 <span class="font-bold text-on-surface">${esc(p.from)} <span class="text-primary font-extrabold">→</span> ${esc(p.to)}</span>
                 <div class="flex items-center gap-2">
                   <strong class="font-extrabold text-secondary tabular-nums">${fmt(Money.fromCents(p.amount_cents))}</strong>
-                  ${groupSimplifyViewMode ? `<button onclick="recordGroupSettlement('${g.id}','${esc(p.from)}','${esc(p.to)}',${p.amount_cents})" class="px-2 py-1 rounded-lg bg-secondary/15 text-secondary text-[10px] font-extrabold">Pagado ✓</button>` : ''}
+                  ${groupSimplifyViewMode ? `<button data-act="record-group-settlement" data-group-id="${esc(g.id)}" data-from="${esc(p.from)}" data-to="${esc(p.to)}" data-cents="${p.amount_cents}" class="px-2 py-1 rounded-lg bg-secondary/15 text-secondary text-[10px] font-extrabold">Pagado ✓</button>` : ''}
                 </div>
               </div>
             `).join('') : `<p class="text-xs font-bold text-secondary">✓ Todas las cuentas del grupo están a cero</p>`}
@@ -6378,7 +6993,7 @@
               <p class="text-2xl font-extrabold tabular-nums ${netCents >= 0 ? 'text-secondary' : 'text-tertiary'}">${fmtSigned(Money.fromCents(netCents))}</p>
             </div>
             ${activeDebts.length > 0 ? `
-              <button onclick="settleAllWithPerson('${esc(target)}')" class="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-extrabold active-scale">
+              <button data-act="settle-all-person" data-person="${esc(target)}" class="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-extrabold active-scale">
                 Saldar todo ✓
               </button>
             ` : ''}
@@ -6388,8 +7003,8 @@
             <div class="flex flex-col gap-2">
               <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Recordatorio amistoso (máx. 1/semana)</span>
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="sendConfigurableReminder('${esc(target)}', ${netCents}, 'suave')" class="py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface">🙂 Tono suave</button>
-                <button onclick="sendConfigurableReminder('${esc(target)}', ${netCents}, 'humor')" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-xs font-extrabold text-amber-700 dark:text-amber-300">☕ Con humor</button>
+                <button data-act="send-reminder" data-person="${esc(target)}" data-cents="${netCents}" data-tone="suave" class="py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface">🙂 Tono suave</button>
+                <button data-act="send-reminder" data-person="${esc(target)}" data-cents="${netCents}" data-tone="humor" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-xs font-extrabold text-amber-700 dark:text-amber-300">☕ Con humor</button>
               </div>
             </div>
           ` : ''}
@@ -6839,7 +7454,7 @@
             <div class="flex flex-col gap-1.5">
               <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Ejemplos en 1 toque:</span>
               ${examples.map(ex => `
-                <button onclick="analyzeVoiceTextInput('${esc(ex)}')" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left text-[11px] font-semibold text-on-surface-variant">«${esc(ex)}»</button>
+                <button data-act="analyze-voice-example" data-example="${esc(ex)}" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left text-[11px] font-semibold text-on-surface-variant">«${esc(ex)}»</button>
               `).join('')}
             </div>
           ` : `
@@ -8723,7 +9338,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
               </button>
             ` : ''}
             ${topAlert?.type === 'recurring_candidate' ? `
-              <button onclick="acceptDetectedSubscription('${topAlert.id}', '${esc(topAlert.merchant)}', ${topAlert.amount_cents}, '${topAlert.cat}', ${topAlert.day})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-extrabold active-scale">Añadir fija</button>
+              <button data-act="accept-detected-sub" data-alert-id="${esc(topAlert.id)}" data-merchant="${esc(topAlert.merchant)}" data-cents="${topAlert.amount_cents}" data-cat="${esc(topAlert.cat)}" data-day="${topAlert.day}" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-extrabold active-scale">Añadir fija</button>
             ` : ''}
             ${topAlert?.type === 'salary_503020' ? `
               <button onclick="applySalary503020Plan('${topAlert.id}', ${topAlert.salary_cents})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-extrabold active-scale">Aplicar 50/30/20</button>
@@ -11619,12 +12234,12 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
     function updateBottomNavUI() {
       const activeNavKey = (activeMainView === 'gastos') ? 'inicio' : activeMainView;
       const mapIcons = {
-        inicio: 'home',
-        cuentas: 'groups',
+        inicio: 'account_balance_wallet',
         analitica: 'insights',
-        ajustes: 'person'
+        cuentas: 'groups',
+        ajustes: 'tune'
       };
-      ['inicio', 'cuentas', 'analitica', 'ajustes'].forEach(k => {
+      ['inicio', 'analitica', 'cuentas', 'ajustes'].forEach(k => {
         const navBtn = $('#nav-' + k);
         if (!navBtn) return;
         const isActive = (k === activeNavKey);
@@ -11632,8 +12247,8 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
         const icoWrap = navBtn.querySelector('.nav-ico');
 
         navBtn.className = isActive
-          ? "nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1.5 rounded-2xl transition-all active-scale"
-          : "nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale relative";
+          ? "nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1 rounded-full transition-all active-scale"
+          : "nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale relative";
         navBtn.setAttribute('aria-current', isActive ? 'page' : 'false');
 
         if (pillSpan) {
@@ -11642,7 +12257,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
             : "nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all";
         }
         if (icoWrap && mapIcons[k]) {
-          icoWrap.innerHTML = ico(mapIcons[k], 'text-[22px]', isActive);
+          icoWrap.innerHTML = ico(mapIcons[k], 'text-[20px]', isActive);
         }
       });
     }
@@ -12064,15 +12679,20 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
         <!-- HERO EXECUTIVE CARD + KPI BENTO GRID -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
 
-          <!-- FLAGSHIP HERO CARD (2 cols): SALDO DEL MES + MARGEN DIARIO SEGURO + RACHA + INLINE OJO -->
-          <div class="col-span-2 hero-indigo text-white p-5 rounded-3xl flex flex-col justify-between gap-4 relative overflow-hidden">
+          <!-- FLAGSHIP HERO CARD (2 cols): SAFE-TO-SPEND + PACE + P2P PILL + RACHA -->
+          <div class="col-span-2 hero-calm text-white p-5 rounded-3xl flex flex-col justify-between gap-4 relative overflow-hidden">
             <div class="flex items-start justify-between gap-2 relative z-10">
               <div class="flex flex-col min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-label-sm text-[10px] text-indigo-100/90 font-extrabold tracking-widest uppercase">MARGEN DISPONIBLE DEL MES</span>
-                  <button onclick="haptic('selection'); openStreakModal()" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/25 hover:bg-amber-400/35 text-amber-100 border border-amber-300/30 transition active-scale" title="Racha de control: días consecutivos al día">
+                  <span class="font-label-sm text-[10px] text-white/80 font-extrabold tracking-widest uppercase">SAFE-TO-SPEND · DISPONIBLE</span>
+                  <button onclick="haptic('selection'); openStreakModal()" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active-scale tabular-nums" title="Racha de control: días consecutivos al día">
                     🔥 ${streakInfo.days} ${streakInfo.days === 1 ? 'día' : 'días'}
                   </button>
+                  ${(p2p.totalMeDeben > 0 || p2p.totalQueDebo > 0) ? `
+                    <button onclick="haptic('selection'); switchMainView('cuentas', 'balance')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active-scale tabular-nums privacy-val" title="Saldo P2P en tránsito">
+                      P2P ${fmtSigned(p2p.balanceNeto)}
+                    </button>
+                  ` : ''}
                 </div>
                 <div class="flex items-center gap-2 mt-1.5">
                   <span class="font-display-currency text-[32px] sm:text-[38px] leading-none font-extrabold text-white tracking-tight tabular-nums privacy-val">${fmt(Money.fromCents(proj.availableForVariableCents))}</span>
@@ -12083,8 +12703,11 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
                 <div class="flex flex-wrap items-center gap-2 mt-2">
                   <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${proj.status === 'red' ? 'bg-rose-400/25 text-rose-100 border border-rose-300/35' : proj.status === 'amber' ? 'bg-amber-400/25 text-amber-100 border border-amber-300/35' : 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/35'}">
                     ${proj.dailySafeCents >= 0
-                      ? `Hoy puedes gastar <strong class="tabular-nums privacy-val">${fmt0(Money.fromCents(proj.dailySafeCents))}</strong>`
+                      ? `Ritmo seguro: <strong class="tabular-nums privacy-val">${fmt0(Money.fromCents(proj.dailySafeCents))}/día</strong>`
                       : `Excedido en <strong class="tabular-nums privacy-val">${fmt0(Money.fromCents(Math.abs(proj.availableForVariableCents)))}</strong>`}
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/12 text-white/90 tabular-nums">
+                    ${isPaceGood ? '✓ Ritmo en línea' : '⚡ Ritmo acelerado'} (${elapsedMonthPct}% mes)
                   </span>
                   ${proj.dailySafeCents < 0 ? `
                     <button onclick="haptic('medium'); openRescuePlanWizard('${viewMk}')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white text-rose-700 active-scale">
@@ -12316,7 +12939,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       return `
         <div class="bento-card p-3.5 rounded-2xl flex flex-col gap-3 ${isMe ? 'ring-1 ring-primary/40' : ''}">
           <div class="flex items-start justify-between gap-2">
-            <div ${isReadOnlyGuest ? '' : `onclick="openCloudUserDetailsModal(${user.id}, '${esc(user.nombre)}')"`} class="flex items-center gap-3 ${isReadOnlyGuest ? '' : 'cursor-pointer group'} min-w-0">
+            <div ${isReadOnlyGuest ? '' : `data-act="cloud-user-details" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}"`} class="flex items-center gap-3 ${isReadOnlyGuest ? '' : 'cursor-pointer group'} min-w-0">
               <div class="w-10 h-10 rounded-full ${avatarBg} flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                 ${initials(user.nombre)}
               </div>
@@ -12350,26 +12973,26 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
           ${!isReadOnlyGuest ? `
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/20">
               ${canManageGroup ? `
-                <button onclick="openIndivChargeModal(${user.id}, '${esc(user.nombre)}')" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container transition active-scale">
+                <button data-act="indiv-charge-modal" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container transition active-scale">
                   ${ico('add_circle', 'text-[15px]')}
                   + Cargo
                 </button>
               ` : ''}
 
-              <button onclick="openCloudPaymentModal(${user.id}, '${esc(user.nombre)}', ${deuda})" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl ${canManageGroup ? 'bg-secondary/10 text-secondary hover:bg-secondary/20' : 'bg-primary/10 text-primary hover:bg-primary/20'} font-label-md text-xs font-bold transition active-scale">
+              <button data-act="cloud-pay-modal" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}" data-deuda="${deuda}" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl ${canManageGroup ? 'bg-secondary/10 text-secondary hover:bg-secondary/20' : 'bg-primary/10 text-primary hover:bg-primary/20'} font-label-md text-xs font-bold transition active-scale">
                 ${ico('check_circle', 'text-[15px]')}
                 ${canManageGroup ? 'Marcar cobrado' : 'He pagado'}
               </button>
 
               ${(!isClear && !isMe) ? `
-                <button onclick="openBizumClaimModal('${esc(user.nombre)}', ${deuda}, '${esc(currGroup ? currGroup.nombre : 'Grupo')}')" class="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale" title="Reclamar por Bizum / WhatsApp">
+                <button data-act="bizum-claim-modal" data-person="${esc(user.nombre)}" data-amount="${deuda}" data-concept="${esc(currGroup ? currGroup.nombre : 'Grupo')}" class="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale" title="Reclamar por Bizum / WhatsApp">
                   ${ico('send', 'text-[15px]')}
                   <span class="hidden sm:inline">Bizum</span>
                 </button>
               ` : ''}
 
               ${canManageGroup ? `
-                <button onclick="undoLastCloudAction(${user.id}, '${esc(user.nombre)}')" class="p-1.5 rounded-xl text-on-surface-variant hover:text-amber-600 hover:bg-amber-500/10 transition" title="Deshacer último movimiento">
+                <button data-act="undo-cloud-action" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}" class="p-1.5 rounded-xl text-on-surface-variant hover:text-amber-600 hover:bg-amber-500/10 transition" title="Deshacer último movimiento">
                   ${ico('undo', 'text-[16px]')}
                 </button>
               ` : ''}
@@ -12401,7 +13024,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       return `
         <div class="bento-card p-3.5 rounded-2xl flex flex-col gap-3">
           <div class="flex items-start justify-between gap-2">
-            <div onclick="openPersonSocialTimelineModal('${esc(d.person)}')" class="flex items-center gap-3 cursor-pointer min-w-0">
+            <div data-act="person-timeline" data-person="${esc(d.person)}" class="flex items-center gap-3 cursor-pointer min-w-0">
               <div class="w-10 h-10 rounded-full ${avatarStyle} flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                 ${initials(d.person)}
               </div>
@@ -12430,7 +13053,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
               Abono
             </button>
             ${isOwed ? `
-              <button onclick="openBizumClaimModal('${esc(d.person)}', ${d.amount}, '${esc(d.note || 'Préstamo P2P')}')" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
+              <button data-act="bizum-claim-modal" data-person="${esc(d.person)}" data-amount="${d.amount}" data-concept="${esc(d.note || 'Préstamo P2P')}" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
                 ${ico('send', 'text-[14px]')}
                 Reclamar
               </button>
@@ -12540,19 +13163,19 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
         </div>
       ` : '';
 
-      // Executive Debt KPI Header
+      // Executive Debt KPI Header (Warm P2P Tones)
       const debtKpiHeaderHtml = `
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <button onclick="haptic('selection'); activeP2PTab='balance'; activeBalanceFilter='owed'; renderCuentasView(); syncRouteHash();" class="col-span-1 bento-card p-4 rounded-3xl flex flex-col justify-between text-left active-scale ${activeP2PTab === 'balance' && activeBalanceFilter === 'owed' ? 'ring-2 ring-secondary' : ''}">
             <div class="flex items-center justify-between mb-2">
               <span class="font-label-sm text-[10px] tracking-wider text-on-surface-variant font-extrabold uppercase">ME DEBEN</span>
-              <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-p2p-owed-soft text-p2p-owed flex items-center justify-center">
                 ${ico('arrow_downward', 'text-[17px]')}
               </span>
             </div>
             <div>
-              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-secondary tracking-tight tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p>
-              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-secondary px-2 py-0.5 rounded-full bg-secondary/10">
+              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-p2p-owed tracking-tight tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p>
+              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-p2p-owed px-2 py-0.5 rounded-full bg-p2p-owed-soft tabular-nums">
                 ${p2p.countMeDeben} cobro${p2p.countMeDeben === 1 ? '' : 's'}
               </span>
             </div>
@@ -12561,19 +13184,19 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
           <button onclick="haptic('selection'); activeP2PTab='balance'; activeBalanceFilter='owe'; renderCuentasView(); syncRouteHash();" class="col-span-1 bento-card p-4 rounded-3xl flex flex-col justify-between text-left active-scale ${activeP2PTab === 'balance' && activeBalanceFilter === 'owe' ? 'ring-2 ring-tertiary' : ''}">
             <div class="flex items-center justify-between mb-2">
               <span class="font-label-sm text-[10px] tracking-wider text-on-surface-variant font-extrabold uppercase">DEBO</span>
-              <span class="w-8 h-8 rounded-xl bg-tertiary/12 text-tertiary flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-p2p-owe-soft text-p2p-owe flex items-center justify-center">
                 ${ico('arrow_upward', 'text-[17px]')}
               </span>
             </div>
             <div>
-              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-tertiary tracking-tight tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p>
-              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-tertiary px-2 py-0.5 rounded-full bg-tertiary/10">
+              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-p2p-owe tracking-tight tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p>
+              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-p2p-owe px-2 py-0.5 rounded-full bg-p2p-owe-soft tabular-nums">
                 ${p2p.countQueDebo} pago${p2p.countQueDebo === 1 ? '' : 's'}
               </span>
             </div>
           </button>
 
-          <div class="col-span-2 ${p2p.balanceNeto >= 0 ? 'hero-emerald' : 'hero-indigo'} text-white p-5 rounded-3xl flex flex-col justify-between gap-3.5 relative overflow-hidden">
+          <div class="col-span-2 ${p2p.balanceNeto >= 0 ? 'hero-emerald' : 'hero-p2p-warm'} text-white p-5 rounded-3xl flex flex-col justify-between gap-3.5 relative overflow-hidden">
             <div class="flex items-start justify-between gap-2 relative z-10">
               <div class="flex flex-col">
                 <span class="font-label-sm text-[10px] text-white/80 font-extrabold tracking-widest uppercase">BALANCE SOCIAL NETO</span>
@@ -12618,7 +13241,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
         const cloudOwedCards = p2p.cloudOwedItems.map(item => `
           <div class="bento-card p-3.5 rounded-2xl flex flex-col gap-3">
             <div class="flex items-start justify-between gap-2">
-              <div onclick="openCloudUserDetailsModal(${item.usuario_id}, '${esc(item.usuario_nombre)}')" class="flex items-center gap-3 cursor-pointer min-w-0">
+              <div data-act="cloud-user-details" data-user-id="${item.usuario_id}" data-user-name="${esc(item.usuario_nombre)}" class="flex items-center gap-3 cursor-pointer min-w-0">
                 <div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                   ${initials(item.usuario_nombre)}
                 </div>
@@ -12636,10 +13259,10 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-outline-variant/20">
-              <button onclick="openBizumClaimModal('${esc(item.usuario_nombre)}', ${item.deuda}, 'Grupo ${esc(item.grupo_nombre)}')" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
+              <button data-act="bizum-claim-modal" data-person="${esc(item.usuario_nombre)}" data-amount="${item.deuda}" data-concept="Grupo ${esc(item.grupo_nombre)}" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
                 ${ico('send', 'text-[14px]')} Reclamar Bizum
               </button>
-              <button onclick="changeSupabaseGroup('${item.grupo_id}'); openCloudPaymentModal(${item.usuario_id}, '${esc(item.usuario_nombre)}', ${item.deuda})" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-secondary/10 text-secondary font-label-md text-xs font-bold hover:bg-secondary/20 transition active-scale">
+              <button data-act="cloud-pay-modal" data-group-id="${esc(item.grupo_id)}" data-user-id="${item.usuario_id}" data-user-name="${esc(item.usuario_nombre)}" data-deuda="${item.deuda}" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-secondary/10 text-secondary font-label-md text-xs font-bold hover:bg-secondary/20 transition active-scale">
                 ${ico('check_circle', 'text-[15px]')} Marcar cobrado
               </button>
             </div>
@@ -12670,7 +13293,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
               <button onclick="activeP2PTab='grupos'; changeSupabaseGroup('${item.grupo_id}'); syncRouteHash();" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-surface-container-low text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container transition active-scale">
                 ${ico('visibility', 'text-[15px]')} Ver grupo
               </button>
-              <button onclick="changeSupabaseGroup('${item.grupo_id}'); openCloudPaymentModal(${item.usuario_id}, '${esc(item.usuario_nombre)}', ${item.deuda})" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold hover:bg-primary-container transition active-scale">
+              <button data-act="cloud-pay-modal" data-group-id="${esc(item.grupo_id)}" data-user-id="${item.usuario_id}" data-user-name="${esc(item.usuario_nombre)}" data-deuda="${item.deuda}" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold hover:bg-primary-container transition active-scale">
                 ${ico('check_circle', 'text-[15px]')} Notificar pago
               </button>
             </div>
@@ -13439,7 +14062,58 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
           </div>`;
       }
 
+      const upRecCount = upcomingRecurring(mk).length;
+      const goalsCount = (S.goals || []).length;
+      const rolloverCount = Object.values(S.rollover || {}).filter(Boolean).length;
+
       el.innerHTML = `
+        <!-- PLAN EXECUTIVE BENTO STRIP: PRESUPUESTOS, SUSCRIPCIONES, OBJETIVOS, SCORE & SIMULADOR -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'presup')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Presupuestos</span>
+              <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center">${ico('insights', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-on-surface tabular-nums privacy-val">${fmt0(totalMonthlyBudget())}</p>
+              <p class="text-[11px] text-on-surface-variant">${rolloverCount} con rollover</p>
+            </div>
+          </button>
+
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'susc')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Suscripciones</span>
+              <span class="w-8 h-8 rounded-xl bg-warning-pace-soft text-warning-pace flex items-center justify-center">${ico('autorenew', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-on-surface tabular-nums privacy-val">${fmt0(upcomingRecurringTotal(mk))}</p>
+              <p class="text-[11px] text-on-surface-variant">${upRecCount} pendiente${upRecCount === 1 ? '' : 's'}</p>
+            </div>
+          </button>
+
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'obj')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Objetivos</span>
+              <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center">${ico('savings', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-on-surface tabular-nums">${goalsCount} activo${goalsCount === 1 ? '' : 's'}</p>
+              <p class="text-[11px] text-on-surface-variant">Reserva ${fmt0(goalsReserve())}/mes</p>
+            </div>
+          </button>
+
+          <button onclick="haptic('selection'); openCoachChatModal(); setTimeout(() => sendCoachChatPrompt('¿Puedo permitirme un gasto extra de 100€ este mes?'), 120)" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 border-primary/30 bg-primary/5 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-primary">Simulador</span>
+              <span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center">${ico('auto_awesome', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-sm font-extrabold text-on-surface leading-tight">¿Me lo puedo permitir?</p>
+              <p class="text-[11px] text-primary font-bold tabular-nums">Score ${scoreObj.score}/100</p>
+            </div>
+          </button>
+        </section>
+
         <!-- UNIVERSAL NATURAL LANGUAGE SEARCH + QUICK COPILOT ACTIONS -->
         <div class="bento-card p-4 rounded-3xl flex flex-col gap-3">
           <div class="relative">
@@ -14561,7 +15235,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
                           <span class="text-on-surface-variant">${c.lastSyncedAt ? `Últ. sync: ${new Date(c.lastSyncedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Pendiente de sync'}</span>
                           <div class="flex items-center gap-2">
                             <button onclick="syncBankConnection('${c.id}')" class="font-extrabold text-primary hover:underline">Sincronizar</button>
-                            <button onclick="if(confirm('¿Desconectar ${esc(c.bankName)}? Se conservará tu historial importado.')) disconnectBankConnection('${c.id}', true)" class="font-bold text-tertiary hover:underline">Desconectar</button>
+                            <button data-act="disconnect-bank" data-conn-id="${esc(c.id)}" data-bank-name="${esc(c.bankName)}" class="font-bold text-tertiary hover:underline">Desconectar</button>
                           </div>
                         </div>
                       </div>`;
@@ -14629,7 +15303,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                           ${a.type === 'recurring_candidate' ? `
-                            <button onclick="acceptDetectedSubscription('${a.id}', '${esc(a.merchant)}', ${a.amount_cents}, '${a.cat}', ${a.day})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-[11px] font-extrabold active-scale">Añadir fija</button>
+                            <button data-act="accept-detected-sub" data-alert-id="${esc(a.id)}" data-merchant="${esc(a.merchant)}" data-cents="${a.amount_cents}" data-cat="${esc(a.cat)}" data-day="${a.day}" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-[11px] font-extrabold active-scale">Añadir fija</button>
                           ` : ''}
                           ${a.type === 'salary_503020' ? `
                             <button onclick="applySalary503020Plan('${a.id}', ${a.salary_cents})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-[11px] font-extrabold active-scale">Aplicar 50/30/20</button>
@@ -14732,7 +15406,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
                   ${voiceSyns.map(([kw, catId]) => `
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/35 text-[11px] font-bold text-on-surface">
                       «${esc(kw)}» → <span class="text-primary">${esc(catById(catId).name)}</span>
-                      <button onclick="delete S.voiceSynonyms['${esc(kw)}']; saveLocalState(false); renderAjustesView()" class="text-outline hover:text-tertiary">×</button>
+                      <button data-act="delete-voice-synonym" data-kw="${esc(kw)}" class="text-outline hover:text-tertiary">×</button>
                     </span>
                   `).join('')}
                 </div>
@@ -14862,9 +15536,68 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       if (typeof stopCompoundVoiceListen === 'function') stopCompoundVoiceListen();
     }
 
+    let quickAddCat = 'comida';
+
+    function selectQuickAddCat(catId) {
+      quickAddCat = catId || 'comida';
+      haptic('selection');
+      $$('.qa-cat-btn').forEach(btn => {
+        const active = btn.dataset.qaCat === quickAddCat;
+        btn.className = active
+          ? 'qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale'
+          : 'qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale';
+      });
+    }
+
+    async function submitQuickAddFast() {
+      const amtInput = $('#qa-amount');
+      const noteInput = $('#qa-note');
+      const amountCents = Money.toCents(parseAmount(amtInput?.value));
+      if (!(amountCents > 0)) {
+        amtInput?.focus();
+        showToast('Introduce un importe válido');
+        return;
+      }
+      const note = (noteInput?.value || '').trim();
+      const autoCat = note ? applyRule(note) : null;
+      const cat = autoCat || quickAddCat || 'comida';
+      const newExp = enrichTransactionMoney({
+        id: uid(),
+        amount_cents: amountCents,
+        amount: Money.fromCents(amountCents),
+        cat,
+        method: 'tarjeta',
+        note: note || catById(cat).name,
+        date: todayStr(),
+        tripId: '',
+        refund: false,
+        ts: Date.now()
+      }, 'exp');
+
+      S.expenses.push(newExp);
+      if (amtInput) amtInput.value = '';
+      if (noteInput) noteInput.value = '';
+      closeQuickActionSheet();
+      viewMk = monthKey(newExp.date);
+      haptic('success');
+      renderAllViews();
+      await dbUpsertPersonalExpense(newExp);
+      showToast(
+        `Gasto guardado: −${fmt(newExp.amount)} (${catById(cat).name})`,
+        'Deshacer',
+        async () => {
+          await dbDeletePersonalExpense(newExp.id);
+          renderAllViews();
+          showToast('Gasto deshecho ✓');
+        },
+        5000
+      );
+    }
+
     function openQuickActionSheet() {
       const sheet = $('#quick-action-sheet');
       if (!sheet) return;
+      selectQuickAddCat(quickAddCat || 'comida');
       const presetsWrap = $('#quick-sheet-presets');
       if (presetsWrap) {
         const list = (S && Array.isArray(S.quickPresets)) ? S.quickPresets : [];
@@ -14889,6 +15622,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
         }
       }
       sheet.classList.remove('hidden');
+      setTimeout(() => $('#qa-amount')?.focus(), 120);
     }
     function closeQuickActionSheet() {
       $('#quick-action-sheet')?.classList.add('hidden');
@@ -15024,7 +15758,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
                 <p class="font-label-lg text-sm font-bold text-on-surface">${esc(d.person)} (${fmt(d.amount)})</p>
                 <p class="text-xs text-on-surface-variant">${esc(d.note)} • Venció ${fmtDay(d.due)}</p>
               </div>
-              <button onclick="sendIndividualWhatsAppClaim('${esc(d.person)}', ${d.amount}, '${esc(d.note)}')" class="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold">Recordar</button>
+              <button data-act="whatsapp-claim" data-person="${esc(d.person)}" data-amount="${d.amount}" data-note="${esc(d.note)}" class="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold">Recordar</button>
             </div>`;
         });
       }
@@ -15805,7 +16539,7 @@ ALTER TABLE public.movimientos
               <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Control Mensual` : `Apuntar también como Ingreso (+) en mi Control Mensual`}</span>
             </label>
           ` : ''}
-          <button onclick="submitCloudPayment(${userId}, '${esc(userName)}', '${esc(gName)}')" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
+          <button data-act="submit-cloud-pay" data-user-id="${userId}" data-user-name="${esc(userName)}" data-group-name="${esc(gName)}" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
             ${canApproveDirectly ? 'Confirmar Pago Recibido' : 'Avisar de mi Pago'}
           </button>
         </div>
@@ -16012,11 +16746,11 @@ ALTER TABLE public.movimientos
           </div>
           <div class="flex items-center justify-between pt-2">
             ${isAdmin ? `
-              <button onclick="closeUniversalModal(); removeMemberFromCurrentGroup(${userId}, '${esc(userName)}')" class="text-xs font-bold text-tertiary hover:underline">
+              <button data-act="remove-group-member" data-user-id="${userId}" data-user-name="${esc(userName)}" class="text-xs font-bold text-tertiary hover:underline">
                 Quitar del grupo actual
               </button>` : '<span></span>'}
             ${totalGlobal > 0 ? `
-              <button onclick="sendIndividualWhatsAppClaim('${esc(userName)}', ${totalGlobal}, 'Cuentas acumuladas')" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold">
+              <button data-act="whatsapp-claim" data-person="${esc(userName)}" data-amount="${totalGlobal}" data-note="Cuentas acumuladas" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold">
                 Reclamar total por WhatsApp
               </button>` : ''}
           </div>
@@ -16106,22 +16840,22 @@ ALTER TABLE public.movimientos
                 <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Concepto Bizum</span>
                 <p class="font-label-lg text-xs font-bold text-on-surface truncate">${esc(bizumConcept)}</p>
               </div>
-              <button onclick="copySensitiveToClipboard('${esc(bizumConcept)}', 'Concepto Bizum')" class="py-1.5 px-2.5 rounded-xl bg-primary/15 text-primary text-xs font-extrabold hover:bg-primary/25 transition">
+              <button data-act="copy-sensitive" data-text="${esc(bizumConcept)}" data-label="Concepto Bizum" class="py-1.5 px-2.5 rounded-xl bg-primary/15 text-primary text-xs font-extrabold hover:bg-primary/25 transition">
                 Copiar concepto
               </button>
             </div>
           </div>
 
-          <button onclick="shareTextNatively('Recordatorio Bizum', '${esc(fullText)}')" class="w-full py-2.5 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-1.5 active-scale">
+          <button data-act="share-native" data-title="Recordatorio Bizum" data-text="${esc(fullText)}" class="w-full py-2.5 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-1.5 active-scale">
             ${ico('ios_share', 'text-[17px]')}
             Compartir / Copiar recordatorio
           </button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="closeUniversalModal(); sendConfigurableReminder('${esc(personName)}', ${Money.toCents(amount)}, 'suave')" class="py-2.5 px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
+            <button data-act="send-reminder" data-close-modal="1" data-person="${esc(personName)}" data-cents="${Money.toCents(amount)}" data-tone="suave" class="py-2.5 px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
               🙂 WhatsApp suave
             </button>
-            <button onclick="closeUniversalModal(); sendConfigurableReminder('${esc(personName)}', ${Money.toCents(amount)}, 'humor')" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
+            <button data-act="send-reminder" data-close-modal="1" data-person="${esc(personName)}" data-cents="${Money.toCents(amount)}" data-tone="humor" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
               ☕ Con humor
             </button>
           </div>

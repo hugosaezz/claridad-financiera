@@ -16,9 +16,68 @@
       if (typeof stopCompoundVoiceListen === 'function') stopCompoundVoiceListen();
     }
 
+    let quickAddCat = 'comida';
+
+    function selectQuickAddCat(catId) {
+      quickAddCat = catId || 'comida';
+      haptic('selection');
+      $$('.qa-cat-btn').forEach(btn => {
+        const active = btn.dataset.qaCat === quickAddCat;
+        btn.className = active
+          ? 'qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale'
+          : 'qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale';
+      });
+    }
+
+    async function submitQuickAddFast() {
+      const amtInput = $('#qa-amount');
+      const noteInput = $('#qa-note');
+      const amountCents = Money.toCents(parseAmount(amtInput?.value));
+      if (!(amountCents > 0)) {
+        amtInput?.focus();
+        showToast('Introduce un importe válido');
+        return;
+      }
+      const note = (noteInput?.value || '').trim();
+      const autoCat = note ? applyRule(note) : null;
+      const cat = autoCat || quickAddCat || 'comida';
+      const newExp = enrichTransactionMoney({
+        id: uid(),
+        amount_cents: amountCents,
+        amount: Money.fromCents(amountCents),
+        cat,
+        method: 'tarjeta',
+        note: note || catById(cat).name,
+        date: todayStr(),
+        tripId: '',
+        refund: false,
+        ts: Date.now()
+      }, 'exp');
+
+      S.expenses.push(newExp);
+      if (amtInput) amtInput.value = '';
+      if (noteInput) noteInput.value = '';
+      closeQuickActionSheet();
+      viewMk = monthKey(newExp.date);
+      haptic('success');
+      renderAllViews();
+      await dbUpsertPersonalExpense(newExp);
+      showToast(
+        `Gasto guardado: −${fmt(newExp.amount)} (${catById(cat).name})`,
+        'Deshacer',
+        async () => {
+          await dbDeletePersonalExpense(newExp.id);
+          renderAllViews();
+          showToast('Gasto deshecho ✓');
+        },
+        5000
+      );
+    }
+
     function openQuickActionSheet() {
       const sheet = $('#quick-action-sheet');
       if (!sheet) return;
+      selectQuickAddCat(quickAddCat || 'comida');
       const presetsWrap = $('#quick-sheet-presets');
       if (presetsWrap) {
         const list = (S && Array.isArray(S.quickPresets)) ? S.quickPresets : [];
@@ -43,6 +102,7 @@
         }
       }
       sheet.classList.remove('hidden');
+      setTimeout(() => $('#qa-amount')?.focus(), 120);
     }
     function closeQuickActionSheet() {
       $('#quick-action-sheet')?.classList.add('hidden');
@@ -178,7 +238,7 @@
                 <p class="font-label-lg text-sm font-bold text-on-surface">${esc(d.person)} (${fmt(d.amount)})</p>
                 <p class="text-xs text-on-surface-variant">${esc(d.note)} • Venció ${fmtDay(d.due)}</p>
               </div>
-              <button onclick="sendIndividualWhatsAppClaim('${esc(d.person)}', ${d.amount}, '${esc(d.note)}')" class="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold">Recordar</button>
+              <button data-act="whatsapp-claim" data-person="${esc(d.person)}" data-amount="${d.amount}" data-note="${esc(d.note)}" class="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold">Recordar</button>
             </div>`;
         });
       }
@@ -959,7 +1019,7 @@ ALTER TABLE public.movimientos
               <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Control Mensual` : `Apuntar también como Ingreso (+) en mi Control Mensual`}</span>
             </label>
           ` : ''}
-          <button onclick="submitCloudPayment(${userId}, '${esc(userName)}', '${esc(gName)}')" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
+          <button data-act="submit-cloud-pay" data-user-id="${userId}" data-user-name="${esc(userName)}" data-group-name="${esc(gName)}" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
             ${canApproveDirectly ? 'Confirmar Pago Recibido' : 'Avisar de mi Pago'}
           </button>
         </div>
@@ -1166,11 +1226,11 @@ ALTER TABLE public.movimientos
           </div>
           <div class="flex items-center justify-between pt-2">
             ${isAdmin ? `
-              <button onclick="closeUniversalModal(); removeMemberFromCurrentGroup(${userId}, '${esc(userName)}')" class="text-xs font-bold text-tertiary hover:underline">
+              <button data-act="remove-group-member" data-user-id="${userId}" data-user-name="${esc(userName)}" class="text-xs font-bold text-tertiary hover:underline">
                 Quitar del grupo actual
               </button>` : '<span></span>'}
             ${totalGlobal > 0 ? `
-              <button onclick="sendIndividualWhatsAppClaim('${esc(userName)}', ${totalGlobal}, 'Cuentas acumuladas')" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold">
+              <button data-act="whatsapp-claim" data-person="${esc(userName)}" data-amount="${totalGlobal}" data-note="Cuentas acumuladas" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold">
                 Reclamar total por WhatsApp
               </button>` : ''}
           </div>
@@ -1260,22 +1320,22 @@ ALTER TABLE public.movimientos
                 <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Concepto Bizum</span>
                 <p class="font-label-lg text-xs font-bold text-on-surface truncate">${esc(bizumConcept)}</p>
               </div>
-              <button onclick="copySensitiveToClipboard('${esc(bizumConcept)}', 'Concepto Bizum')" class="py-1.5 px-2.5 rounded-xl bg-primary/15 text-primary text-xs font-extrabold hover:bg-primary/25 transition">
+              <button data-act="copy-sensitive" data-text="${esc(bizumConcept)}" data-label="Concepto Bizum" class="py-1.5 px-2.5 rounded-xl bg-primary/15 text-primary text-xs font-extrabold hover:bg-primary/25 transition">
                 Copiar concepto
               </button>
             </div>
           </div>
 
-          <button onclick="shareTextNatively('Recordatorio Bizum', '${esc(fullText)}')" class="w-full py-2.5 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-1.5 active-scale">
+          <button data-act="share-native" data-title="Recordatorio Bizum" data-text="${esc(fullText)}" class="w-full py-2.5 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-1.5 active-scale">
             ${ico('ios_share', 'text-[17px]')}
             Compartir / Copiar recordatorio
           </button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="closeUniversalModal(); sendConfigurableReminder('${esc(personName)}', ${Money.toCents(amount)}, 'suave')" class="py-2.5 px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
+            <button data-act="send-reminder" data-close-modal="1" data-person="${esc(personName)}" data-cents="${Money.toCents(amount)}" data-tone="suave" class="py-2.5 px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
               🙂 WhatsApp suave
             </button>
-            <button onclick="closeUniversalModal(); sendConfigurableReminder('${esc(personName)}', ${Money.toCents(amount)}, 'humor')" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
+            <button data-act="send-reminder" data-close-modal="1" data-person="${esc(personName)}" data-cents="${Money.toCents(amount)}" data-tone="humor" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
               ☕ Con humor
             </button>
           </div>

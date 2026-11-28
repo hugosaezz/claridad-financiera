@@ -444,7 +444,7 @@
                     const active = it.assigned.includes(p);
                     const col = SPLIT_AVATAR_COLORS[pIdx % SPLIT_AVATAR_COLORS.length];
                     return `
-                      <button type="button" onclick="haptic('selection'); toggleSmartSplitItemPerson('${it.id}','${esc(p)}')" style="${active ? `background:${col};color:#fff;border-color:${col}` : ''}" class="px-2.5 py-1 rounded-full border text-[11px] font-bold transition ${active ? '' : 'border-outline-variant/50 text-on-surface-variant bg-surface-container-lowest'}">
+                      <button type="button" data-act="split-toggle-item-person" data-item-id="${esc(it.id)}" data-person="${esc(p)}" style="${active ? `background:${col};color:#fff;border-color:${col}` : ''}" class="px-2.5 py-1 rounded-full border text-[11px] font-bold transition ${active ? '' : 'border-outline-variant/50 text-on-surface-variant bg-surface-container-lowest'}">
                         ${esc(p)}
                       </button>`;
                   }).join('')}
@@ -473,7 +473,7 @@
             ${st.participants.map(p => `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low">
                 <span class="text-xs font-bold text-on-surface">${esc(p)} ${p === st.payer ? '<span class="text-[10px] text-primary">(Pagó)</span>' : ''}</span>
-                <input type="number" step="0.01" value="${esc(st.exactInputs[p] || '')}" placeholder="0.00" onchange="pushSmartSplitUndo(); smartSplitState.exactInputs['${esc(p)}']=this.value; renderSmartSplitModal()" class="w-28 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
+                <input type="number" step="0.01" value="${esc(st.exactInputs[p] || '')}" placeholder="0.00" data-change-act="split-exact-input" data-person="${esc(p)}" class="w-28 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
               </div>
             `).join('')}
             <div class="flex items-center justify-between text-xs pt-1">
@@ -488,7 +488,7 @@
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low">
                 <span class="text-xs font-bold text-on-surface">${esc(p)}</span>
                 <div class="flex items-center gap-1.5">
-                  <input type="number" step="1" min="0" max="100" value="${Number(st.percentInputs[p] || 0)}" onchange="pushSmartSplitUndo(); smartSplitState.percentInputs['${esc(p)}']=Number(this.value); renderSmartSplitModal()" class="w-20 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
+                  <input type="number" step="1" min="0" max="100" value="${Number(st.percentInputs[p] || 0)}" data-change-act="split-percent-input" data-person="${esc(p)}" class="w-20 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-right text-xs font-extrabold text-on-surface"/>
                   <span class="text-xs font-bold text-outline">%</span>
                 </div>
               </div>
@@ -502,9 +502,9 @@
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low">
                 <span class="text-xs font-bold text-on-surface">${esc(p)}</span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="pushSmartSplitUndo(); smartSplitState.sharesInputs['${esc(p)}']=Math.max(0,(Number(smartSplitState.sharesInputs['${esc(p)}']||1)-0.5)); renderSmartSplitModal()" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">−</button>
+                  <button data-act="split-share-delta" data-person="${esc(p)}" data-delta="-0.5" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">−</button>
                   <span class="w-10 text-center text-xs font-extrabold tabular-nums">${Number(st.sharesInputs[p] || 0)}×</span>
-                  <button onclick="pushSmartSplitUndo(); smartSplitState.sharesInputs['${esc(p)}']=(Number(smartSplitState.sharesInputs['${esc(p)}']||1)+0.5); renderSmartSplitModal()" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">+</button>
+                  <button data-act="split-share-delta" data-person="${esc(p)}" data-delta="0.5" class="w-7 h-7 rounded-lg bg-surface-container font-extrabold">+</button>
                 </div>
               </div>
             `).join('')}
@@ -564,7 +564,7 @@
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-container text-on-surface">
                   <span class="w-2 h-2 rounded-full" style="background:${SPLIT_AVATAR_COLORS[idx % SPLIT_AVATAR_COLORS.length]}"></span>
                   ${esc(p)}
-                  ${st.participants.length > 2 ? `<button onclick="removeSmartSplitParticipant('${esc(p)}')" class="text-outline hover:text-tertiary ml-0.5">×</button>` : ''}
+                  ${st.participants.length > 2 ? `<button data-act="split-remove-person" data-person="${esc(p)}" class="text-outline hover:text-tertiary ml-0.5">×</button>` : ''}
                 </span>
               `).join('')}
             </div>
@@ -837,7 +837,7 @@
               ${ico('call_split', 'text-[15px]')} + Repartir gasto
             </button>
             <button onclick="addGroupRecurringRule('${g.id}')" class="py-2.5 px-3 rounded-xl bg-surface-container-low text-on-surface text-xs font-bold hover:bg-surface-container">+ Fijo mensual</button>
-            <button onclick="copySensitiveToClipboard('Únete a mi grupo «${esc(g.name)}» en Claridad Financiera con el código ${esc(g.inviteCode)}', 'Invitación')" class="py-2.5 px-3 rounded-xl bg-surface-container-low text-primary text-xs font-bold hover:bg-surface-container">Invitar</button>
+            <button data-act="copy-sensitive" data-text="Únete a mi grupo «${esc(g.name)}» en Claridad Financiera con el código ${esc(g.inviteCode)}" data-label="Invitación" class="py-2.5 px-3 rounded-xl bg-surface-container-low text-primary text-xs font-bold hover:bg-surface-container">Invitar</button>
           </div>
 
           <!-- Simplification Before / After Comparison -->
@@ -857,7 +857,7 @@
                 <span class="font-bold text-on-surface">${esc(p.from)} <span class="text-primary font-extrabold">→</span> ${esc(p.to)}</span>
                 <div class="flex items-center gap-2">
                   <strong class="font-extrabold text-secondary tabular-nums">${fmt(Money.fromCents(p.amount_cents))}</strong>
-                  ${groupSimplifyViewMode ? `<button onclick="recordGroupSettlement('${g.id}','${esc(p.from)}','${esc(p.to)}',${p.amount_cents})" class="px-2 py-1 rounded-lg bg-secondary/15 text-secondary text-[10px] font-extrabold">Pagado ✓</button>` : ''}
+                  ${groupSimplifyViewMode ? `<button data-act="record-group-settlement" data-group-id="${esc(g.id)}" data-from="${esc(p.from)}" data-to="${esc(p.to)}" data-cents="${p.amount_cents}" class="px-2 py-1 rounded-lg bg-secondary/15 text-secondary text-[10px] font-extrabold">Pagado ✓</button>` : ''}
                 </div>
               </div>
             `).join('') : `<p class="text-xs font-bold text-secondary">✓ Todas las cuentas del grupo están a cero</p>`}
@@ -961,7 +961,7 @@
               <p class="text-2xl font-extrabold tabular-nums ${netCents >= 0 ? 'text-secondary' : 'text-tertiary'}">${fmtSigned(Money.fromCents(netCents))}</p>
             </div>
             ${activeDebts.length > 0 ? `
-              <button onclick="settleAllWithPerson('${esc(target)}')" class="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-extrabold active-scale">
+              <button data-act="settle-all-person" data-person="${esc(target)}" class="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-extrabold active-scale">
                 Saldar todo ✓
               </button>
             ` : ''}
@@ -971,8 +971,8 @@
             <div class="flex flex-col gap-2">
               <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Recordatorio amistoso (máx. 1/semana)</span>
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="sendConfigurableReminder('${esc(target)}', ${netCents}, 'suave')" class="py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface">🙂 Tono suave</button>
-                <button onclick="sendConfigurableReminder('${esc(target)}', ${netCents}, 'humor')" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-xs font-extrabold text-amber-700 dark:text-amber-300">☕ Con humor</button>
+                <button data-act="send-reminder" data-person="${esc(target)}" data-cents="${netCents}" data-tone="suave" class="py-2 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface">🙂 Tono suave</button>
+                <button data-act="send-reminder" data-person="${esc(target)}" data-cents="${netCents}" data-tone="humor" class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-xs font-extrabold text-amber-700 dark:text-amber-300">☕ Con humor</button>
               </div>
             </div>
           ` : ''}

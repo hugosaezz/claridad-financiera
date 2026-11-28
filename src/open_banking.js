@@ -1213,7 +1213,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
               </button>
             ` : ''}
             ${topAlert?.type === 'recurring_candidate' ? `
-              <button onclick="acceptDetectedSubscription('${topAlert.id}', '${esc(topAlert.merchant)}', ${topAlert.amount_cents}, '${topAlert.cat}', ${topAlert.day})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-extrabold active-scale">Añadir fija</button>
+              <button data-act="accept-detected-sub" data-alert-id="${esc(topAlert.id)}" data-merchant="${esc(topAlert.merchant)}" data-cents="${topAlert.amount_cents}" data-cat="${esc(topAlert.cat)}" data-day="${topAlert.day}" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-extrabold active-scale">Añadir fija</button>
             ` : ''}
             ${topAlert?.type === 'salary_503020' ? `
               <button onclick="applySalary503020Plan('${topAlert.id}', ${topAlert.salary_cents})" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-extrabold active-scale">Aplicar 50/30/20</button>

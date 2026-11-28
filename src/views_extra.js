@@ -37,19 +37,19 @@
         </div>
       ` : '';
 
-      // Executive Debt KPI Header
+      // Executive Debt KPI Header (Warm P2P Tones)
       const debtKpiHeaderHtml = `
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <button onclick="haptic('selection'); activeP2PTab='balance'; activeBalanceFilter='owed'; renderCuentasView(); syncRouteHash();" class="col-span-1 bento-card p-4 rounded-3xl flex flex-col justify-between text-left active-scale ${activeP2PTab === 'balance' && activeBalanceFilter === 'owed' ? 'ring-2 ring-secondary' : ''}">
             <div class="flex items-center justify-between mb-2">
               <span class="font-label-sm text-[10px] tracking-wider text-on-surface-variant font-extrabold uppercase">ME DEBEN</span>
-              <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-p2p-owed-soft text-p2p-owed flex items-center justify-center">
                 ${ico('arrow_downward', 'text-[17px]')}
               </span>
             </div>
             <div>
-              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-secondary tracking-tight tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p>
-              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-secondary px-2 py-0.5 rounded-full bg-secondary/10">
+              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-p2p-owed tracking-tight tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p>
+              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-p2p-owed px-2 py-0.5 rounded-full bg-p2p-owed-soft tabular-nums">
                 ${p2p.countMeDeben} cobro${p2p.countMeDeben === 1 ? '' : 's'}
               </span>
             </div>
@@ -58,19 +58,19 @@
           <button onclick="haptic('selection'); activeP2PTab='balance'; activeBalanceFilter='owe'; renderCuentasView(); syncRouteHash();" class="col-span-1 bento-card p-4 rounded-3xl flex flex-col justify-between text-left active-scale ${activeP2PTab === 'balance' && activeBalanceFilter === 'owe' ? 'ring-2 ring-tertiary' : ''}">
             <div class="flex items-center justify-between mb-2">
               <span class="font-label-sm text-[10px] tracking-wider text-on-surface-variant font-extrabold uppercase">DEBO</span>
-              <span class="w-8 h-8 rounded-xl bg-tertiary/12 text-tertiary flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-p2p-owe-soft text-p2p-owe flex items-center justify-center">
                 ${ico('arrow_upward', 'text-[17px]')}
               </span>
             </div>
             <div>
-              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-tertiary tracking-tight tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p>
-              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-tertiary px-2 py-0.5 rounded-full bg-tertiary/10">
+              <p class="font-display-currency-mobile text-[22px] sm:text-[26px] leading-8 font-extrabold text-p2p-owe tracking-tight tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p>
+              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-p2p-owe px-2 py-0.5 rounded-full bg-p2p-owe-soft tabular-nums">
                 ${p2p.countQueDebo} pago${p2p.countQueDebo === 1 ? '' : 's'}
               </span>
             </div>
           </button>
 
-          <div class="col-span-2 ${p2p.balanceNeto >= 0 ? 'hero-emerald' : 'hero-indigo'} text-white p-5 rounded-3xl flex flex-col justify-between gap-3.5 relative overflow-hidden">
+          <div class="col-span-2 ${p2p.balanceNeto >= 0 ? 'hero-emerald' : 'hero-p2p-warm'} text-white p-5 rounded-3xl flex flex-col justify-between gap-3.5 relative overflow-hidden">
             <div class="flex items-start justify-between gap-2 relative z-10">
               <div class="flex flex-col">
                 <span class="font-label-sm text-[10px] text-white/80 font-extrabold tracking-widest uppercase">BALANCE SOCIAL NETO</span>
@@ -115,7 +115,7 @@
         const cloudOwedCards = p2p.cloudOwedItems.map(item => `
           <div class="bento-card p-3.5 rounded-2xl flex flex-col gap-3">
             <div class="flex items-start justify-between gap-2">
-              <div onclick="openCloudUserDetailsModal(${item.usuario_id}, '${esc(item.usuario_nombre)}')" class="flex items-center gap-3 cursor-pointer min-w-0">
+              <div data-act="cloud-user-details" data-user-id="${item.usuario_id}" data-user-name="${esc(item.usuario_nombre)}" class="flex items-center gap-3 cursor-pointer min-w-0">
                 <div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                   ${initials(item.usuario_nombre)}
                 </div>
@@ -133,10 +133,10 @@
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-outline-variant/20">
-              <button onclick="openBizumClaimModal('${esc(item.usuario_nombre)}', ${item.deuda}, 'Grupo ${esc(item.grupo_nombre)}')" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
+              <button data-act="bizum-claim-modal" data-person="${esc(item.usuario_nombre)}" data-amount="${item.deuda}" data-concept="Grupo ${esc(item.grupo_nombre)}" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
                 ${ico('send', 'text-[14px]')} Reclamar Bizum
               </button>
-              <button onclick="changeSupabaseGroup('${item.grupo_id}'); openCloudPaymentModal(${item.usuario_id}, '${esc(item.usuario_nombre)}', ${item.deuda})" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-secondary/10 text-secondary font-label-md text-xs font-bold hover:bg-secondary/20 transition active-scale">
+              <button data-act="cloud-pay-modal" data-group-id="${esc(item.grupo_id)}" data-user-id="${item.usuario_id}" data-user-name="${esc(item.usuario_nombre)}" data-deuda="${item.deuda}" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-secondary/10 text-secondary font-label-md text-xs font-bold hover:bg-secondary/20 transition active-scale">
                 ${ico('check_circle', 'text-[15px]')} Marcar cobrado
               </button>
             </div>
@@ -167,7 +167,7 @@
               <button onclick="activeP2PTab='grupos'; changeSupabaseGroup('${item.grupo_id}'); syncRouteHash();" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-surface-container-low text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container transition active-scale">
                 ${ico('visibility', 'text-[15px]')} Ver grupo
               </button>
-              <button onclick="changeSupabaseGroup('${item.grupo_id}'); openCloudPaymentModal(${item.usuario_id}, '${esc(item.usuario_nombre)}', ${item.deuda})" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold hover:bg-primary-container transition active-scale">
+              <button data-act="cloud-pay-modal" data-group-id="${esc(item.grupo_id)}" data-user-id="${item.usuario_id}" data-user-name="${esc(item.usuario_nombre)}" data-deuda="${item.deuda}" class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold hover:bg-primary-container transition active-scale">
                 ${ico('check_circle', 'text-[15px]')} Notificar pago
               </button>
             </div>
@@ -936,7 +936,58 @@
           </div>`;
       }
 
+      const upRecCount = upcomingRecurring(mk).length;
+      const goalsCount = (S.goals || []).length;
+      const rolloverCount = Object.values(S.rollover || {}).filter(Boolean).length;
+
       el.innerHTML = `
+        <!-- PLAN EXECUTIVE BENTO STRIP: PRESUPUESTOS, SUSCRIPCIONES, OBJETIVOS, SCORE & SIMULADOR -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'presup')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Presupuestos</span>
+              <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center">${ico('insights', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-on-surface tabular-nums privacy-val">${fmt0(totalMonthlyBudget())}</p>
+              <p class="text-[11px] text-on-surface-variant">${rolloverCount} con rollover</p>
+            </div>
+          </button>
+
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'susc')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Suscripciones</span>
+              <span class="w-8 h-8 rounded-xl bg-warning-pace-soft text-warning-pace flex items-center justify-center">${ico('autorenew', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-on-surface tabular-nums privacy-val">${fmt0(upcomingRecurringTotal(mk))}</p>
+              <p class="text-[11px] text-on-surface-variant">${upRecCount} pendiente${upRecCount === 1 ? '' : 's'}</p>
+            </div>
+          </button>
+
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'obj')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Objetivos</span>
+              <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center">${ico('savings', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-on-surface tabular-nums">${goalsCount} activo${goalsCount === 1 ? '' : 's'}</p>
+              <p class="text-[11px] text-on-surface-variant">Reserva ${fmt0(goalsReserve())}/mes</p>
+            </div>
+          </button>
+
+          <button onclick="haptic('selection'); openCoachChatModal(); setTimeout(() => sendCoachChatPrompt('¿Puedo permitirme un gasto extra de 100€ este mes?'), 120)" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 border-primary/30 bg-primary/5 active-scale">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-primary">Simulador</span>
+              <span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center">${ico('auto_awesome', 'text-[16px]')}</span>
+            </div>
+            <div>
+              <p class="text-sm font-extrabold text-on-surface leading-tight">¿Me lo puedo permitir?</p>
+              <p class="text-[11px] text-primary font-bold tabular-nums">Score ${scoreObj.score}/100</p>
+            </div>
+          </button>
+        </section>
+
         <!-- UNIVERSAL NATURAL LANGUAGE SEARCH + QUICK COPILOT ACTIONS -->
         <div class="bento-card p-4 rounded-3xl flex flex-col gap-3">
           <div class="relative">

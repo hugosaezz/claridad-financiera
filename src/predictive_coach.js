@@ -880,7 +880,7 @@
           </div>
 
           <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5">
-            ${quickChips.map(ch => `<button onclick="sendCoachChatPrompt('${esc(ch)}')" class="px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/35 text-[11px] font-bold text-on-surface flex-shrink-0">${esc(ch)}</button>`).join('')}
+            ${quickChips.map(ch => `<button data-act="coach-prompt" data-prompt="${esc(ch)}" class="px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/35 text-[11px] font-bold text-on-surface flex-shrink-0">${esc(ch)}</button>`).join('')}
           </div>
 
           <div class="flex items-center gap-2">
