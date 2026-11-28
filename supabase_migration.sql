@@ -320,3 +320,53 @@ CREATE POLICY "open_banking_sessions_own" ON public.open_banking_sessions
   FOR ALL
   USING (auth_uid = auth.uid())
   WITH CHECK (auth_uid = auth.uid());
+
+-- 11. Módulo de Inversiones (opcional/espejo en céntimos enteros, 100% Free Tier)
+CREATE TABLE IF NOT EXISTS public.inversiones_activos (
+  id TEXT PRIMARY KEY,
+  usuario_id BIGINT NOT NULL REFERENCES public.usuarios(id) ON DELETE CASCADE,
+  nombre TEXT NOT NULL,
+  tipo TEXT NOT NULL CHECK (tipo IN ('etf', 'remunerada', 'acciones', 'cripto', 'otro')),
+  account_id TEXT DEFAULT '',
+  currency TEXT DEFAULT 'EUR',
+  dca_monthly_cents INTEGER NOT NULL DEFAULT 0,
+  dca_day SMALLINT DEFAULT 5,
+  dca_auto BOOLEAN NOT NULL DEFAULT FALSE,
+  current_value_cents INTEGER,
+  last_valued_at DATE,
+  color TEXT DEFAULT '#1F5EFF',
+  archivada BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.inversiones_aportaciones (
+  id BIGSERIAL PRIMARY KEY,
+  uid TEXT UNIQUE NOT NULL,
+  usuario_id BIGINT NOT NULL REFERENCES public.usuarios(id) ON DELETE CASCADE,
+  investment_id TEXT NOT NULL,
+  from_account_id TEXT DEFAULT 'acc_main',
+  kind TEXT NOT NULL CHECK (kind IN ('deposit', 'withdraw')),
+  amount_cents INTEGER NOT NULL DEFAULT 0,
+  amount_base_cents INTEGER NOT NULL DEFAULT 0,
+  currency TEXT DEFAULT 'EUR',
+  fecha DATE NOT NULL DEFAULT CURRENT_DATE,
+  nota TEXT DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_inversiones_activos_usuario ON public.inversiones_activos (usuario_id);
+CREATE INDEX IF NOT EXISTS idx_inversiones_aportaciones_usuario_fecha ON public.inversiones_aportaciones (usuario_id, fecha DESC);
+
+ALTER TABLE public.inversiones_activos ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inversiones_activos_propios" ON public.inversiones_activos;
+CREATE POLICY "inversiones_activos_propios" ON public.inversiones_activos
+  FOR ALL
+  USING (usuario_id = public.current_usuario_id())
+  WITH CHECK (usuario_id = public.current_usuario_id());
+
+ALTER TABLE public.inversiones_aportaciones ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inversiones_aportaciones_propias" ON public.inversiones_aportaciones;
+CREATE POLICY "inversiones_aportaciones_propias" ON public.inversiones_aportaciones
+  FOR ALL
+  USING (usuario_id = public.current_usuario_id())
+  WITH CHECK (usuario_id = public.current_usuario_id());

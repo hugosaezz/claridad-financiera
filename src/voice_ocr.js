@@ -981,19 +981,7 @@
     }
 
     /** Returns archived receipts whose legal warranty expires within `withinDays` days */
-    function getExpiringWarranties(withinDays = 30, baseDate = new Date()) {
-      const today = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-      return (S?.receipts || []).map(r => {
-        if (!r || !r.warranty_until || r.returned) return null;
-        const expDt = new Date(r.warranty_until + 'T00:00:00');
-        if (isNaN(expDt)) return null;
-        const daysLeft = Math.round((expDt - today) / 86400000);
-        if (daysLeft >= 0 && daysLeft <= withinDays) {
-          return { ...r, daysLeft };
-        }
-        return null;
-      }).filter(Boolean).sort((a, b) => a.daysLeft - b.daysLeft);
-    }
+    
 
     /** Export archived receipts & warranties as a clean printable HTML/PDF bundle for accounting/gestoría */
     function exportReceiptsArchiveHTML() {

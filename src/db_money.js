@@ -5,14 +5,9 @@
     const CLARIDAD_IDB_VERSION = 1;
     let claridadIDB = null;
 
-    // Approximate cached FX rates relative to 1 EUR (base reference for multi-currency conversion)
+    // Cached FX rates relative to 1 EUR (6 core currencies)
     const FX_RATES_PER_EUR = {
-      EUR: 1.00,   USD: 1.08,   GBP: 0.85,   MXN: 21.50,  COP: 4650,
-      ARS: 1080,   CLP: 1030,   PEN: 4.05,   BRL: 6.20,   CHF: 0.94,
-      CAD: 1.51,   AUD: 1.66,   JPY: 165.0,  CNY: 7.80,   SEK: 11.50,
-      NOK: 11.80,  DKK: 7.46,   PLN: 4.32,   CZK: 25.30,  HUF: 408.0,
-      RON: 4.98,   TRY: 37.50,  INR: 91.20,  KRW: 1500,   SGD: 1.45,
-      HKD: 8.40,   NZD: 1.82,   ZAR: 19.60,  UYU: 45.20,  CRC: 550.0
+      EUR: 1.00, USD: 1.08, GBP: 0.85, CHF: 0.94, MXN: 21.50, JPY: 165.0
     };
     const FX_RATES_UPDATED_DATE = '2026-11-26';
 
@@ -143,6 +138,19 @@
         if (targetAcc === acc.id) {
           const c = (typeof e.amount_base_cents === 'number') ? e.amount_base_cents : Money.toCents(e.amount);
           bal -= c;
+        }
+      });
+      // Investment transfers: deposit leaves from_account_id and enters investment's account_id; withdraw reverses
+      (S?.investmentTransfers || []).forEach(t => {
+        const c = (typeof t.amount_base_cents === 'number') ? t.amount_base_cents : Math.round(Number(t.amount_cents || 0));
+        const fromAcc = t.from_account_id || 'acc_main';
+        const inv = (S?.investments || []).find(x => x.id === t.investment_id);
+        const invAcc = inv?.account_id || null;
+        if (fromAcc === acc.id) {
+          bal += (t.kind === 'withdraw' ? c : -c);
+        }
+        if (invAcc && invAcc === acc.id && invAcc !== fromAcc) {
+          bal += (t.kind === 'withdraw' ? -c : c);
         }
       });
       return bal;
@@ -346,6 +354,10 @@
             await dbUpsertPersonalDebt(op.payload, true);
           } else if (op.entity === 'debt' && op.operation === 'delete') {
             await dbDeletePersonalDebt(op.row_id, true);
+          } else if (op.entity === 'investment' && op.operation === 'upsert') {
+            await dbUpsertPersonalInvestment(op.payload, true);
+          } else if (op.entity === 'investment' && op.operation === 'delete') {
+            await dbDeletePersonalInvestment(op.row_id, true);
           }
         } catch (err) {
           op.attempts = (op.attempts || 0) + 1;

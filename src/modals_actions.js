@@ -16,7 +16,46 @@
       if (typeof stopCompoundVoiceListen === 'function') stopCompoundVoiceListen();
     }
 
+    let quickAddMode = 'exp';
     let quickAddCat = 'comida';
+
+    function populateQuickAddInvestments() {
+      const sel = $('#qa-inv-target');
+      if (!sel) return;
+      const list = (S?.investments || []).filter(i => i && !i.archived);
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="__default__">Mi Cartera (Fondos / ETF)</option>`;
+      } else {
+        sel.innerHTML = list.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${esc(investmentKindById(i.kind).name)})</option>`).join('');
+      }
+    }
+
+    function selectQuickAddMode(mode) {
+      quickAddMode = ['exp', 'inv', 'inc'].includes(mode) ? mode : 'exp';
+      haptic('selection');
+      $$('.qa-mode-btn').forEach(btn => {
+        const active = btn.dataset.qaMode === quickAddMode;
+        btn.className = active
+          ? 'qa-mode-btn py-2 rounded-xl text-xs font-extrabold bg-surface-container-lowest text-primary shadow-xs transition'
+          : 'qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition';
+      });
+      $('#qa-cat-pills')?.classList.toggle('hidden', quickAddMode !== 'exp');
+      $('#qa-cat-pills')?.classList.toggle('flex', quickAddMode === 'exp');
+      $('#qa-inv-wrap')?.classList.toggle('hidden', quickAddMode !== 'inv');
+      $('#qa-inv-wrap')?.classList.toggle('flex', quickAddMode === 'inv');
+      $('#qa-inc-wrap')?.classList.toggle('hidden', quickAddMode !== 'inc');
+      $('#qa-inc-wrap')?.classList.toggle('flex', quickAddMode === 'inc');
+      if (quickAddMode === 'inv') populateQuickAddInvestments();
+      const btn = $('#qa-submit-btn');
+      if (btn) {
+        btn.textContent = quickAddMode === 'inv' ? 'Registrar aportación' : (quickAddMode === 'inc' ? 'Guardar ingreso' : 'Guardar gasto');
+        btn.className = quickAddMode === 'inv'
+          ? 'w-full py-3.5 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm shadow-sm transition active-scale'
+          : (quickAddMode === 'inc'
+            ? 'w-full py-3.5 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm shadow-sm transition active-scale'
+            : 'w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale');
+      }
+    }
 
     function selectQuickAddCat(catId) {
       quickAddCat = catId || 'comida';
@@ -39,6 +78,64 @@
         return;
       }
       const note = (noteInput?.value || '').trim();
+      const baseCur = S?.settings?.currency || 'EUR';
+
+      if (quickAddMode === 'inv') {
+        if (!Array.isArray(S.investments)) S.investments = [];
+        if (!Array.isArray(S.investmentTransfers)) S.investmentTransfers = [];
+        let invId = $('#qa-inv-target')?.value || '__default__';
+        if (invId === '__default__' || !S.investments.some(x => x.id === invId)) {
+          const defInv = {
+            id: 'inv_' + uid(), name: 'Mi Cartera (ETF)', kind: 'etf', account_id: '', currency: baseCur,
+            dca_monthly_cents: 0, dca_day: 5, dca_auto: false, current_value_cents: null, last_valued_at: null, color: '#1F5EFF', archived: false
+          };
+          S.investments.push(defInv);
+          invId = defInv.id;
+          saveLocalState(true);
+        }
+        const tx = {
+          id: 'itx_' + uid(), db_id: null, investment_id: invId, from_account_id: 'acc_main',
+          kind: 'deposit', amount_cents: amountCents, amount_base_cents: amountCents, currency: baseCur,
+          date: todayStr(), note: note || 'Aportación mensual', autoDcaId: '', ts: Date.now()
+        };
+        S.investmentTransfers.push(tx);
+        if (amtInput) amtInput.value = '';
+        if (noteInput) noteInput.value = '';
+        closeQuickActionSheet();
+        viewMk = monthKey(tx.date);
+        haptic('success');
+        renderAllViews();
+        await dbUpsertPersonalInvestment(tx);
+        showToast(`Invertido: ${fmt(Money.fromCents(amountCents))} (no suma como gasto)`, 'Deshacer', async () => {
+          await dbDeletePersonalInvestment(tx.id);
+          renderAllViews();
+          showToast('Aportación deshecha ✓');
+        }, 5000);
+        return;
+      }
+
+      if (quickAddMode === 'inc') {
+        const incCat = $('#qa-inc-cat')?.value || 'extra';
+        const newInc = enrichTransactionMoney({
+          id: uid(), amount_cents: amountCents, amount: Money.fromCents(amountCents),
+          cat: incCat, source: note || incById(incCat).name, note: '', date: todayStr()
+        }, 'inc');
+        S.incomes.push(newInc);
+        if (amtInput) amtInput.value = '';
+        if (noteInput) noteInput.value = '';
+        closeQuickActionSheet();
+        viewMk = monthKey(newInc.date);
+        haptic('success');
+        renderAllViews();
+        await dbUpsertPersonalIncome(newInc);
+        showToast(`Ingreso guardado: +${fmt(newInc.amount)}`, 'Deshacer', async () => {
+          await dbDeletePersonalIncome(newInc.id);
+          renderAllViews();
+          showToast('Ingreso deshecho ✓');
+        }, 5000);
+        return;
+      }
+
       const autoCat = note ? applyRule(note) : null;
       const cat = autoCat || quickAddCat || 'comida';
       const newExp = enrichTransactionMoney({
@@ -74,9 +171,10 @@
       );
     }
 
-    function openQuickActionSheet() {
+    function openQuickActionSheet(defaultMode = 'exp') {
       const sheet = $('#quick-action-sheet');
       if (!sheet) return;
+      selectQuickAddMode(defaultMode);
       selectQuickAddCat(quickAddCat || 'comida');
       const presetsWrap = $('#quick-sheet-presets');
       if (presetsWrap) {
@@ -1014,10 +1112,18 @@ ALTER TABLE public.movimientos
             <input id="cloud-pay-amount" type="number" step="0.01" value="${Number(currentDeuda || 0).toFixed(2)}" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-2xl font-extrabold text-secondary text-center"/>
           </div>
           ${loggedUserId ? `
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-bold text-on-surface cursor-pointer">
-              <input id="cloud-pay-reflect-mensual" type="checkbox" class="w-4 h-4 rounded text-primary"/>
-              <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Control Mensual` : `Apuntar también como Ingreso (+) en mi Control Mensual`}</span>
-            </label>
+            <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 flex flex-col gap-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-on-surface cursor-pointer">
+                <input id="cloud-pay-reflect-mensual" type="checkbox" class="w-4 h-4 rounded text-primary"/>
+                <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Bolsillo` : `Reflejar cobro en mi Bolsillo`}</span>
+              </label>
+              ${!isMyOwnDebt ? `
+                <select id="cloud-pay-offset-cat" class="w-full px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface">
+                  <option value="__income__">Como ingreso Bizum (+)</option>
+                  ${allCats().map(c => `<option value="${esc(c.id)}">Compensar gasto en ${esc(c.name)} (neto real)</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
           ` : ''}
           <button data-act="submit-cloud-pay" data-user-id="${userId}" data-user-name="${esc(userName)}" data-group-name="${esc(gName)}" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
             ${canApproveDirectly ? 'Confirmar Pago Recibido' : 'Avisar de mi Pago'}
@@ -1033,6 +1139,7 @@ ALTER TABLE public.movimientos
       }
       const amount = parseAmount($('#cloud-pay-amount')?.value);
       const reflectInMensual = !!$('#cloud-pay-reflect-mensual')?.checked;
+      const offsetCat = $('#cloud-pay-offset-cat')?.value || '__income__';
       if (!(amount > 0) || !supabaseClient) return;
       closeUniversalModal();
 
@@ -1077,6 +1184,8 @@ ALTER TABLE public.movimientos
           };
           S.expenses.push(newExp);
           await dbUpsertPersonalExpense(newExp);
+        } else if (offsetCat && offsetCat !== '__income__') {
+          await recordP2PCategoryCompensation(Money.toCents(amount), offsetCat, userName, `Compensación ${gName}`);
         } else {
           const newInc = {
             id: uid(),
@@ -1435,6 +1544,374 @@ ALTER TABLE public.movimientos
               Ambos métodos categorizan el comercio automáticamente y sincronizan el gasto en tu cuenta de <strong>Supabase Cloud (#${uidNum})</strong> para que aparezca tanto en la web como en la app <code>.ipa</code>.
             </p>
           </div>
+        </div>
+      `);
+    }
+
+    // ============================================================================
+    // 15B. INVESTMENTS, SINKING FUNDS, PAYDAY RITUAL, P2P COMPENSATION,
+    //      MINIMUM BIZUM SETTLEMENTS, WEEKLY CHECK-IN & MONTHLY WRAPPED (0 €)
+    // ============================================================================
+    function openInvestmentModal(invId = null) {
+      const inv = invId ? (S.investments || []).find(x => x.id === invId) : null;
+      const baseCur = S?.settings?.currency || 'EUR';
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">${inv ? 'Editar activo' : 'Nuevo activo de inversión'}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-edit-id" value="${inv ? esc(inv.id) : ''}"/>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Nombre del activo / bolsa</label>
+            <input id="inv-name" type="text" value="${inv ? esc(inv.name) : ''}" placeholder="Ej. MSCI World ETF, Cuenta Remunerada..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Tipo</label>
+              <select id="inv-kind" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface">
+                ${INVESTMENT_KINDS.map(k => `<option value="${k.id}" ${(inv?.kind || 'etf') === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">DCA mensual (${esc(baseCur)})</label>
+              <input id="inv-dca" type="number" step="10" value="${inv?.dca_monthly_cents ? Money.fromCents(inv.dca_monthly_cents) : ''}" placeholder="Ej. 200" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-extrabold text-on-surface tabular-nums"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 items-center">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Día DCA (1-28)</label>
+              <input id="inv-dca-day" type="number" min="1" max="28" value="${inv?.dca_day || 5}" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface tabular-nums"/>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-on-surface mt-4 cursor-pointer">
+              <input id="inv-dca-auto" type="checkbox" ${inv?.dca_auto ? 'checked' : ''} class="w-4 h-4 rounded text-primary"/>
+              Incluir en Día de Nómina
+            </label>
+          </div>
+          <button onclick="saveInvestmentAsset()" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Guardar activo</button>
+          ${inv ? `<button data-act="inv-archive" data-inv-id="${esc(inv.id)}" class="w-full py-2 rounded-xl bg-tertiary/10 text-tertiary text-xs font-bold">Archivar activo</button>` : ''}
+        </div>
+      `);
+    }
+
+    function saveInvestmentAsset() {
+      const id = ($('#inv-edit-id')?.value || '').trim();
+      const name = ($('#inv-name')?.value || '').trim();
+      if (!name) { showToast('Escribe un nombre para el activo'); return; }
+      const kind = $('#inv-kind')?.value || 'etf';
+      const dcaCents = Math.max(0, Money.toCents(parseAmount($('#inv-dca')?.value)));
+      const dcaDay = Math.max(1, Math.min(28, parseInt($('#inv-dca-day')?.value || '5', 10) || 5));
+      const dcaAuto = !!$('#inv-dca-auto')?.checked;
+      const kObj = investmentKindById(kind);
+      if (!Array.isArray(S.investments)) S.investments = [];
+
+      if (id) {
+        const existing = S.investments.find(x => x.id === id);
+        if (existing) {
+          existing.name = name; existing.kind = kind; existing.dca_monthly_cents = dcaCents;
+          existing.dca_day = dcaDay; existing.dca_auto = dcaAuto; existing.color = kObj.color;
+        }
+      } else {
+        S.investments.push({
+          id: 'inv_' + uid(), name, kind, account_id: '', currency: S?.settings?.currency || 'EUR',
+          dca_monthly_cents: dcaCents, dca_day: dcaDay, dca_auto: dcaAuto,
+          current_value_cents: null, last_valued_at: null, color: kObj.color, archived: false
+        });
+      }
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Activo «${name}» guardado ✓`);
+    }
+
+    function deleteInvestmentAsset(invId) {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      inv.archived = true;
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast('Activo archivado');
+    }
+
+    function openInvestmentDepositModal(invId, defaultKind = 'deposit') {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">${esc(inv.name)}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-tx-id" value="${esc(inv.id)}"/>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="inv-tx-kind" class="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface">
+              <option value="deposit" ${defaultKind === 'deposit' ? 'selected' : ''}>Aportar a inversión</option>
+              <option value="withdraw" ${defaultKind === 'withdraw' ? 'selected' : ''}>Retirar a liquidez</option>
+            </select>
+            <input id="inv-tx-date" type="date" value="${todayStr()}" class="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface"/>
+          </div>
+          <input id="inv-tx-amount" type="number" inputmode="decimal" step="0.01" value="${inv.dca_monthly_cents ? Money.fromCents(inv.dca_monthly_cents) : ''}" placeholder="0,00" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 text-2xl font-extrabold text-center text-secondary tabular-nums"/>
+          <input id="inv-tx-note" type="text" placeholder="Nota opcional (ej. Aportación mensual)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm text-on-surface"/>
+          <p class="text-[11px] text-on-surface-variant">Se descuenta del Safe-to-Spend pero <strong>no cuenta como gasto</strong>.</p>
+          <button onclick="submitInvestmentTransfer()" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Confirmar movimiento</button>
+        </div>
+      `);
+    }
+
+    async function submitInvestmentTransfer() {
+      const invId = $('#inv-tx-id')?.value || '';
+      const kind = $('#inv-tx-kind')?.value === 'withdraw' ? 'withdraw' : 'deposit';
+      const amountCents = Money.toCents(parseAmount($('#inv-tx-amount')?.value));
+      const date = $('#inv-tx-date')?.value || todayStr();
+      const note = ($('#inv-tx-note')?.value || '').trim() || (kind === 'withdraw' ? 'Retirada cartera' : 'Aportación cartera');
+      if (!invId || !(amountCents > 0)) { showToast('Introduce un importe válido'); return; }
+      const baseCur = S?.settings?.currency || 'EUR';
+      const tx = {
+        id: 'itx_' + uid(), db_id: null, investment_id: invId, from_account_id: 'acc_main',
+        kind, amount_cents: amountCents, amount_base_cents: amountCents, currency: baseCur,
+        date, note, autoDcaId: '', ts: Date.now()
+      };
+      if (!Array.isArray(S.investmentTransfers)) S.investmentTransfers = [];
+      S.investmentTransfers.push(tx);
+      closeUniversalModal();
+      viewMk = monthKey(date);
+      renderAllViews();
+      await dbUpsertPersonalInvestment(tx);
+      showToast(kind === 'withdraw' ? `Retirada registrada: +${fmt(Money.fromCents(amountCents))}` : `Aportación invertida: ${fmt(Money.fromCents(amountCents))} ✓`);
+    }
+
+    function openInvestmentValuateModal(invId) {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      const curVal = inv.current_value_cents != null ? Money.fromCents(inv.current_value_cents) : '';
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Actualizar valor · ${esc(inv.name)}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-val-id" value="${esc(inv.id)}"/>
+          <p class="text-xs text-on-surface-variant">Introduce el saldo actual que muestra tu bróker o banco para calcular tu rentabilidad real (100 % offline, sin APIs).</p>
+          <input id="inv-val-amount" type="number" inputmode="decimal" step="0.01" value="${curVal}" placeholder="Valor actual (€)" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 text-2xl font-extrabold text-center text-primary tabular-nums"/>
+          <button onclick="saveInvestmentValuation()" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Guardar valoración</button>
+        </div>
+      `);
+    }
+
+    function saveInvestmentValuation() {
+      const invId = $('#inv-val-id')?.value || '';
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      const valCents = Math.max(0, Money.toCents(parseAmount($('#inv-val-amount')?.value)));
+      inv.current_value_cents = valCents;
+      inv.last_valued_at = todayStr();
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Valoración de ${inv.name} actualizada ✓`);
+    }
+
+    /** Sinking Funds (Fondos Previstos prorrateados antes del Safe-to-Spend) */
+    function openSinkingFundModal() {
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Nuevo Fondo Previsto / Meta</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Concepto (ej. Seguro coche, Vacaciones, IBI)</label>
+            <input id="sf-name" type="text" placeholder="Ej. Seguro del coche" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Importe objetivo (€)</label>
+              <input id="sf-target" type="number" step="10" placeholder="600" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-extrabold text-on-surface tabular-nums"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Fecha prevista</label>
+              <input id="sf-deadline" type="date" value="${todayStr()}" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface"/>
+            </div>
+          </div>
+          <p class="text-[11px] text-on-surface-variant">Prorratearemos automáticamente la cuota mensual y la reservaremos antes de tu Safe-to-Spend.</p>
+          <button onclick="saveSinkingFund()" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Crear fondo previsto</button>
+        </div>
+      `);
+    }
+
+    function saveSinkingFund() {
+      const name = ($('#sf-name')?.value || '').trim();
+      const targetCents = Money.toCents(parseAmount($('#sf-target')?.value));
+      const deadline = $('#sf-deadline')?.value || '';
+      if (!name || !(targetCents > 0)) { showToast('Indica nombre e importe objetivo'); return; }
+      if (!Array.isArray(S.goals)) S.goals = [];
+      S.goals.push({
+        id: 'sf_' + uid(), kind: 'sinking', name, target: Money.fromCents(targetCents),
+        saved: 0, deadline, color: '#1F5EFF', contributions: []
+      });
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Fondo previsto «${name}» creado ✓`);
+    }
+
+    /** P2P -> Bolsillo category compensation (offsets original expense category for true net spend) */
+    async function recordP2PCategoryCompensation(amountCents, categoryId, personName = 'Amigo', note = 'Reembolso P2P') {
+      const absCents = Math.abs(Math.round(Number(amountCents || 0)));
+      if (!(absCents > 0)) return null;
+      const cat = allCats().some(c => c.id === categoryId) ? categoryId : 'ocio';
+      const offsetExp = enrichTransactionMoney({
+        id: 'cmp_' + uid(),
+        amount_cents: -absCents,
+        amount: Money.fromCents(-absCents),
+        cat,
+        method: 'bizum',
+        note: `${note} · ${personName} #compensacion`,
+        date: todayStr(),
+        tripId: '',
+        refund: false,
+        isCompensation: true,
+        ts: Date.now()
+      }, 'exp');
+      if (!Array.isArray(S.expenses)) S.expenses = [];
+      S.expenses.push(offsetExp);
+      await dbUpsertPersonalExpense(offsetExp);
+      return offsetExp;
+    }
+
+    /** Minimum Bizum settlements wrapper (exact Subset-Sum DP) */
+    function computeMinimumBizumSettlements(balancesCents, concept = 'Liquidación grupo') {
+      const raw = typeof computeSimplifiedSettlementsCents === 'function' ? computeSimplifiedSettlementsCents(balancesCents) : [];
+      return raw.map(t => ({
+        ...t,
+        amount: Money.fromCents(t.amount_cents),
+        bizumText: `Hola ${t.from}, para cuadrar ${concept} sin transferencias extra toca ${fmt(Money.fromCents(t.amount_cents))} a ${t.to}.`
+      }));
+    }
+
+    /** Payday 1-Tap Ritual ("Día de Nómina") */
+    function hasPendingPaydayRitual(mk) {
+      const targetMk = mk || monthKey(todayStr());
+      const hasIncome = monthIncomeTotal(targetMk) > 0;
+      const dcaPend = upcomingDcaCents(targetMk);
+      return hasIncome && dcaPend > 0;
+    }
+
+    function renderPaydayRitualBannerHtml(mk) {
+      if (!hasPendingPaydayRitual(mk)) return '';
+      const dcaPend = upcomingDcaCents(mk);
+      return `
+        <div class="bento-card p-3.5 rounded-2xl border-l-4 border-l-secondary bg-secondary/5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-on-surface">Día de Nómina · Reparto en 1 toque</p>
+            <p class="text-[11px] text-on-surface-variant tabular-nums">Tienes <strong class="text-secondary">${fmt(Money.fromCents(dcaPend))}</strong> de DCA mensual pendiente de aportar.</p>
+          </div>
+          <button onclick="haptic('success'); executePaydayRitual('${mk}')" class="px-3.5 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-extrabold active-scale flex-shrink-0">
+            Ejecutar DCA ahora
+          </button>
+        </div>`;
+    }
+
+    async function executePaydayRitual(mk) {
+      const targetMk = mk || monthKey(todayStr());
+      const mTxs = monthInvestmentTransfers(targetMk).filter(t => t.kind !== 'withdraw');
+      let count = 0;
+      let totalCents = 0;
+      const baseCur = S?.settings?.currency || 'EUR';
+      for (const inv of (S.investments || [])) {
+        if (!inv || inv.archived || !(inv.dca_monthly_cents > 0)) continue;
+        const already = mTxs.filter(t => t.investment_id === inv.id).reduce((s, t) => s + Math.round(Number(t.amount_base_cents ?? t.amount_cents ?? 0)), 0);
+        const rem = Math.max(0, inv.dca_monthly_cents - already);
+        if (rem > 0) {
+          const tx = {
+            id: 'dca_' + uid(), db_id: null, investment_id: inv.id, from_account_id: 'acc_main',
+            kind: 'deposit', amount_cents: rem, amount_base_cents: rem, currency: baseCur,
+            date: todayStr(), note: `DCA mensual · ${inv.name}`, autoDcaId: inv.id, ts: Date.now()
+          };
+          S.investmentTransfers.push(tx);
+          await dbUpsertPersonalInvestment(tx);
+          count++;
+          totalCents += rem;
+        }
+      }
+      renderAllViews();
+      showToast(count > 0 ? `Día de Nómina listo: ${fmt(Money.fromCents(totalCents))} invertido en ${count} activo(s) ✓` : 'Tu DCA de este mes ya estaba al día ✓');
+    }
+
+    /** Guided 2-Minute Weekly Check-in (3 steps) */
+    function openWeeklyCheckinModal(step = 1) {
+      const mk = viewMk || monthKey(todayStr());
+      const recent = monthExpenses(mk).slice(-5).reverse();
+      const p2p = computeP2PMetrics();
+      const proj = computeEndOfMonthProjection(mk);
+      let body = '';
+      if (step === 1) {
+        body = `
+          <p class="text-xs font-bold text-primary uppercase">Paso 1 de 3 · Últimos gastos</p>
+          <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+            ${recent.map(e => `<div class="p-2.5 rounded-xl bg-surface-container-low flex justify-between text-xs"><span class="font-bold truncate">${esc(cleanNoteText(e.note, catById(e.cat).name))}</span><strong class="tabular-nums privacy-val">−${fmt(e.amount)}</strong></div>`).join('') || '<p class="text-xs text-on-surface-variant">Sin gastos recientes esta semana.</p>'}
+          </div>
+          <button onclick="openWeeklyCheckinModal(2)" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Siguiente: Deudas P2P →</button>`;
+      } else if (step === 2) {
+        body = `
+          <p class="text-xs font-bold text-primary uppercase">Paso 2 de 3 · Saldo con amigos</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-p2p-owed-soft"><p class="text-[10px] font-bold text-p2p-owed uppercase">Me deben</p><p class="text-base font-extrabold text-p2p-owed tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p></div>
+            <div class="p-3 rounded-2xl bg-p2p-owe-soft"><p class="text-[10px] font-bold text-p2p-owe uppercase">Debo</p><p class="text-base font-extrabold text-p2p-owe tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p></div>
+          </div>
+          <button onclick="openWeeklyCheckinModal(3)" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Siguiente: Confirmar ritmo →</button>`;
+      } else {
+        body = `
+          <p class="text-xs font-bold text-secondary uppercase">Paso 3 de 3 · Ritmo seguro</p>
+          <div class="p-4 rounded-2xl bg-surface-container-low text-center">
+            <p class="text-xs text-on-surface-variant">Tu margen diario seguro</p>
+            <p class="text-2xl font-extrabold text-on-surface tabular-nums privacy-val mt-1">${fmt0(Money.fromCents(Math.max(0, proj.dailySafeCents)))} / día</p>
+          </div>
+          <button onclick="toggleTodayNoSpendCheckin(); closeUniversalModal();" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Confirmar check-in semanal ✓</button>`;
+      }
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Check-in semanal (2 min)</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          ${body}
+        </div>
+      `);
+    }
+
+    /** Monthly Financial Wrapped Summary Card */
+    function openMonthlyWrappedModal(mk) {
+      const targetMk = mk || viewMk || monthKey(todayStr());
+      const exps = monthExpenses(targetMk);
+      const totalExp = sumExp(exps);
+      const totalInc = monthIncomeTotal(targetMk);
+      const investedCents = monthInvestedNetCents(targetMk);
+      const topCat = byCat(exps)[0];
+      const sr = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+      const p2p = computeP2PMetrics();
+
+      openUniversalModal(`
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface capitalize">Resumen · ${esc(monthLabel(targetMk))}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <div class="hero-calm text-white p-5 rounded-3xl flex flex-col gap-3">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-white/75">TU WRAPPED DEL MES</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div><p class="text-[11px] text-white/75">Ingresos</p><p class="text-lg font-extrabold tabular-nums privacy-val">+${fmt(totalInc)}</p></div>
+              <div><p class="text-[11px] text-white/75">Gasto neto</p><p class="text-lg font-extrabold tabular-nums privacy-val">−${fmt(totalExp)}</p></div>
+              <div><p class="text-[11px] text-white/75">Invertido</p><p class="text-lg font-extrabold text-emerald-200 tabular-nums privacy-val">${fmt(Money.fromCents(investedCents))}</p></div>
+              <div><p class="text-[11px] text-white/75">Tasa ahorro</p><p class="text-lg font-extrabold tabular-nums">${sr}%</p></div>
+            </div>
+            <div class="pt-2.5 border-t border-white/15 flex justify-between text-xs">
+              <span>Top categoría: <strong>${topCat ? esc(catById(topCat.cat).name) : '—'}</strong></span>
+              <span class="tabular-nums privacy-val">P2P: <strong>${fmtSigned(p2p.balanceNeto)}</strong></span>
+            </div>
+          </div>
+          <button onclick="closeUniversalModal()" class="w-full py-2.5 rounded-2xl bg-surface-container text-on-surface font-bold text-xs active-scale">Cerrar</button>
         </div>
       `);
     }

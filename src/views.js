@@ -502,6 +502,25 @@
 
       el.innerHTML = `
         ${localBackupBannerHtml}
+        ${typeof renderPaydayRitualBannerHtml === 'function' ? renderPaydayRitualBannerHtml(viewMk) : ''}
+
+        <!-- QUICK RITUALS BAR: CHECK-IN 2 MIN + RESUMEN DEL MES (WRAPPED) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="haptic('selection'); openWeeklyCheckinModal(1)" class="bento-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-left active-scale">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-on-surface truncate">Check-in 2 min</p>
+              <p class="text-[10px] text-on-surface-variant truncate">Revisión semanal guiada</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center flex-shrink-0">${ico('check_circle', 'text-[17px]')}</span>
+          </button>
+          <button onclick="haptic('selection'); openMonthlyWrappedModal('${viewMk}')" class="bento-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-left active-scale">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-on-surface truncate">Resumen del mes</p>
+              <p class="text-[10px] text-on-surface-variant truncate">Tu Wrapped financiero</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center flex-shrink-0">${ico('auto_awesome', 'text-[17px]')}</span>
+          </button>
+        </div>
 
         <!-- HERO EXECUTIVE CARD + KPI BENTO GRID -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -518,6 +537,11 @@
                   ${(p2p.totalMeDeben > 0 || p2p.totalQueDebo > 0) ? `
                     <button onclick="haptic('selection'); switchMainView('cuentas', 'balance')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active-scale tabular-nums privacy-val" title="Saldo P2P en tránsito">
                       P2P ${fmtSigned(p2p.balanceNeto)}
+                    </button>
+                  ` : ''}
+                  ${monthInvestedNetCents(viewMk) !== 0 ? `
+                    <button onclick="haptic('selection'); switchMainView('analitica')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 border border-emerald-300/30 transition active-scale tabular-nums privacy-val" title="Invertido este mes (no cuenta como gasto)">
+                      Invertido ${fmt0(Money.fromCents(monthInvestedNetCents(viewMk)))}
                     </button>
                   ` : ''}
                 </div>

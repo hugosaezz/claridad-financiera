@@ -185,8 +185,8 @@ enqueueOfflineSyncOp('upsert', 'expense', 'exp_off_1', { id: 'exp_off_1', amount
 assert(S.syncQueue.length === 1 && S.syncQueue[0].payload.amount_cents === 600, 'Offline queue deduplicates per row_id');
 print('✓ Suite 5: Security progressive cooldown & offline sync queue');
 
-// --- TEST SUITE 6: Control Streak, 30 Currencies, Month Start Day & 30-day Trash ---
-assert(CURRENCIES.length === 30, '30 currencies available');
+// --- TEST SUITE 6: Control Streak, 6 Core Currencies, Month Start Day & 30-day Trash ---
+assert(CURRENCIES.length === 6, '6 core currencies available (EUR, USD, GBP, CHF, MXN, JPY)');
 S.settings.monthStartDay = 25;
 assert(monthKey('2026-10-25') === '2026-11' && monthKey('2026-10-24') === '2026-10', 'monthStartDay=25');
 S.settings.monthStartDay = 1;
@@ -322,65 +322,9 @@ assert(rParsed.items[0].cat === 'comida' && rParsed.items[1].cat === 'ocio' && r
 assert(rParsed.mismatchWarning === false, 'Receipt sum matches total with no mismatch warning');
 assert(rParsed.humorNote && rParsed.humorNote.length > 0, 'Optional humor note triggered for wine + lettuce');
 
-// 6. Expiring warranties detector (within 30 days)
-S.receipts = [
-  { id: 'r1', store_name: 'MediaMarkt', total_cents: 59900, warranty_until: '2026-12-10', returned: false },
-  { id: 'r2', store_name: 'Apple Store', total_cents: 120000, warranty_until: '2028-05-01', returned: false }
-];
-const expW = getExpiringWarranties(30, refDate);
-assert(expW.length === 1 && expW[0].id === 'r1' && expW[0].daysLeft === 14, 'Expiring warranty detected (14d left), got ' + JSON.stringify(expW));
-print('✓ Suite 9: Compound voice NLP (expense+debt, multi, spoken, income), per-item OCR & warranties');
+print('✓ Suite 9: Compound voice NLP (expense+debt, multi, spoken, income) & per-item OCR');
 
-// --- TEST SUITE 10: Open Banking PSD2 Normalization, Inbox, Deduplication & 7 Smart Detectors ---
-S = blankState(0);
-S.debts = [{ id: 'd_laura', person: 'Laura', type: 'owed', amount: 34, amount_cents: 3400, settled: false, note: 'Cena', log: [] }];
-
-// 1. Merchant normalization + transfer + bank fee + Bizum + low-confidence unknown
-const mMerc = normalizeBankMerchant('COMPRA TARJ. 4821 MERCADONA S.A. MADRID ES 24/11', 4250, false);
-assert(mMerc.merchant === 'Mercadona' && mMerc.cat === 'comida' && mMerc.confidence >= 0.9, 'Normalized Mercadona -> comida');
-
-const mSpot = normalizeBankMerchant('PAYPAL *SPOTIFY AB 35314369001', 1199, false);
-assert(mSpot.merchant === 'Spotify' && mSpot.cat === 'susc', 'Normalized PayPal Spotify -> susc');
-
-const mTr = normalizeBankMerchant('TRASPASO INTERNO A CUENTA AHORRO', 20000, false);
-assert(mTr.isTransfer === true, 'Detected internal transfer');
-
-const mFee = normalizeBankMerchant('COMISION MANTENIMIENTO CUENTA', 350, false);
-assert(mFee.isBankFee === true, 'Detected bank fee');
-
-const mBiz = normalizeBankMerchant('BIZUM RECIBIDO DE LAURA GARCIA', 3400, true);
-assert(mBiz.isBizum === true && mBiz.bizumPerson === 'Laura Garcia', 'Detected Bizum credit + person');
-
-const mUnk = normalizeBankMerchant('COMERCIO LOCAL 8492 SLU', 2740, false);
-assert(mUnk.confidence < 0.85, 'Unknown merchant has low confidence -> routes to Inbox');
-
-// 2. Ingestion, deduplication, transfer exclusion, inbox routing & Bizum P2P debt match
-const mockConn = { id: 'conn_1', bankName: 'BBVA', accountId: 'acc_main', expiresAt: Date.now() + 3 * 86400000, status: 'active' };
-S.bankConnections = [mockConn];
-const batchTxs = [
-  { external_id: 'tx1', date: '2026-11-24', amount_cents: 4250, isCredit: false, raw: 'COMPRA TARJ. 4821 MERCADONA S.A. MADRID ES' },
-  { external_id: 'tx2', date: '2026-11-24', amount_cents: 20000, isCredit: false, raw: 'TRASPASO INTERNO A CUENTA AHORRO' },
-  { external_id: 'tx3', date: '2026-11-24', amount_cents: 2740, isCredit: false, raw: 'COMERCIO LOCAL 8492 SLU' },
-  { external_id: 'tx4', date: '2026-11-25', amount_cents: 3400, isCredit: true, raw: 'BIZUM RECIBIDO DE LAURA GARCIA' }
-];
-const ing1 = ingestBankTransactions(mockConn, batchTxs);
-assert(ing1.importedAuto === 2 && ing1.sentToInbox === 1 && ing1.skippedTransfers === 1, 'Ingest 1: 2 auto, 1 inbox, 1 transfer skipped, got ' + JSON.stringify(ing1));
-assert(ing1.bizumDebtMatches.length === 1 && ing1.bizumDebtMatches[0].person === 'Laura', 'Detected Bizum credit matching Laura P2P debt');
-
-const ing2 = ingestBankTransactions(mockConn, batchTxs);
-assert(ing2.importedAuto === 0 && ing2.sentToInbox === 0 && ing2.skippedDuplicates === 3 && ing2.skippedTransfers === 1, 'Ingest 2: 100% deduplicated + transfer skipped, got ' + JSON.stringify(ing2));
-
-// 3. Classify Inbox item & verify auto-rule learning
-const inboxId = S.pendingInbox[0].id;
-classifyInboxItem(inboxId, 'compras', true);
-assert(S.pendingInbox.length === 0, 'Inbox emptied after classification');
-assert(S.rules.some(r => r.cat === 'compras' && r.match.includes('comercio local')), 'Auto-rule learned from Inbox classification');
-
-// 4. Expiring SCA 90-day connection alert (expires in 3 days <= 7)
-const expBanks = getExpiringBankConnections(7);
-assert(expBanks.length === 1 && expBanks[0].bankName === 'BBVA', 'Expiring PSD2 bank connection detected');
-
-// 5. All 7 Smart Financial Detectors
+// --- TEST SUITE 10: Local Smart Financial Detectors (Zero PSD2/Paid APIs) ---
 S = blankState(0);
 S.accounts = [{ id: 'acc_main', name: 'BBVA', type: 'banco', initial_cents: 0, syncedBalanceCents: 2500, archived: false }];
 S.recurring = [{ id: 'rec_rent', name: 'Alquiler', amount: 800, cat: 'hogar', day: 28, autoCharge: true }];
@@ -411,7 +355,7 @@ const detTypes = new Set(detected.map(a => a.type));
 ['duplicate_charge', 'price_hike', 'recurring_candidate', 'unusual_spend', 'bank_fees', 'salary_503020', 'overdraft_risk'].forEach(t => {
   assert(detTypes.has(t), 'Missing smart detector type: ' + t + ' (got: ' + [...detTypes].join(', ') + ')');
 });
-print('✓ Suite 10: Open Banking PSD2 normalization, dedup, Inbox rules & all 7 Smart Detectors');
+print('✓ Suite 10: All 7 Local Smart Financial Detectors (PSD2 pruned cleanly)');
 
 // --- TEST SUITE 11: Healthy Gamification (Dated Goal Projections, Reduction, Debt-Zero, Challenges & Badges) ---
 S = blankState(2000);
@@ -448,22 +392,10 @@ const gDebt = { id: 'g_dz', kind: 'debt_zero', name: 'Deuda Cero', initialDebt: 
 const pDebt = computeGoalProjection(gDebt, null, gRefDate);
 assert(pDebt.pct === 75 && pDebt.remainingCents === 10000 && pDebt.monthsNeeded === 1, 'Debt-zero goal 75% done, 1m left, got ' + JSON.stringify(pDebt));
 
-// 5. Optional self-only challenges
-const chNoSpend = { id: 'ch1', kind: 'no_spend_days', targetValue: 7, monthKey: '2026-11' };
-const chDeliv = { id: 'ch2', kind: 'keyword_cap', keywords: ['glovo', 'uber eats'], maxCents: 3000, monthKey: '2026-11' };
-const chSav = { id: 'ch3', kind: 'savings_rate', targetPct: 20, monthKey: '2026-11' };
-S.challenges = [chNoSpend, chDeliv, chSav];
-assert(evaluateChallengeProgress(chNoSpend, gRefDate).completed === true, 'No-spend challenge completed');
-assert(evaluateChallengeProgress(chDeliv, gRefDate).overLimit !== true, 'Delivery cap challenge under limit (15€ <= 30€)');
-assert(evaluateChallengeProgress(chSav, gRefDate).completed === true, 'Savings rate >= 20% challenge completed');
-
-// 6. Silent badges unlocked from real data
-const badges = computeUnlockedBadges(gRefDate);
-const unlockedIds = new Set(badges.filter(b => b.unlocked).map(b => b.id));
-['first_tx', 'savings_rate_20', 'goal_milestone_50', 'smart_scanner', 'challenge_winner'].forEach(bid => {
-  assert(unlockedIds.has(bid), 'Expected unlocked badge: ' + bid + ' (got: ' + [...unlockedIds].join(', ') + ')');
-});
-print('✓ Suite 11: Healthy gamification (dated goals + slider, reduction, debt-zero, challenges & badges)');
+// 5. Sinking Fund prorated monthly reserve (600€ in 6 months => 100€/month)
+const gSink = { id: 'g_sf', kind: 'sinking', name: 'Seguro Coche', target: 600, saved: 0, deadline: '2027-05-01' };
+assert(computeGoalMonthlyReserveCents(gSink, gRefDate) === 10000, 'Sinking fund monthly quota = 10000c');
+print('✓ Suite 11: Goals & Sinking Funds (dated projection + slider, reduction, debt-zero, challenges/badges pruned)');
 
 // --- TEST SUITE 12: Smart Notifications Engine (Quiet Hours, Grouping, Dedupe, Read/Unread & Cooldowns) ---
 S = blankState(2000);
@@ -524,16 +456,46 @@ const elapsed = Date.now() - t0;
 assert(vSlice.visible.length === 80 && vSlice.total === 10000 && vSlice.remaining === 9920, '10,000 tx virtualized cleanly to 80 visible rows');
 assert(elapsed < 100, '10,000 tx slice ran in ' + elapsed + 'ms (<100ms)');
 
-// i18n es / en
-S = blankState(1000);
-S.settings.locale = 'es';
-assert(t('trust_seal').includes('Gratis para siempre'), 'i18n ES trust seal');
-S.settings.locale = 'en';
-assert(t('trust_seal').includes('Free forever'), 'i18n EN trust seal');
+print('✓ Suite 13: E2E 12-word phrase & 10k+ virtualization (' + elapsed + 'ms)');
 
-// Human changelog
-assert(Array.isArray(HUMAN_CHANGELOG) && HUMAN_CHANGELOG.length >= 6 && HUMAN_CHANGELOG[0].version === '2.8', 'Human changelog populated through v2.8');
-print('✓ Suite 13: E2E 12-word phrase, 10k+ virtualization (' + elapsed + 'ms), i18n & human changelog');
+// --- TEST SUITE 15: Phase 3 Investments (Transfer != Expense), DCA, Payday Ritual, P2P Compensation & Min Bizum ---
+S = blankState(2000);
+S.investments = [
+  { id: 'inv_etf', name: 'MSCI World ETF', kind: 'etf', account_id: '', currency: 'EUR', dca_monthly_cents: 30000, dca_day: 5, dca_auto: true, current_value_cents: null, last_valued_at: null, color: '#1F5EFF', archived: false }
+];
+S.investmentTransfers = [];
+viewMk = '2026-11';
+assert(upcomingDcaCents('2026-11') === 30000, 'Pending DCA before deposit = 30000c');
+assert(hasPendingPaydayRitual('2026-11') === true, 'Payday ritual triggers when salary > 0 & DCA pending');
+
+// Deposit 300€ into ETF: MUST NOT count as expense, MUST reduce Safe-to-Spend & acc_main balance
+S.investmentTransfers.push({
+  id: 'itx_1', db_id: null, investment_id: 'inv_etf', from_account_id: 'acc_main',
+  kind: 'deposit', amount_cents: 30000, amount_base_cents: 30000, currency: 'EUR',
+  date: '2026-11-05', note: 'DCA Noviembre', autoDcaId: 'inv_etf', ts: Date.now()
+});
+assert(sumExp(monthExpenses('2026-11')) === 0, 'Investment deposit MUST NOT add to monthExpenses');
+assert(monthInvestedNetCents('2026-11') === 30000, 'monthInvestedNetCents = 30000c');
+assert(upcomingDcaCents('2026-11') === 0, 'Pending DCA = 0 after executing deposit');
+assert(safeToSpend('2026-11') === 1700, 'safeToSpend subtracts invested 300€ (2000 - 300 = 1700)');
+assert(computeEndOfMonthProjection('2026-11').availableForVariableCents === 170000, 'Projection subtracts invested 300€ without inflating actualExpCents');
+assert(computeAccountBalanceCents('acc_main') === -30000, 'acc_main balance reflects -300€ transfer');
+
+// Manual valuation -> +10% gain
+S.investments[0].current_value_cents = 33000;
+const pSum = portfolioSummaryCents();
+assert(pSum.totalContributedCents === 30000 && pSum.totalCurrentValueCents === 33000 && pSum.gainLossCents === 3000 && pSum.gainLossPct === 10,
+  'Manual valuation computes exact +30€ (+10%) gain: ' + JSON.stringify(pSum));
+
+// P2P -> Bolsillo category compensation (100€ dinner - 60€ friend Bizum => 40€ net ocio spend)
+S.expenses.push(enrichTransactionMoney({ id: 'exp_cena', amount: 100, cat: 'ocio', method: 'tarjeta', note: 'Cena grupo', date: '2026-11-15' }, 'exp'));
+S.expenses.push(enrichTransactionMoney({ id: 'cmp_1', amount_cents: -6000, amount: -60, cat: 'ocio', method: 'bizum', note: 'Reembolso amigos', date: '2026-11-16', isCompensation: true }, 'exp'));
+assert(sumExp(monthExpenses('2026-11')) === 40, 'P2P category compensation yields exact 40€ net ocio spend');
+
+// Minimum Bizum settlements (exact Subset-Sum DP + prefilled text)
+const minBiz = computeMinimumBizumSettlements({ Ana: 1000, Luis: -1000, Marta: 700, Carlos: -700 }, 'Viaje');
+assert(minBiz.length === 2 && minBiz[0].bizumText.includes('Viaje'), 'Minimum Bizum settlements = 2 transfers with prefilled text');
+print('✓ Suite 15: Investments (transfer != expense, Safe-to-Spend, valuation +10%, DCA), P2P compensation & min Bizum');
 
 // --- TEST SUITE 14: Phase 1 Security, Lossless Cloud Hydration, Offline Debt Queue & Streak ---
 // 14.1 Block ?user= auth bypass & admin escalation in Apple Pay shortcut
@@ -550,7 +512,7 @@ prevLocalState.accounts = [
   { id: 'acc_main', name: 'BBVA', type: 'banco', initial_cents: 10000, color: '#4f46e5', icon: 'account_balance', archived: false },
   { id: 'acc_rev', name: 'Revolut USD', type: 'tarjeta', initial_cents: 5000, color: '#0ea5e9', icon: 'credit_card', archived: false }
 ];
-prevLocalState.challenges = [{ id: 'ch_loc', kind: 'no_spend_days', targetValue: 5, monthKey: '2026-11' }];
+prevLocalState.investments = [{ id: 'inv_loc', name: 'MSCI World', kind: 'etf', dca_monthly_cents: 20000 }];
 prevLocalState.receipts = [{ id: 'rc_loc', store_name: 'IKEA', total_cents: 4500 }];
 prevLocalState.bankConnections = [{ id: 'bc_loc', bankName: 'BBVA', status: 'active' }];
 prevLocalState.pendingInbox = [{ id: 'inb_loc', merchant: 'Tienda X', amount_cents: 990 }];
@@ -576,8 +538,8 @@ assert(hyd.expenses.length === 1 && hyd.expenses[0].account_id === 'acc_rev' && 
 assert(hyd.incomes.length === 1 && hyd.incomes[0].account_id === 'acc_rev' && hyd.incomes[0].currency === 'USD' && hyd.incomes[0].amount_cents === 12000,
   'Cloud hydration restores income meta');
 assert(hyd.accounts.length === 2 && hyd.accounts[1].id === 'acc_rev', 'Cloud hydration preserves custom local accounts');
-assert(hyd.challenges.length === 1 && hyd.receipts.length === 1 && hyd.bankConnections.length === 1 && hyd.pendingInbox.length === 1 && hyd.trash.length === 1,
-  'Cloud hydration preserves challenges, receipts, bankConnections, pendingInbox & trash');
+assert(hyd.investments.length === 1 && hyd.receipts.length === 1 && hyd.bankConnections.length === 1 && hyd.pendingInbox.length === 1 && hyd.trash.length === 1,
+  'Cloud hydration preserves investments, receipts, bankConnections, pendingInbox & trash');
 assert(hyd.notifState.readKeys.includes('k1') && hyd.notifState.dismissedKeys.includes('k2'), 'Cloud hydration merges notifState');
 
 // 14.3 Streak engine (grace day & auto-freeze actually work, gap > grace+freezes breaks streak)

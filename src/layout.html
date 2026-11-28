@@ -99,18 +99,25 @@
         </button>
       </div>
 
-      <!-- Instant <3s Expense Form -->
+      <!-- 3-Mode Quick-Add Switcher: Gasto | Invertir | Ingreso -->
+      <div class="grid grid-cols-3 bg-surface-container p-1 rounded-2xl gap-1" role="tablist" aria-label="Tipo de movimiento">
+        <button type="button" data-qa-mode="exp" onclick="selectQuickAddMode('exp')" class="qa-mode-btn py-2 rounded-xl text-xs font-extrabold bg-surface-container-lowest text-primary shadow-xs transition">Gasto</button>
+        <button type="button" data-qa-mode="inv" onclick="selectQuickAddMode('inv')" class="qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition">Invertir</button>
+        <button type="button" data-qa-mode="inc" onclick="selectQuickAddMode('inc')" class="qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition">Ingreso</button>
+      </div>
+
+      <!-- Instant <3s Capture Form -->
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
-            <input id="qa-amount" type="number" inputmode="decimal" step="0.01" placeholder="0,00" aria-label="Importe del gasto" class="w-full px-4 py-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/60 text-2xl font-extrabold text-on-surface tabular-nums"/>
+            <input id="qa-amount" type="number" inputmode="decimal" step="0.01" placeholder="0,00" aria-label="Importe" class="w-full px-4 py-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/60 text-2xl font-extrabold text-on-surface tabular-nums"/>
           </div>
           <button type="button" onclick="haptic('medium'); closeQuickActionSheet(); openCompoundVoiceModal(true)" aria-label="Dictar gasto por voz" title="Dictar por voz" class="w-14 h-14 rounded-2xl bg-primary/12 text-primary hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition active-scale">
             <span data-ico="mic" data-ico-cls="text-[24px]"></span>
           </button>
         </div>
 
-        <!-- Category Quick Pills -->
+        <!-- Category Quick Pills (Expense Mode) -->
         <div id="qa-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll py-0.5">
           <button type="button" data-qa-cat="comida" onclick="selectQuickAddCat('comida')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale">Alimentación</button>
           <button type="button" data-qa-cat="ocio" onclick="selectQuickAddCat('ocio')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Ocio</button>
@@ -122,9 +129,27 @@
           <button type="button" data-qa-cat="otros" onclick="selectQuickAddCat('otros')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Otros</button>
         </div>
 
-        <input id="qa-note" type="text" placeholder="Concepto opcional (ej. Café, Mercadona...)" aria-label="Concepto del gasto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-medium text-on-surface"/>
+        <!-- Investment Target Selector (Invest Mode) -->
+        <div id="qa-inv-wrap" class="hidden flex-col gap-1.5">
+          <select id="qa-inv-target" aria-label="Activo de inversión" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"></select>
+          <p class="text-[11px] text-secondary font-semibold">Se descuenta del Safe-to-Spend pero NO cuenta como gasto.</p>
+        </div>
 
-        <button type="button" onclick="submitQuickAddFast()" class="w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale">
+        <!-- Income Category Selector (Income Mode) -->
+        <div id="qa-inc-wrap" class="hidden flex-col gap-1.5">
+          <select id="qa-inc-cat" aria-label="Tipo de ingreso" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface">
+            <option value="nomina">Nómina</option>
+            <option value="freelance">Freelance</option>
+            <option value="bizum">Bizum / P2P</option>
+            <option value="ventas">Ventas</option>
+            <option value="extra">Extra</option>
+            <option value="otros">Otros</option>
+          </select>
+        </div>
+
+        <input id="qa-note" type="text" placeholder="Concepto opcional (ej. Café, Mercadona...)" aria-label="Concepto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-medium text-on-surface"/>
+
+        <button id="qa-submit-btn" type="button" onclick="submitQuickAddFast()" class="w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale">
           Guardar gasto
         </button>
       </div>

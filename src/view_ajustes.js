@@ -45,22 +45,15 @@
       const detectorAlertsCount = typeof runSmartFinancialDetectors === 'function' ? runSmartFinancialDetectors().length : 0;
 
       const modules = [
-        { id: "perfil",    label: "Perfil y Ajustes",    icon: "settings",          badge: loggedUserId ? '☁️ Nube' : '💾 Local' },
-        { id: "bancos",    label: "Bancos & Alertas",    icon: "account_balance",   badge: (pendingInboxCount + detectorAlertsCount) > 0 ? `${pendingInboxCount + detectorAlertsCount} avisos` : (bankConnsCount > 0 ? `${bankConnsCount} PSD2` : 'PSD2') },
-        { id: "cuentas",   label: "Mis Cuentas",         icon: "account_balance_wallet", badge: `${activeAccounts.length}` },
-        { id: "tickets",   label: "Tickets & Garantías", icon: "receipt_long",      badge: `${receiptsCount}` },
-        { id: "seguridad", label: "Seguridad & GDPR",    icon: "shield",            badge: secCfg.pinHash ? '🔒 PIN' : 'Libre' },
-        { id: "datos",     label: "Exportar & Papelera", icon: "download",          badge: trashCount > 0 ? `🗑️ ${trashCount}` : 'Portab.' },
-        { id: "ingresos",  label: "Nómina e Ingresos",   icon: "payments",          badge: fmt0(monthIncomeTotal(viewMk)) },
-        { id: "pres",      label: "Presupuestos & ↻",    icon: "track_changes",     badge: fmt0(totalMonthlyBudget()) },
-        { id: "rec",       label: "Suscripciones",       icon: "autorenew",         badge: `${fmt0(recSum)}/mes` },
-        { id: "obj",       label: "Metas & Retos",       icon: "emoji_events",      badge: `${(S.goals || []).length + (S.challenges || []).length}` },
-        { id: "viajes",    label: "Modo Viaje",          icon: "flight_takeoff",    badge: `${(S.trips || []).length}` },
-        { id: "reglas",    label: "Reglas y Categorías", icon: "auto_fix_high",     badge: `${(S.rules || []).length}` },
-        { id: "devol",     label: "Devoluciones",        icon: "assignment_return", badge: `${refunds.length}` }
+        { id: "perfil",    label: "Perfil y Nube",        icon: "settings",               badge: loggedUserId ? '☁️ Nube' : '💾 Local' },
+        { id: "cuentas",   label: "Cuentas y Reglas",     icon: "account_balance_wallet", badge: `${activeAccounts.length} · ${(S.rules || []).length}` },
+        { id: "viajes",    label: "Viajes y Devoluciones",icon: "flight_takeoff",         badge: `${(S.trips || []).length + refunds.length}` },
+        { id: "seguridad", label: "Seguridad y E2E",      icon: "shield",                 badge: secCfg.pinHash ? '🔒 PIN' : 'Libre' },
+        { id: "datos",     label: "Backup y Papelera",    icon: "download",               badge: trashCount > 0 ? `🗑️ ${trashCount}` : 'Portab.' }
       ];
 
-      if (!activeAjustesSub || !modules.some(m => m.id === activeAjustesSub)) {
+      const allowedSubs = new Set([...modules.map(m => m.id), 'pres', 'rec', 'obj', 'ingresos', 'reglas', 'devol']);
+      if (!activeAjustesSub || !allowedSubs.has(activeAjustesSub)) {
         activeAjustesSub = "perfil";
       }
 

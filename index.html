@@ -657,6 +657,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
 .hover\:bg-amber-500\/10:hover{background-color:color-mix(in srgb, #D9822B 10%, transparent)}
 .hover\:bg-amber-500\/25:hover{background-color:color-mix(in srgb, #D9822B 25%, transparent)}
 .hover\:bg-amber-600:hover{background-color:#b86819}
+.hover\:bg-emerald-400\/35:hover{background-color:color-mix(in srgb, #34d399 35%, transparent)}
 .hover\:bg-primary:hover{background-color:var(--primary)}
 .hover\:bg-primary-container:hover{background-color:var(--primary-container)}
 .hover\:bg-primary\/10:hover{background-color:color-mix(in srgb, var(--primary) 10%, transparent)}
@@ -724,7 +725,6 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
 .max-h-72{max-height:18rem}
 .max-h-80{max-height:20rem}
 .max-h-\[420px\]{max-height:420px}
-.max-h-\[60vh\]{max-height:60vh}
 .max-h-\[92dvh\]{max-height:92dvh}
 .max-w-5xl{max-width:64rem}
 .max-w-\[140px\]{max-width:140px}
@@ -746,6 +746,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
 .min-w-\[16px\]{min-width:16px}
 .ml-0\.5{margin-left:0.125rem}
 .ml-1{margin-left:0.25rem}
+.ml-1\.5{margin-left:0.375rem}
 .ml-auto{margin-left:auto}
 .mt-0\.5{margin-top:0.125rem}
 .mt-1{margin-top:0.25rem}
@@ -788,13 +789,9 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
 .pl-0{padding-left:0px}
 .pl-10{padding-left:2.5rem}
 .pl-2\.5{padding-left:0.625rem}
-.pl-4{padding-left:1rem}
-.pl-9{padding-left:2.25rem}
 .pointer-events-auto{pointer-events:auto}
 .pointer-events-none{pointer-events:none}
-.pr-0\.5{padding-right:0.125rem}
 .pr-1{padding-right:0.25rem}
-.pr-3\.5{padding-right:0.875rem}
 .pr-4{padding-right:1rem}
 .pr-6{padding-right:1.5rem}
 .pt-1{padding-top:0.25rem}
@@ -962,8 +959,8 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
 .z-50{z-index:50}
 .z-\[60\]{z-index:60}
 .z-\[70\]{z-index:70}
-@media (min-width:640px){.sm\:flex-row{flex-direction:row}.sm\:gap-5{gap:1.25rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:hidden{display:none}.sm\:inline{display:inline}.sm\:items-center{align-items:center}.sm\:max-w-none{max-width:none}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:pl-13{padding-left:3.25rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:rounded-3xl{border-radius:1.75rem}.sm\:self-auto{align-self:auto}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[15px\]{font-size:15px}.sm\:text-\[22px\]{font-size:22px}.sm\:text-\[26px\]{font-size:26px}.sm\:text-\[32px\]{font-size:32px}.sm\:text-\[38px\]{font-size:38px}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
-@media (min-width:768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-6{grid-column:span 6 / span 6}.md\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:640px){.sm\:flex-row{flex-direction:row}.sm\:gap-5{gap:1.25rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:hidden{display:none}.sm\:inline{display:inline}.sm\:items-center{align-items:center}.sm\:max-w-none{max-width:none}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:pl-13{padding-left:3.25rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:rounded-3xl{border-radius:1.75rem}.sm\:self-auto{align-self:auto}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[15px\]{font-size:15px}.sm\:text-\[22px\]{font-size:22px}.sm\:text-\[26px\]{font-size:26px}.sm\:text-\[32px\]{font-size:32px}.sm\:text-\[38px\]{font-size:38px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+@media (min-width:768px){.md\:col-span-6{grid-column:span 6 / span 6}.md\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -1069,18 +1066,25 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
         </button>
       </div>
 
-      <!-- Instant <3s Expense Form -->
+      <!-- 3-Mode Quick-Add Switcher: Gasto | Invertir | Ingreso -->
+      <div class="grid grid-cols-3 bg-surface-container p-1 rounded-2xl gap-1" role="tablist" aria-label="Tipo de movimiento">
+        <button type="button" data-qa-mode="exp" onclick="selectQuickAddMode('exp')" class="qa-mode-btn py-2 rounded-xl text-xs font-extrabold bg-surface-container-lowest text-primary shadow-xs transition">Gasto</button>
+        <button type="button" data-qa-mode="inv" onclick="selectQuickAddMode('inv')" class="qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition">Invertir</button>
+        <button type="button" data-qa-mode="inc" onclick="selectQuickAddMode('inc')" class="qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition">Ingreso</button>
+      </div>
+
+      <!-- Instant <3s Capture Form -->
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
-            <input id="qa-amount" type="number" inputmode="decimal" step="0.01" placeholder="0,00" aria-label="Importe del gasto" class="w-full px-4 py-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/60 text-2xl font-extrabold text-on-surface tabular-nums"/>
+            <input id="qa-amount" type="number" inputmode="decimal" step="0.01" placeholder="0,00" aria-label="Importe" class="w-full px-4 py-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/60 text-2xl font-extrabold text-on-surface tabular-nums"/>
           </div>
           <button type="button" onclick="haptic('medium'); closeQuickActionSheet(); openCompoundVoiceModal(true)" aria-label="Dictar gasto por voz" title="Dictar por voz" class="w-14 h-14 rounded-2xl bg-primary/12 text-primary hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition active-scale">
             <span data-ico="mic" data-ico-cls="text-[24px]"></span>
           </button>
         </div>
 
-        <!-- Category Quick Pills -->
+        <!-- Category Quick Pills (Expense Mode) -->
         <div id="qa-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll py-0.5">
           <button type="button" data-qa-cat="comida" onclick="selectQuickAddCat('comida')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale">Alimentación</button>
           <button type="button" data-qa-cat="ocio" onclick="selectQuickAddCat('ocio')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Ocio</button>
@@ -1092,9 +1096,27 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
           <button type="button" data-qa-cat="otros" onclick="selectQuickAddCat('otros')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Otros</button>
         </div>
 
-        <input id="qa-note" type="text" placeholder="Concepto opcional (ej. Café, Mercadona...)" aria-label="Concepto del gasto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-medium text-on-surface"/>
+        <!-- Investment Target Selector (Invest Mode) -->
+        <div id="qa-inv-wrap" class="hidden flex-col gap-1.5">
+          <select id="qa-inv-target" aria-label="Activo de inversión" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"></select>
+          <p class="text-[11px] text-secondary font-semibold">Se descuenta del Safe-to-Spend pero NO cuenta como gasto.</p>
+        </div>
 
-        <button type="button" onclick="submitQuickAddFast()" class="w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale">
+        <!-- Income Category Selector (Income Mode) -->
+        <div id="qa-inc-wrap" class="hidden flex-col gap-1.5">
+          <select id="qa-inc-cat" aria-label="Tipo de ingreso" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface">
+            <option value="nomina">Nómina</option>
+            <option value="freelance">Freelance</option>
+            <option value="bizum">Bizum / P2P</option>
+            <option value="ventas">Ventas</option>
+            <option value="extra">Extra</option>
+            <option value="otros">Otros</option>
+          </select>
+        </div>
+
+        <input id="qa-note" type="text" placeholder="Concepto opcional (ej. Café, Mercadona...)" aria-label="Concepto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-medium text-on-surface"/>
+
+        <button id="qa-submit-btn" type="button" onclick="submitQuickAddFast()" class="w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale">
           Guardar gasto
         </button>
       </div>
@@ -1421,33 +1443,9 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       { code: 'EUR', symbol: '€',   name: 'Euro',                 locale: 'es-ES' },
       { code: 'USD', symbol: '$',   name: 'Dólar estadounidense', locale: 'en-US' },
       { code: 'GBP', symbol: '£',   name: 'Libra esterlina',      locale: 'en-GB' },
-      { code: 'MXN', symbol: '$',   name: 'Peso mexicano',        locale: 'es-MX' },
-      { code: 'COP', symbol: '$',   name: 'Peso colombiano',      locale: 'es-CO' },
-      { code: 'ARS', symbol: '$',   name: 'Peso argentino',       locale: 'es-AR' },
-      { code: 'CLP', symbol: '$',   name: 'Peso chileno',         locale: 'es-CL' },
-      { code: 'PEN', symbol: 'S/',  name: 'Sol peruano',          locale: 'es-PE' },
-      { code: 'BRL', symbol: 'R$',  name: 'Real brasileño',       locale: 'pt-BR' },
       { code: 'CHF', symbol: 'CHF', name: 'Franco suizo',         locale: 'de-CH' },
-      { code: 'CAD', symbol: 'C$',  name: 'Dólar canadiense',     locale: 'en-CA' },
-      { code: 'AUD', symbol: 'A$',  name: 'Dólar australiano',    locale: 'en-AU' },
-      { code: 'JPY', symbol: '¥',   name: 'Yen japonés',          locale: 'ja-JP' },
-      { code: 'CNY', symbol: '¥',   name: 'Yuan chino',           locale: 'zh-CN' },
-      { code: 'SEK', symbol: 'kr',  name: 'Corona sueca',         locale: 'sv-SE' },
-      { code: 'NOK', symbol: 'kr',  name: 'Corona noruega',       locale: 'nb-NO' },
-      { code: 'DKK', symbol: 'kr',  name: 'Corona danesa',        locale: 'da-DK' },
-      { code: 'PLN', symbol: 'zł',  name: 'Zloty polaco',         locale: 'pl-PL' },
-      { code: 'CZK', symbol: 'Kč',  name: 'Corona checa',         locale: 'cs-CZ' },
-      { code: 'HUF', symbol: 'Ft',  name: 'Forinto húngaro',      locale: 'hu-HU' },
-      { code: 'RON', symbol: 'lei', name: 'Leu rumano',           locale: 'ro-RO' },
-      { code: 'TRY', symbol: '₺',   name: 'Lira turca',           locale: 'tr-TR' },
-      { code: 'INR', symbol: '₹',   name: 'Rupia india',          locale: 'en-IN' },
-      { code: 'KRW', symbol: '₩',   name: 'Won surcoreano',       locale: 'ko-KR' },
-      { code: 'SGD', symbol: 'S$',  name: 'Dólar de Singapur',    locale: 'en-SG' },
-      { code: 'HKD', symbol: 'HK$', name: 'Dólar de Hong Kong',   locale: 'en-HK' },
-      { code: 'NZD', symbol: 'NZ$', name: 'Dólar neozelandés',    locale: 'en-NZ' },
-      { code: 'ZAR', symbol: 'R',   name: 'Rand sudafricano',     locale: 'en-ZA' },
-      { code: 'UYU', symbol: '$U',  name: 'Peso uruguayo',        locale: 'es-UY' },
-      { code: 'CRC', symbol: '₡',   name: 'Colón costarricense',  locale: 'es-CR' }
+      { code: 'MXN', symbol: '$',   name: 'Peso mexicano',        locale: 'es-MX' },
+      { code: 'JPY', symbol: '¥',   name: 'Yen japonés',          locale: 'ja-JP' }
     ];
 
     let currentGroupId = localStorage.getItem('last_group_id') || null;
@@ -1460,7 +1458,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
     let personalRealtimeChannel = null;
     let isHydratingFromCloud = false;
     let lastCloudSyncTime = null;
-    const PERSONAL_DB_TIPOS = ['gasto_personal', 'ingreso_personal', 'deuda_personal', 'config_usuario'];
+    const PERSONAL_DB_TIPOS = ['gasto_personal', 'ingreso_personal', 'deuda_personal', 'inversion_personal', 'config_usuario'];
 
     // ============================================================================
     // 2. PERSONAL FINANCE STATE & CATEGORIES (Per-User Isolated State)
@@ -1731,15 +1729,96 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       const cents = upcomingRecurring(mk).reduce((a, r) => a + Money.toCents(r.amount || 0), 0);
       return Money.fromCents(cents);
     }
+    const INVESTMENT_KINDS = [
+      { id: 'etf',        name: 'Fondos / ETF',       color: '#1F5EFF', icon: 'trending_up' },
+      { id: 'remunerada', name: 'Cuenta remunerada',  color: '#129A63', icon: 'savings' },
+      { id: 'acciones',   name: 'Acciones',           color: '#8b5cf6', icon: 'insights' },
+      { id: 'cripto',     name: 'Cripto',             color: '#D9822B', icon: 'bolt' },
+      { id: 'otro',       name: 'Otro activo',        color: '#63666F', icon: 'account_balance' }
+    ];
+
+    function investmentKindById(kindId) {
+      return INVESTMENT_KINDS.find(k => k.id === kindId) || INVESTMENT_KINDS[0];
+    }
+
+    function monthInvestmentTransfers(mk) {
+      return (S?.investmentTransfers || []).filter(t => monthKey(t.date) === mk);
+    }
+
+    /** Net invested in month mk (deposits - withdrawals) in integer cents. NEVER counts as expense! */
+    function monthInvestedNetCents(mk) {
+      return monthInvestmentTransfers(mk).reduce((acc, t) => {
+        const c = (typeof t.amount_base_cents === 'number') ? t.amount_base_cents : Money.toCents(t.amount_cents != null ? Money.fromCents(t.amount_cents) : (t.amount || 0));
+        return acc + (t.kind === 'withdraw' ? -c : c);
+      }, 0);
+    }
+
+    /** Planned monthly DCA contributions not yet executed in month mk (integer cents) */
+    function upcomingDcaCents(mk) {
+      const mTxs = monthInvestmentTransfers(mk).filter(t => t.kind !== 'withdraw');
+      return (S?.investments || []).reduce((acc, inv) => {
+        if (!inv || inv.archived) return acc;
+        const planCents = Math.max(0, Math.round(Number(inv.dca_monthly_cents || 0)));
+        if (planCents <= 0) return acc;
+        const already = mTxs.filter(t => t.investment_id === inv.id).reduce((s, t) => s + Math.round(Number(t.amount_base_cents ?? t.amount_cents ?? 0)), 0);
+        return acc + Math.max(0, planCents - already);
+      }, 0);
+    }
+
+    /** Full portfolio summary in integer cents (supports manual valuation with 0 € external APIs) */
+    function portfolioSummaryCents() {
+      const byKind = {};
+      let totalContributedCents = 0;
+      let totalCurrentValueCents = 0;
+      const items = (S?.investments || []).filter(inv => inv && !inv.archived).map(inv => {
+        const txs = (S?.investmentTransfers || []).filter(t => t.investment_id === inv.id);
+        const contributedCents = txs.reduce((acc, t) => {
+          const c = Math.round(Number(t.amount_base_cents ?? t.amount_cents ?? 0));
+          return acc + (t.kind === 'withdraw' ? -c : c);
+        }, 0);
+        const hasManualVal = typeof inv.current_value_cents === 'number' && Number.isFinite(inv.current_value_cents);
+        const currentValueCents = hasManualVal ? Math.round(inv.current_value_cents) : Math.max(0, contributedCents);
+        const gainLossCents = currentValueCents - contributedCents;
+        const gainLossPct = contributedCents > 0 ? Math.round((gainLossCents / contributedCents) * 1000) / 10 : 0;
+        totalContributedCents += contributedCents;
+        totalCurrentValueCents += currentValueCents;
+        byKind[inv.kind || 'otro'] = (byKind[inv.kind || 'otro'] || 0) + currentValueCents;
+        return { ...inv, contributedCents, currentValueCents, gainLossCents, gainLossPct, hasManualVal };
+      });
+      const gainLossCents = totalCurrentValueCents - totalContributedCents;
+      const gainLossPct = totalContributedCents > 0 ? Math.round((gainLossCents / totalContributedCents) * 1000) / 10 : 0;
+      return { items, totalContributedCents, totalCurrentValueCents, gainLossCents, gainLossPct, byKind };
+    }
+
+    /** Monthly prorated quota for a Goal or Sinking Fund (integer cents) */
+    function computeGoalMonthlyReserveCents(g, refDate = new Date()) {
+      if (!g) return 0;
+      const remCents = Math.max(0, Money.toCents(g.target || 0) - Money.toCents(g.saved || 0));
+      if (remCents <= 0) return 0;
+      if (g.kind === 'sinking' && g.deadline) {
+        const parts = String(g.deadline).split('-').map(Number);
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          const monthsLeft = Math.max(1, (parts[0] - refDate.getFullYear()) * 12 + (parts[1] - (refDate.getMonth() + 1)));
+          return Math.ceil(remCents / monthsLeft);
+        }
+      }
+      if (g.monthlyPlan && Number(g.monthlyPlan) > 0) {
+        return Math.min(remCents, Money.toCents(g.monthlyPlan));
+      }
+      return Math.round(remCents / 6);
+    }
+
     function goalsReserve() {
-      const cents = (S.goals || []).reduce((a, g) => a + Math.round(Math.max(0, Money.toCents(g.target || 0) - Money.toCents(g.saved || 0)) / 6), 0);
+      const cents = (S.goals || []).reduce((a, g) => a + computeGoalMonthlyReserveCents(g), 0);
       return Money.fromCents(cents);
     }
     function safeToSpend(mk) {
       const netCents = Money.toCents(monthIncomeTotal(mk))
         - Money.toCents(sumExp(monthExpenses(mk)))
         - Money.toCents(upcomingRecurringTotal(mk))
-        - Money.toCents(goalsReserve());
+        - Money.toCents(goalsReserve())
+        - monthInvestedNetCents(mk)
+        - upcomingDcaCents(mk);
       return Money.fromCents(netCents);
     }
     // ============================================================================
@@ -2069,6 +2148,8 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
         accounts: typeof defaultAccountsList === 'function' ? defaultAccountsList() : [],
         expenses: [],
         incomes: [],
+        investments: [],
+        investmentTransfers: [],
         trash: [],
         syncQueue: [],
         auditLog: [],
@@ -2130,6 +2211,8 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       }
       if (!Array.isArray(obj.expenses)) obj.expenses = [];
       if (!Array.isArray(obj.incomes)) obj.incomes = [];
+      if (!Array.isArray(obj.investments)) obj.investments = [];
+      if (!Array.isArray(obj.investmentTransfers)) obj.investmentTransfers = [];
       if (!Array.isArray(obj.trash)) obj.trash = [];
       if (!Array.isArray(obj.syncQueue)) obj.syncQueue = [];
       if (!Array.isArray(obj.auditLog)) obj.auditLog = [];
@@ -2366,6 +2449,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       const expRows = rows.filter(r => r.tipo === 'gasto_personal');
       const incRows = rows.filter(r => r.tipo === 'ingreso_personal');
       const debtRows = rows.filter(r => r.tipo === 'deuda_personal');
+      const invRows = rows.filter(r => r.tipo === 'inversion_personal');
       const cfgRows = rows.filter(r => r.tipo === 'config_usuario');
       const legacyBlobRows = rows.filter(r => r.tipo === 'sync_bolsillo');
 
@@ -2402,7 +2486,8 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
           const cloudHasCustomAccounts = cfgRows.length > 0 && Array.isArray(safeParseMeta(cfgRows[cfgRows.length - 1].concepto).accounts);
           if (!cloudHasCustomAccounts) nextState.accounts = local.accounts;
         }
-        mergeArrayIfCloudEmpty('challenges');
+        mergeArrayIfCloudEmpty('investments');
+        mergeArrayIfCloudEmpty('investmentTransfers');
         mergeArrayIfCloudEmpty('receipts');
         mergeArrayIfCloudEmpty('bankConnections');
         mergeArrayIfCloudEmpty('pendingInbox');
@@ -2427,7 +2512,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       }
 
       // Hydrate relational expenses (`gasto_personal`) preserving all metadata fields
-      if (expRows.length > 0 || cfgRows.length > 0 || incRows.length > 0 || debtRows.length > 0) {
+      if (expRows.length > 0 || cfgRows.length > 0 || incRows.length > 0 || debtRows.length > 0 || invRows.length > 0) {
         nextState.expenses = expRows.map(r => {
           const meta = safeParseMeta(r.estado);
           const amountCents = (typeof meta.amount_cents === 'number' && Number.isFinite(meta.amount_cents))
@@ -2495,6 +2580,32 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
             log: Array.isArray(meta.log) ? meta.log : []
           };
         });
+
+        // Hydrate relational investment transfers (`inversion_personal`)
+        if (invRows.length > 0) {
+          nextState.investmentTransfers = invRows.map(r => {
+            const meta = safeParseMeta(r.estado);
+            const amountCents = (typeof meta.amount_cents === 'number' && Number.isFinite(meta.amount_cents))
+              ? Math.round(meta.amount_cents)
+              : Money.toCents(r.monto || 0);
+            const baseCur = nextState.settings?.currency || 'EUR';
+            const cur = meta.currency || baseCur;
+            return {
+              id: meta.uid || ('db_inv_' + r.id),
+              db_id: r.id,
+              investment_id: meta.investment_id || r.categoria || '',
+              from_account_id: meta.from_account_id || 'acc_main',
+              kind: meta.kind === 'withdraw' ? 'withdraw' : 'deposit',
+              amount_cents: amountCents,
+              amount_base_cents: Money.convertCents(amountCents, cur, baseCur),
+              currency: cur,
+              date: meta.date || (r.created_at ? r.created_at.slice(0, 10) : todayStr()),
+              note: r.concepto || meta.note || '',
+              autoDcaId: meta.autoDcaId || '',
+              ts: meta.ts || (r.created_at ? new Date(r.created_at).getTime() : Date.now())
+            };
+          });
+        }
       }
 
       return {
@@ -2810,12 +2921,104 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       }
     }
 
-    // Save user configuration (salary, budgets, rollover, recurring subscriptions, goals, trips, presets, rules, accounts, etc.)
+    // Insert or update a single personal investment transfer in Supabase `movimientos` (tipo = 'inversion_personal')
+    async function dbUpsertPersonalInvestment(tx, fromQueue = false) {
+      if (!tx) return null;
+      const baseCur = S?.settings?.currency || 'EUR';
+      tx.currency = tx.currency || baseCur;
+      tx.amount_cents = (typeof tx.amount_cents === 'number' && Number.isFinite(tx.amount_cents))
+        ? Math.round(tx.amount_cents)
+        : Money.toCents(tx.amount || 0);
+      tx.amount_base_cents = Money.convertCents(tx.amount_cents, tx.currency, baseCur);
+      saveLocalState(false);
+      if (!supabaseClient || !loggedUserId) return tx;
+      try {
+        const meta = JSON.stringify({
+          uid: tx.id,
+          investment_id: tx.investment_id || '',
+          from_account_id: tx.from_account_id || 'acc_main',
+          kind: tx.kind === 'withdraw' ? 'withdraw' : 'deposit',
+          amount_cents: tx.amount_cents,
+          currency: tx.currency,
+          date: tx.date || todayStr(),
+          note: tx.note || '',
+          autoDcaId: tx.autoDcaId || '',
+          ts: tx.ts || Date.now()
+        });
+        const rowPayload = {
+          usuario_id: Number(loggedUserId),
+          tipo: 'inversion_personal',
+          monto: Money.fromCents(tx.amount_cents),
+          concepto: String(tx.note || 'Aportación inversión').trim(),
+          categoria: tx.investment_id || 'inversion',
+          estado: meta,
+          grupo_id: null
+        };
+        if (tx.db_id) {
+          const { error } = await supabaseClient.from('movimientos').update(rowPayload).eq('id', tx.db_id);
+          if (error) throw error;
+        } else {
+          const { data, error } = await supabaseClient.from('movimientos').insert([rowPayload]).select('id');
+          if (error) throw error;
+          if (data && data.length > 0) {
+            tx.db_id = data[0].id;
+            saveLocalState(false);
+          }
+        }
+        lastCloudSyncTime = new Date();
+      } catch (e) {
+        console.warn("dbUpsertPersonalInvestment queued offline:", e);
+        if (!fromQueue && typeof enqueueOfflineSyncOp === 'function') {
+          enqueueOfflineSyncOp('upsert', 'investment', tx.id, tx);
+        } else if (fromQueue) {
+          throw e;
+        }
+      }
+      return tx;
+    }
+
+    async function dbDeletePersonalInvestment(txId, fromQueue = false) {
+      if (!S) return;
+      const target = (S.investmentTransfers || []).find(t => t.id === txId);
+      S.investmentTransfers = (S.investmentTransfers || []).filter(t => t.id !== txId);
+      saveLocalState(false);
+      if (!supabaseClient || !loggedUserId) return;
+      try {
+        if (target && target.db_id) {
+          const { error } = await supabaseClient.from('movimientos').delete().eq('id', target.db_id);
+          if (error) throw error;
+        } else {
+          const { data: rows, error } = await supabaseClient
+            .from('movimientos')
+            .select('id, estado')
+            .eq('usuario_id', loggedUserId)
+            .eq('tipo', 'inversion_personal')
+            .is('grupo_id', null);
+          if (error) throw error;
+          const match = (rows || []).find(r => safeParseMeta(r.estado).uid === txId);
+          if (match) {
+            const { error: delErr } = await supabaseClient.from('movimientos').delete().eq('id', match.id);
+            if (delErr) throw delErr;
+          }
+        }
+        lastCloudSyncTime = new Date();
+      } catch (e) {
+        console.warn("dbDeletePersonalInvestment queued offline:", e);
+        if (!fromQueue && typeof enqueueOfflineSyncOp === 'function') {
+          enqueueOfflineSyncOp('delete', 'investment', txId, { id: txId });
+        } else if (fromQueue) {
+          throw e;
+        }
+      }
+    }
+
+    // Save user configuration (salary, budgets, rollover, recurring subscriptions, goals, investments, trips, presets, rules, accounts, etc.)
     async function dbSaveUserConfig() {
       if (!supabaseClient || !loggedUserId || !S) return;
       try {
         const configPayload = {
           accounts: S.accounts || [],
+          investments: S.investments || [],
           budgets: S.budgets || {},
           rollover: S.rollover || {},
           carried: S.carried || {},
@@ -2824,13 +3027,10 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
           groups: S.groups || [],
           trips: S.trips || [],
           goals: S.goals || [],
-          challenges: S.challenges || [],
           quickPresets: S.quickPresets || DEFAULT_QUICK_PRESETS,
           rules: S.rules || [],
-          voiceSynonyms: S.voiceSynonyms || {},
           dismissedDetectors: S.dismissedDetectors || [],
           notifState: S.notifState || { readKeys: [], dismissedKeys: [], lastPushByKey: {} },
-          savedViews: S.savedViews || [],
           trash: S.trash || [],
           streak: S.streak || { best: 0 },
           customCats: S.customCats || [],
@@ -2891,6 +3091,9 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
         for (const d of (S.debts || [])) {
           await dbUpsertPersonalDebt(d);
         }
+        for (const t of (S.investmentTransfers || [])) {
+          await dbUpsertPersonalInvestment(t);
+        }
         lastCloudSyncTime = new Date();
       } catch (e) {
         console.warn("Full personal relational sync warning:", e);
@@ -2909,7 +3112,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
           .delete()
           .eq('usuario_id', targetUid)
           .is('grupo_id', null)
-          .in('tipo', ['gasto_personal', 'ingreso_personal', 'deuda_personal', 'config_usuario', 'sync_bolsillo']);
+          .in('tipo', ['gasto_personal', 'ingreso_personal', 'deuda_personal', 'inversion_personal', 'config_usuario', 'sync_bolsillo']);
         lastCloudSyncTime = new Date();
       } catch (e) {
         console.warn("dbClearAllPersonalMonthlyData error:", e);
@@ -3403,6 +3606,18 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
           case 'analyze-voice-example':
             analyzeVoiceTextInput(el.dataset.example || '');
             break;
+          case 'inv-deposit':
+            openInvestmentDepositModal(el.dataset.invId || '', 'deposit');
+            break;
+          case 'inv-valuate':
+            openInvestmentValuateModal(el.dataset.invId || '');
+            break;
+          case 'inv-edit':
+            openInvestmentModal(el.dataset.invId || '');
+            break;
+          case 'inv-archive':
+            deleteInvestmentAsset(el.dataset.invId || '');
+            break;
           default:
             break;
         }
@@ -3432,14 +3647,9 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
     const CLARIDAD_IDB_VERSION = 1;
     let claridadIDB = null;
 
-    // Approximate cached FX rates relative to 1 EUR (base reference for multi-currency conversion)
+    // Cached FX rates relative to 1 EUR (6 core currencies)
     const FX_RATES_PER_EUR = {
-      EUR: 1.00,   USD: 1.08,   GBP: 0.85,   MXN: 21.50,  COP: 4650,
-      ARS: 1080,   CLP: 1030,   PEN: 4.05,   BRL: 6.20,   CHF: 0.94,
-      CAD: 1.51,   AUD: 1.66,   JPY: 165.0,  CNY: 7.80,   SEK: 11.50,
-      NOK: 11.80,  DKK: 7.46,   PLN: 4.32,   CZK: 25.30,  HUF: 408.0,
-      RON: 4.98,   TRY: 37.50,  INR: 91.20,  KRW: 1500,   SGD: 1.45,
-      HKD: 8.40,   NZD: 1.82,   ZAR: 19.60,  UYU: 45.20,  CRC: 550.0
+      EUR: 1.00, USD: 1.08, GBP: 0.85, CHF: 0.94, MXN: 21.50, JPY: 165.0
     };
     const FX_RATES_UPDATED_DATE = '2026-11-26';
 
@@ -3570,6 +3780,19 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
         if (targetAcc === acc.id) {
           const c = (typeof e.amount_base_cents === 'number') ? e.amount_base_cents : Money.toCents(e.amount);
           bal -= c;
+        }
+      });
+      // Investment transfers: deposit leaves from_account_id and enters investment's account_id; withdraw reverses
+      (S?.investmentTransfers || []).forEach(t => {
+        const c = (typeof t.amount_base_cents === 'number') ? t.amount_base_cents : Math.round(Number(t.amount_cents || 0));
+        const fromAcc = t.from_account_id || 'acc_main';
+        const inv = (S?.investments || []).find(x => x.id === t.investment_id);
+        const invAcc = inv?.account_id || null;
+        if (fromAcc === acc.id) {
+          bal += (t.kind === 'withdraw' ? c : -c);
+        }
+        if (invAcc && invAcc === acc.id && invAcc !== fromAcc) {
+          bal += (t.kind === 'withdraw' ? -c : c);
         }
       });
       return bal;
@@ -3773,6 +3996,10 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
             await dbUpsertPersonalDebt(op.payload, true);
           } else if (op.entity === 'debt' && op.operation === 'delete') {
             await dbDeletePersonalDebt(op.row_id, true);
+          } else if (op.entity === 'investment' && op.operation === 'upsert') {
+            await dbUpsertPersonalInvestment(op.payload, true);
+          } else if (op.entity === 'investment' && op.operation === 'delete') {
+            await dbDeletePersonalInvestment(op.row_id, true);
           }
         } catch (err) {
           op.attempts = (op.attempts || 0) + 1;
@@ -5126,6 +5353,8 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       const confirmedIncCents = sumIncCents(incomeRows(targetMk));
       const committedRemainingCents = Money.toCents(upcomingRecurringTotal(targetMk));
       const goalsReserveCents = Money.toCents(goalsReserve());
+      const investedMonthCents = typeof monthInvestedNetCents === 'function' ? monthInvestedNetCents(targetMk) : 0;
+      const upcomingDcaReserveCents = typeof upcomingDcaCents === 'function' ? upcomingDcaCents(targetMk) : 0;
       const safetyBufferCents = Math.max(0, Math.round(Number(S?.settings?.safetyBufferCents || 0)));
 
       const base = computeHistoricalBaseline(targetMk);
@@ -5159,8 +5388,8 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
       const projectedEndLowCents = projectedEndMidCents - spreadCents;  // pessimistic (P75 spend)
       const projectedEndHighCents = projectedEndMidCents + spreadCents; // optimistic (P25 spend)
 
-      // Safe Daily Margin = (current remaining budget after committed + goals + safety buffer) / daysRemainingInclusive
-      const availableForVariableCents = confirmedIncCents - actualExpCents - committedRemainingCents - goalsReserveCents - safetyBufferCents;
+      // Safe Daily Margin = remaining budget after committed + goals/sinking + investments/DCA + safety buffer
+      const availableForVariableCents = confirmedIncCents - actualExpCents - committedRemainingCents - goalsReserveCents - investedMonthCents - upcomingDcaReserveCents - safetyBufferCents;
       const dailySafeCents = Math.round(availableForVariableCents / daysRemainingInclusive);
 
       let status = 'green';
@@ -8046,19 +8275,7 @@ html.dark .dark\:text-violet-400{color:#a78bfa}
     }
 
     /** Returns archived receipts whose legal warranty expires within `withinDays` days */
-    function getExpiringWarranties(withinDays = 30, baseDate = new Date()) {
-      const today = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-      return (S?.receipts || []).map(r => {
-        if (!r || !r.warranty_until || r.returned) return null;
-        const expDt = new Date(r.warranty_until + 'T00:00:00');
-        if (isNaN(expDt)) return null;
-        const daysLeft = Math.round((expDt - today) / 86400000);
-        if (daysLeft >= 0 && daysLeft <= withinDays) {
-          return { ...r, daysLeft };
-        }
-        return null;
-      }).filter(Boolean).sort((a, b) => a.daysLeft - b.daysLeft);
-    }
+    
 
     /** Export archived receipts & warranties as a clean printable HTML/PDF bundle for accounting/gestoría */
     function exportReceiptsArchiveHTML() {
@@ -8124,928 +8341,11 @@ ${list.map(r => `
     }
 
     // ============================================================================
-    // 5. OPEN BANKING PSD2 ENGINE (Enable Banking + Sandbox) & SMART DETECTORS
+    // 5. LOCAL SMART FINANCIAL DETECTORS (100% Offline, Zero Paid/PSD2 APIs)
+    //    Detects duplicate charges, silent subscription hikes, recurring candidates,
+    //    unusual spend spikes, bank fees, and low-balance/overdraft risks.
     // ============================================================================
 
-    const SUPPORTED_BANKS_ES = [
-      { id: 'bbva',           aspsp: 'BBVA',           name: 'BBVA',           country: 'ES', color: '#004481', emoji: '🏦' },
-      { id: 'santander',      aspsp: 'Santander',      name: 'Banco Santander',country: 'ES', color: '#ec0000', emoji: '🔴' },
-      { id: 'caixabank',      aspsp: 'CaixaBank',      name: 'CaixaBank',      country: 'ES', color: '#007eae', emoji: '⭐' },
-      { id: 'imagin',         aspsp: 'imagin',         name: 'imaginBank',     country: 'ES', color: '#00b4a0', emoji: '✨' },
-      { id: 'ing',            aspsp: 'ING',            name: 'ING España',     country: 'ES', color: '#ff6200', emoji: '🦁' },
-      { id: 'revolut',        aspsp: 'Revolut',        name: 'Revolut',        country: 'ES', color: '#111827', emoji: '⚡' },
-      { id: 'n26',            aspsp: 'N26',            name: 'N26',            country: 'ES', color: '#36a18b', emoji: '💳' },
-      { id: 'sabadell',       aspsp: 'Banco Sabadell', name: 'Banco Sabadell', country: 'ES', color: '#006ec1', emoji: '🏛️' },
-      { id: 'openbank',       aspsp: 'Openbank',       name: 'Openbank',       country: 'ES', color: '#d81e5b', emoji: '🔓' },
-      { id: 'bankinter',      aspsp: 'Bankinter',      name: 'Bankinter',      country: 'ES', color: '#f97316', emoji: '🟠' },
-      { id: 'abanca',         aspsp: 'ABANCA',         name: 'ABANCA',         country: 'ES', color: '#0284c7', emoji: '🌊' },
-      { id: 'unicaja',        aspsp: 'Unicaja Banco',  name: 'Unicaja Banco',  country: 'ES', color: '#16a34a', emoji: '🌿' },
-      { id: 'kutxabank',      aspsp: 'Kutxabank',      name: 'Kutxabank',      country: 'ES', color: '#1d4ed8', emoji: '🛡️' },
-      { id: 'evobanco',       aspsp: 'EVO Banco',      name: 'EVO Banco',      country: 'ES', color: '#0f172a', emoji: '🚀' },
-      { id: 'traderepublic',  aspsp: 'Trade Republic', name: 'Trade Republic', country: 'ES', color: '#334155', emoji: '📈' },
-      { id: 'wise',           aspsp: 'Wise',           name: 'Wise',           country: 'ES', color: '#10b981', emoji: '🌍' }
-    ];
-
-    const BANK_MERCHANT_DICT = [
-      { re: /mercadona/i,                 brand: 'Mercadona',         cat: 'comida',     conf: 0.96 },
-      { re: /carrefour/i,                 brand: 'Carrefour',         cat: 'comida',     conf: 0.96 },
-      { re: /\blidl\b/i,                  brand: 'Lidl',              cat: 'comida',     conf: 0.96 },
-      { re: /\baldi\b/i,                  brand: 'Aldi',              cat: 'comida',     conf: 0.95 },
-      { re: /supermercados?\s*dia|\bdia\s+es\b/i, brand: 'DIA',       cat: 'comida',     conf: 0.93 },
-      { re: /eroski/i,                    brand: 'Eroski',            cat: 'comida',     conf: 0.95 },
-      { re: /consum\b/i,                  brand: 'Consum',            cat: 'comida',     conf: 0.94 },
-      { re: /alcampo/i,                   brand: 'Alcampo',           cat: 'comida',     conf: 0.95 },
-      { re: /spotify/i,                   brand: 'Spotify',           cat: 'susc',       conf: 0.98 },
-      { re: /netflix/i,                   brand: 'Netflix',           cat: 'susc',       conf: 0.98 },
-      { re: /disney\+|disney\s*plus/i,    brand: 'Disney+',           cat: 'susc',       conf: 0.98 },
-      { re: /hbo|max\.com/i,              brand: 'Max (HBO)',         cat: 'susc',       conf: 0.96 },
-      { re: /apple\.com\/bill|icloud/i,   brand: 'Apple / iCloud',    cat: 'susc',       conf: 0.95 },
-      { re: /openai|chatgpt/i,            brand: 'ChatGPT / OpenAI',  cat: 'susc',       conf: 0.97 },
-      { re: /amazon\s*prime/i,            brand: 'Amazon Prime',      cat: 'susc',       conf: 0.96 },
-      { re: /amazon|amzn/i,               brand: 'Amazon',            cat: 'compras',    conf: 0.90 },
-      { re: /zara\b/i,                    brand: 'Zara',              cat: 'compras',    conf: 0.95 },
-      { re: /bershka|pull&bear|stradivarius|massimo/i, brand: 'Inditex', cat: 'compras', conf: 0.93 },
-      { re: /mediamarkt/i,                brand: 'MediaMarkt',        cat: 'compras',    conf: 0.95 },
-      { re: /decathlon/i,                 brand: 'Decathlon',         cat: 'compras',    conf: 0.94 },
-      { re: /ikea/i,                      brand: 'IKEA',              cat: 'hogar',      conf: 0.95 },
-      { re: /leroy\s*merlin/i,            brand: 'Leroy Merlin',      cat: 'hogar',      conf: 0.95 },
-      { re: /iberdrola|endesa|naturgy|repsol\s*luz|holaluz/i, brand: 'Luz / Gas', cat: 'hogar', conf: 0.96 },
-      { re: /digi\b|movistar|vodafone|orange|pepephone|o2\b|lowi/i, brand: 'Fibra / Móvil', cat: 'hogar', conf: 0.94 },
-      { re: /repsol|cepsa|bp\s|galp|ballenoil|plenoil/i, brand: 'Gasolinera', cat: 'transporte', conf: 0.95 },
-      { re: /renfe|ouigo|iryo|metro\s|emt\b|tmb\b|alsa/i, brand: 'Transporte Público', cat: 'transporte', conf: 0.95 },
-      { re: /\buber\b(?!\s*eats)|cabify|bolt\b|freenow/i, brand: 'VTC / Taxi', cat: 'transporte', conf: 0.93 },
-      { re: /uber\s*eats|glovo|just\s*eat/i, brand: 'Delivery',       cat: 'ocio',       conf: 0.95 },
-      { re: /mcdonald|burger\s*king|starbucks|vips\b|tagliatella|goiko|kfc/i, brand: 'Restauración', cat: 'ocio', conf: 0.94 },
-      { re: /farmacia|sanitas|adeslas|asisa|basic-?fit|mcfit|vivagym/i, brand: 'Salud / Gimnasio', cat: 'salud', conf: 0.94 },
-      { re: /ryanair|iberia|vueling|airbnb|booking\.com/i, brand: 'Viajes', cat: 'viajes', conf: 0.95 }
-    ];
-
-    /**
-     * Clean raw bank transaction descriptions into normalized merchant name,
-     * category, confidence (0..1), and structural flags (transfer / bizum / bankFee / salary).
-     */
-    function normalizeBankMerchant(rawText, amountCents = 0, isCredit = false) {
-      const original = String(rawText || '').trim();
-      const low = original.toLowerCase();
-
-      // 1. Detect internal transfers (should NOT inflate expenses or incomes!)
-      const isTransfer = /(traspaso\s+interno|transferencia\s+propia|traspaso\s+a\s+cuenta|traspaso\s+entre\s+cuentas|ahorro\s+autom[aá]tico|movimiento\s+interno)/.test(low);
-      if (isTransfer) {
-        return {
-          merchant: 'Transferencia interna',
-          cat: 'otros',
-          confidence: 0.98,
-          isTransfer: true,
-          isBizum: false,
-          bizumPerson: '',
-          isBankFee: false,
-          isSalary: false
-        };
-      }
-
-      // 2. Detect bank fees / commissions
-      const isBankFee = /(comisi[oó]n\s+(?:de\s+)?(?:mantenimiento|administraci[oó]n|tarjeta|descubierto|emisi[oó]n|cambio|transferencia)|gastos?\s+de\s+mantenimiento|intereses?\s+descubierto)/.test(low);
-      if (isBankFee && !isCredit) {
-        return {
-          merchant: 'Comisión bancaria',
-          cat: 'otros',
-          confidence: 0.96,
-          isTransfer: false,
-          isBizum: false,
-          bizumPerson: '',
-          isBankFee: true,
-          isSalary: false
-        };
-      }
-
-      // 3. Detect Bizum (sent or received) + extract person name
-      if (/\bbizum\b/.test(low)) {
-        const pMatch = original.match(/bizum\s+(?:recibido\s+de|enviado\s+a|de|a|para)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑa-záéíóúñ]+)?)/i);
-        const rawPerson = pMatch ? pMatch[1].trim() : '';
-        const prettyPerson = rawPerson
-          ? rawPerson.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
-          : '';
-        return {
-          merchant: prettyPerson ? `Bizum ${isCredit ? 'de' : 'a'} ${prettyPerson}` : 'Bizum',
-          cat: isCredit ? 'bizum' : 'otros',
-          confidence: isCredit ? 0.94 : 0.72, // Outgoing Bizum goes to Inbox if unsure whether it's food/debt/ocio
-          isTransfer: false,
-          isBizum: true,
-          bizumPerson: prettyPerson,
-          isBankFee: false,
-          isSalary: false
-        };
-      }
-
-      // 4. Detect Salary credit
-      const isSalary = isCredit && (/(n[oó]mina|salario|haber\s+mensual|payroll|sueldo)/.test(low) || amountCents >= 90000);
-      if (isSalary && /(n[oó]mina|salario|haber|payroll|sueldo)/.test(low)) {
-        return {
-          merchant: 'Nómina mensual',
-          cat: 'nomina',
-          confidence: 0.98,
-          isTransfer: false,
-          isBizum: false,
-          bizumPerson: '',
-          isBankFee: false,
-          isSalary: true
-        };
-      }
-
-      // 5. Check user's custom auto-rules first (highest priority!)
-      const userRuleCat = typeof applyRule === 'function' ? applyRule(low) : null;
-
-      // Strip common bank noise prefixes/suffixes ("COMPRA TARJ. 4821 ...", "PAYPAL *", dates, card numbers, "MADRID ES")
-      let cleaned = original
-        .replace(/^(?:compra\s+(?:en\s+)?(?:tarj(?:eta)?\.?|comercio)|pago\s+(?:con\s+)?(?:movil|m[oó]vil|tarjeta|apple\s*pay)|recibo\s+domiciliado|adeudo\s+sepa|paypal\s*\*|sq\s*\*|sumup\s*\*)\s*/i, '')
-        .replace(/\b(?:tarj(?:eta)?\.?\s*\*?\d{4}|\*{2,4}\d{4})\b/gi, ' ')
-        .replace(/\b\d{2}[\/\-]\d{2}(?:[\/\-]\d{2,4})?\b/g, ' ')
-        .replace(/\b(?:s\.?a\.?|s\.?l\.?u?\.?|ltd|inc|gmbh|b\.?v\.?)\b/gi, ' ')
-        .replace(/\b(?:madrid|barcelona|valencia|sevilla|bilbao|malaga|zaragoza|spain|espana|españa|es|ie|nl|lu|gb)\b\s*$/gi, ' ')
-        .replace(/\b\d{6,}\b/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      if (!cleaned) cleaned = original.slice(0, 32) || 'Movimiento bancario';
-
-      // 6. Match against curated Spanish/European merchant dictionary
-      for (const entry of BANK_MERCHANT_DICT) {
-        if (entry.re.test(original) || entry.re.test(cleaned)) {
-          return {
-            merchant: entry.brand,
-            cat: userRuleCat || entry.cat,
-            confidence: userRuleCat ? 0.97 : entry.conf,
-            isTransfer: false,
-            isBizum: false,
-            bizumPerson: '',
-            isBankFee: false,
-            isSalary: false
-          };
-        }
-      }
-
-      // Title-case unknown merchant
-      const niceName = cleaned
-        .split(/\s+/)
-        .slice(0, 4)
-        .map(w => w.length > 2 ? (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()) : w.toUpperCase())
-        .join(' ');
-
-      if (userRuleCat) {
-        return {
-          merchant: niceName,
-          cat: userRuleCat,
-          confidence: 0.95,
-          isTransfer: false,
-          isBizum: false,
-          bizumPerson: '',
-          isBankFee: false,
-          isSalary: false
-        };
-      }
-
-      // Low confidence -> routes to "Por clasificar" inbox!
-      const fallbackCat = isCredit ? 'extra' : (typeof guessCatFromMerchant === 'function' ? guessCatFromMerchant(low) : 'otros');
-      const fallbackConf = (fallbackCat && fallbackCat !== 'otros' && !isCredit) ? 0.78 : 0.45;
-      return {
-        merchant: niceName,
-        cat: fallbackCat || (isCredit ? 'extra' : 'otros'),
-        confidence: isCredit ? 0.86 : fallbackConf,
-        isTransfer: false,
-        isBizum: false,
-        bizumPerson: '',
-        isBankFee: false,
-        isSalary: false
-      };
-    }
-
-    // ----------------------------------------------------------------------------
-    // 5B. BANK PROVIDER ABSTRACTION (Enable Banking Edge Function + Sandbox)
-    // ----------------------------------------------------------------------------
-    function getOpenBankingEndpoint() {
-      return `${SUPABASE_URL}/functions/v1/open-banking`;
-    }
-
-    async function callOpenBankingEdge(payload) {
-      const headers = {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_KEY
-      };
-      try {
-        const sessionResp = await supabaseClient?.auth?.getSession?.();
-        const token = sessionResp?.data?.session?.access_token;
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-      } catch (e) {}
-      const res = await fetch(getOpenBankingEndpoint(), {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const err = new Error(data?.error || `HTTP ${res.status}`);
-        err.code = data?.error || `HTTP_${res.status}`;
-        throw err;
-      }
-      return data;
-    }
-
-    const EnableBankingProvider = {
-      id: 'enable_banking',
-      label: 'Enable Banking PSD2 (Real)',
-      async checkAvailable() {
-        try {
-          const data = await callOpenBankingEdge({ action: 'health' });
-          return !!data.configured;
-        } catch (e) {
-          return false;
-        }
-      },
-      async startAuth(bankObj) {
-        const redirectUrl = window.location.origin + window.location.pathname;
-        const state = `claridad_bank_${bankObj.id}_${uid()}`;
-        localStorage.setItem('claridad_pending_bank_auth', JSON.stringify({
-          state,
-          bankId: bankObj.id,
-          bankName: bankObj.name,
-          aspsp: bankObj.aspsp,
-          startedAt: Date.now()
-        }));
-        const data = await callOpenBankingEdge({
-          action: 'start_auth',
-          aspsp_name: bankObj.aspsp,
-          country: bankObj.country || 'ES',
-          redirect_url: redirectUrl,
-          state
-        });
-        if (!data?.url) throw new Error('No se recibió URL de autorización bancaria');
-        window.location.href = data.url;
-      },
-      async completeSession(code) {
-        return await callOpenBankingEdge({ action: 'complete_session', code });
-      },
-      async syncAccount(accountUid, dateFrom) {
-        return await callOpenBankingEdge({ action: 'sync_account', account_uid: accountUid, date_from: dateFrom });
-      },
-      async revokeSession(sessionId) {
-        return await callOpenBankingEdge({ action: 'revoke_session', session_id: sessionId });
-      }
-    };
-
-    /** Generate realistic Spanish bank movements for instant Sandbox preview/testing */
-    function generateSandboxBankTransactions(bankName, baseDate = new Date()) {
-      const fmtOffset = (daysBack) => {
-        const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - daysBack);
-        return dstr(d);
-      };
-      return [
-        { external_id: `sbx_${bankName}_sal`, date: fmtOffset(14), amount_cents: 215000, isCredit: true,  raw: 'NOMINA EMPRESA TECH SL' },
-        { external_id: `sbx_${bankName}_m1`,  date: fmtOffset(6),  amount_cents: 4860,   isCredit: false, raw: 'COMPRA TARJ. 4821 MERCADONA S.A. MADRID ES' },
-        { external_id: `sbx_${bankName}_sp`,  date: fmtOffset(5),  amount_cents: 1199,   isCredit: false, raw: 'PAYPAL *SPOTIFY AB 35314369001' },
-        { external_id: `sbx_${bankName}_dp1`, date: fmtOffset(3),  amount_cents: 1590,   isCredit: false, raw: 'COMPRA TARJ. 4821 UBER EATS MADRID ES' },
-        { external_id: `sbx_${bankName}_dp2`, date: fmtOffset(2),  amount_cents: 1590,   isCredit: false, raw: 'COMPRA TARJ. 4821 UBER EATS MADRID ES' },
-        { external_id: `sbx_${bankName}_tr`,  date: fmtOffset(2),  amount_cents: 25000,  isCredit: false, raw: 'TRASPASO INTERNO A CUENTA AHORRO' },
-        { external_id: `sbx_${bankName}_fee`, date: fmtOffset(1),  amount_cents: 350,    isCredit: false, raw: 'COMISION MANTENIMIENTO CUENTA' },
-        { external_id: `sbx_${bankName}_unk`, date: fmtOffset(1),  amount_cents: 2740,   isCredit: false, raw: 'COMERCIO LOCAL 8492 SLU' }
-      ];
-    }
-
-    /**
-     * Ingest raw bank transactions into Claridad state with:
-     * - Strict deduplication (external_id + date/cents/merchant fingerprint)
-     * - Internal transfer exclusion
-     * - Auto-classification (>= 0.85 confidence) vs "Por clasificar" Inbox (< 0.85)
-     * - Bizum P2P debt match notification
-     */
-    function ingestBankTransactions(conn, rawTxs) {
-      if (!Array.isArray(S.expenses)) S.expenses = [];
-      if (!Array.isArray(S.incomes)) S.incomes = [];
-      if (!Array.isArray(S.pendingInbox)) S.pendingInbox = [];
-
-      const existingExternalIds = new Set();
-      const existingFingerprints = new Set();
-
-      const addKey = (date, cents, text) => {
-        const fp = `${date}|${cents}|${String(text || '').toLowerCase().slice(0, 14)}`;
-        existingFingerprints.add(fp);
-      };
-      S.expenses.forEach(e => {
-        if (e.external_id) existingExternalIds.add(e.external_id);
-        addKey(e.date, e.amount_cents || Money.toCents(e.amount || 0), e.note);
-      });
-      S.incomes.forEach(i => {
-        if (i.external_id) existingExternalIds.add(i.external_id);
-        addKey(i.date, i.amount_cents || Money.toCents(i.amount || 0), i.source || i.note);
-      });
-      S.pendingInbox.forEach(p => {
-        if (p.external_id) existingExternalIds.add(p.external_id);
-        addKey(p.date, p.amount_cents, p.merchant);
-      });
-
-      let importedAuto = 0, sentToInbox = 0, skippedDuplicates = 0, skippedTransfers = 0;
-      const bizumDebtMatches = [];
-
-      (rawTxs || []).forEach(tx => {
-        const cents = Math.abs(Math.round(tx.amount_cents || 0));
-        if (!(cents > 0)) return;
-        const extId = tx.external_id || `${conn.id}_${tx.date}_${cents}_${String(tx.raw || '').slice(0, 12)}`;
-        const norm = normalizeBankMerchant(tx.raw, cents, !!tx.isCredit);
-        const fp = `${tx.date}|${cents}|${norm.merchant.toLowerCase().slice(0, 14)}`;
-
-        if (existingExternalIds.has(extId) || existingFingerprints.has(fp)) {
-          skippedDuplicates++;
-          return;
-        }
-        existingExternalIds.add(extId);
-        existingFingerprints.add(fp);
-
-        if (norm.isTransfer) {
-          skippedTransfers++;
-          return;
-        }
-
-        // Check if incoming Bizum matches an open P2P debt owed to the user!
-        if (tx.isCredit && norm.isBizum && norm.bizumPerson) {
-          const matchDebt = (S.debts || []).find(d =>
-            !d.settled && d.type === 'owed' &&
-            String(d.person || '').toLowerCase().includes(norm.bizumPerson.toLowerCase().split(' ')[0])
-          );
-          if (matchDebt) {
-            bizumDebtMatches.push({ debtId: matchDebt.id, person: matchDebt.person, amount_cents: cents });
-          }
-        }
-
-        // Route low-confidence outgoing movements to "Por clasificar" inbox
-        if (!tx.isCredit && norm.confidence < 0.85) {
-          S.pendingInbox.unshift({
-            id: 'ibx_' + uid(),
-            external_id: extId,
-            bankConnectionId: conn.id,
-            accountId: conn.accountId,
-            date: tx.date || todayStr(),
-            amount_cents: cents,
-            raw: tx.raw || '',
-            merchant: norm.merchant,
-            suggestedCat: norm.cat,
-            confidence: norm.confidence,
-            isBizum: norm.isBizum,
-            createdAt: Date.now()
-          });
-          sentToInbox++;
-          return;
-        }
-
-        if (tx.isCredit) {
-          const incObj = enrichTransactionMoney({
-            id: uid(),
-            external_id: extId,
-            bankConnectionId: conn.id,
-            account_id: conn.accountId,
-            amount_cents: cents,
-            amount: Money.fromCents(cents),
-            cat: norm.cat || 'extra',
-            source: norm.merchant,
-            note: tx.raw || '',
-            date: tx.date || todayStr(),
-            source_kind: 'bank',
-            ts: Date.now()
-          }, 'inc');
-          S.incomes.push(incObj);
-          importedAuto++;
-        } else {
-          const expObj = enrichTransactionMoney({
-            id: uid(),
-            external_id: extId,
-            bankConnectionId: conn.id,
-            account_id: conn.accountId,
-            amount_cents: cents,
-            amount: Money.fromCents(cents),
-            cat: norm.cat || 'otros',
-            method: norm.isBizum ? 'bizum' : 'tarjeta',
-            note: norm.merchant,
-            rawMerchant: tx.raw || '',
-            isBankFee: !!norm.isBankFee,
-            date: tx.date || todayStr(),
-            tripId: '',
-            refund: false,
-            source_kind: 'bank',
-            ts: Date.now()
-          }, 'exp');
-          S.expenses.push(expObj);
-          importedAuto++;
-        }
-      });
-
-      return { importedAuto, sentToInbox, skippedDuplicates, skippedTransfers, bizumDebtMatches };
-    }
-
-    /** Convert Enable Banking API transaction payload into our canonical format */
-    function mapEnableBankingTransactions(txResp) {
-      const list = Array.isArray(txResp?.transactions) ? txResp.transactions : [];
-      return list.map(t => {
-        const amt = parseFloat(t?.transaction_amount?.amount || '0');
-        const isCredit = String(t?.credit_debit_indicator || '').toUpperCase() === 'CRDT' || amt > 0 && String(t?.credit_debit_indicator || '').toUpperCase() !== 'DBIT';
-        const rawParts = [
-          t?.creditor?.name,
-          t?.debtor?.name,
-          Array.isArray(t?.remittance_information) ? t.remittance_information.join(' ') : t?.remittance_information,
-          t?.note
-        ].filter(Boolean);
-        return {
-          external_id: t?.entry_reference || t?.transaction_id || '',
-          date: (t?.booking_date || t?.value_date || todayStr()).slice(0, 10),
-          amount_cents: Money.toCents(Math.abs(amt)),
-          isCredit,
-          raw: rawParts.join(' — ') || 'Movimiento bancario'
-        };
-      });
-    }
-
-    function extractEnableBankingBalanceCents(balancesResp) {
-      const list = Array.isArray(balancesResp?.balances) ? balancesResp.balances : [];
-      const pref = list.find(b => /CLAV|ITAV|XPCD/i.test(String(b?.balance_type || ''))) || list[0];
-      if (!pref?.balance_amount?.amount) return null;
-      return Money.toCents(parseFloat(pref.balance_amount.amount));
-    }
-
-    /** Handle OAuth PSD2 callback when returning from bank authorization */
-    async function handleBankOAuthCallback() {
-      const params = new URLSearchParams(window.location.search || '');
-      const code = params.get('code');
-      const state = params.get('state') || '';
-      if (!code || !state.startsWith('claridad_bank_')) return false;
-
-      const pendingRaw = localStorage.getItem('claridad_pending_bank_auth');
-      localStorage.removeItem('claridad_pending_bank_auth');
-      const pending = pendingRaw ? JSON.parse(pendingRaw) : { bankName: 'Banco conectado', aspsp: 'Banco' };
-
-      // Clean URL params immediately
-      try {
-        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-      } catch (e) {}
-
-      try {
-        showToast(`Conectando ${pending.bankName} por PSD2...`);
-        const session = await EnableBankingProvider.completeSession(code);
-        const accounts = Array.isArray(session?.accounts) ? session.accounts : [];
-        if (!Array.isArray(S.bankConnections)) S.bankConnections = [];
-        if (!Array.isArray(S.accounts)) S.accounts = defaultAccountsList();
-
-        let totalImported = 0;
-        for (const bAcc of accounts) {
-          const iban = bAcc?.account_id?.iban || bAcc?.uid || '';
-          const maskedIban = iban ? `•••• ${iban.slice(-4)}` : 'Cuenta PSD2';
-          const accId = 'acc_bank_' + uid();
-          const connId = 'bconn_' + uid();
-
-          S.accounts.push({
-            id: accId,
-            name: `${pending.bankName} (${maskedIban})`,
-            type: 'banco',
-            currency: bAcc?.currency || 'EUR',
-            initial_cents: 0,
-            color: '#4f46e5',
-            icon: 'account_balance',
-            syncedBalanceCents: null,
-            bankConnectionId: connId,
-            archived: false
-          });
-
-          const conn = {
-            id: connId,
-            provider: 'enable_banking',
-            mode: 'live',
-            bankId: pending.bankId || 'custom',
-            bankName: pending.bankName || 'Banco PSD2',
-            accountId: accId,
-            accountUid: bAcc.uid,
-            sessionId: session.session_id || '',
-            ibanMasked: maskedIban,
-            connectedAt: Date.now(),
-            expiresAt: Date.now() + (90 * 86400 * 1000),
-            lastSyncedAt: null,
-            status: 'active'
-          };
-          S.bankConnections.push(conn);
-
-          const syncRes = await syncBankConnection(connId, true);
-          totalImported += (syncRes?.importedAuto || 0) + (syncRes?.sentToInbox || 0);
-        }
-
-        saveLocalState(true);
-        renderAllViews();
-        showToast(`🏦 ${pending.bankName} conectado ✓ (${totalImported} movimientos importados)`);
-        return true;
-      } catch (err) {
-        console.error('Bank OAuth callback error:', err);
-        showToast(`Error al completar conexión bancaria: ${err.message}`);
-        return false;
-      }
-    }
-
-    async function syncBankConnection(connId, silent = false) {
-      const conn = (S.bankConnections || []).find(c => c.id === connId);
-      if (!conn) return null;
-      const acc = (S.accounts || []).find(a => a.id === conn.accountId);
-
-      try {
-        let rawTxs = [];
-        let balanceCents = null;
-
-        if (conn.mode === 'sandbox') {
-          rawTxs = generateSandboxBankTransactions(conn.bankName);
-          balanceCents = 248650; // 2.486,50 € realistic demo balance
-        } else {
-          const dateFrom = new Date(Date.now() - 45 * 86400 * 1000).toISOString().slice(0, 10);
-          const data = await EnableBankingProvider.syncAccount(conn.accountUid, dateFrom);
-          rawTxs = mapEnableBankingTransactions(data.transactions);
-          balanceCents = extractEnableBankingBalanceCents(data.balances);
-        }
-
-        const res = ingestBankTransactions(conn, rawTxs);
-        conn.lastSyncedAt = Date.now();
-        conn.status = 'active';
-        if (acc && typeof balanceCents === 'number') {
-          acc.syncedBalanceCents = balanceCents;
-          acc.lastSyncedAt = Date.now();
-        }
-        if (typeof logAuditEvent === 'function') {
-          logAuditEvent('bank_sync', `${conn.bankName}: +${res.importedAuto} auto, +${res.sentToInbox} por clasificar`);
-        }
-        saveLocalState(true);
-        renderAllViews();
-
-        if (!silent) {
-          const msg = res.importedAuto + res.sentToInbox > 0
-            ? `🏦 ${conn.bankName}: ${res.importedAuto} importados${res.sentToInbox ? `, ${res.sentToInbox} por clasificar` : ''} ✓`
-            : `🏦 ${conn.bankName} al día (sin movimientos nuevos)`;
-          showToast(msg);
-        }
-        return res;
-      } catch (err) {
-        conn.status = 'error';
-        saveLocalState(false);
-        if (!silent) showToast(`Error sincronizando ${conn.bankName}: ${err.message}`);
-        return null;
-      }
-    }
-
-    async function syncAllConnectedBanks() {
-      const conns = (S.bankConnections || []).filter(c => c.status !== 'revoked');
-      if (!conns.length) {
-        openConnectBankModal();
-        return;
-      }
-      let totalNew = 0;
-      for (const c of conns) {
-        const r = await syncBankConnection(c.id, true);
-        if (r) totalNew += r.importedAuto + r.sentToInbox;
-      }
-      showToast(totalNew > 0 ? `🏦 Bancos sincronizados: ${totalNew} mov. nuevos ✓` : '🏦 Todos tus bancos están al día ✓');
-    }
-
-    async function disconnectBankConnection(connId, keepHistory = true) {
-      const conn = (S.bankConnections || []).find(c => c.id === connId);
-      if (!conn) return;
-      if (conn.mode === 'live' && conn.sessionId) {
-        try { await EnableBankingProvider.revokeSession(conn.sessionId); } catch (e) {}
-      }
-      S.bankConnections = (S.bankConnections || []).filter(c => c.id !== connId);
-      if (!keepHistory) {
-        S.expenses = (S.expenses || []).filter(e => e.bankConnectionId !== connId);
-        S.incomes = (S.incomes || []).filter(i => i.bankConnectionId !== connId);
-        S.pendingInbox = (S.pendingInbox || []).filter(p => p.bankConnectionId !== connId);
-      }
-      const acc = (S.accounts || []).find(a => a.id === conn.accountId);
-      if (acc) {
-        acc.bankConnectionId = null;
-        acc.syncedBalanceCents = null;
-      }
-      if (typeof logAuditEvent === 'function') logAuditEvent('bank_disconnect', conn.bankName);
-      saveLocalState(true);
-      renderAllViews();
-      showToast(`Banco ${conn.bankName} desconectado${keepHistory ? ' (historial conservado)' : ' (historial borrado)'} ✓`);
-    }
-
-    function getExpiringBankConnections(withinDays = 7, nowMs = Date.now()) {
-      return (S?.bankConnections || []).map(c => {
-        if (!c || c.status === 'revoked' || !c.expiresAt) return null;
-        const daysLeft = Math.ceil((c.expiresAt - nowMs) / 86400000);
-        if (daysLeft <= withinDays) return { ...c, daysLeft };
-        return null;
-      }).filter(Boolean);
-    }
-
-    // ----------------------------------------------------------------------------
-    // 5C. CONNECT BANK FLOW MODAL (Picker -> Explicit PSD2 Consent -> Live / Sandbox)
-    // ----------------------------------------------------------------------------
-    let bankConnectState = { step: 'pick', query: '', selectedBank: null, liveConfigured: null };
-
-    async function openConnectBankModal() {
-      bankConnectState = { step: 'pick', query: '', selectedBank: null, liveConfigured: null };
-      renderConnectBankModal();
-      const liveOk = await EnableBankingProvider.checkAvailable();
-      bankConnectState.liveConfigured = liveOk;
-      if (bankConnectState.step === 'pick' || bankConnectState.step === 'consent') {
-        renderConnectBankModal();
-      }
-    }
-
-    function selectBankForConsent(bankId) {
-      const bank = SUPPORTED_BANKS_ES.find(b => b.id === bankId);
-      if (!bank) return;
-      bankConnectState.selectedBank = bank;
-      bankConnectState.step = 'consent';
-      renderConnectBankModal();
-    }
-
-    async function executeBankConnection(mode = 'live') {
-      const bank = bankConnectState.selectedBank;
-      if (!bank) return;
-      if (mode === 'live') {
-        try {
-          showToast(`Abriendo autorización PSD2 de ${bank.name}...`);
-          await EnableBankingProvider.startAuth(bank);
-        } catch (err) {
-          showToast('Edge Function Enable Banking aún no desplegada. Puedes probar el modo Sandbox o seguir la guía de 3 min.');
-          bankConnectState.step = 'setup_guide';
-          renderConnectBankModal();
-        }
-        return;
-      }
-
-      // Sandbox Mode: instant full end-to-end test with real normalization, inbox & detectors!
-      if (!Array.isArray(S.bankConnections)) S.bankConnections = [];
-      if (!Array.isArray(S.accounts)) S.accounts = defaultAccountsList();
-
-      const accId = 'acc_sbx_' + uid();
-      const connId = 'bconn_sbx_' + uid();
-      S.accounts.push({
-        id: accId,
-        name: `${bank.name} (Demo PSD2)`,
-        type: 'banco',
-        currency: 'EUR',
-        initial_cents: 0,
-        color: bank.color || '#4f46e5',
-        icon: 'account_balance',
-        syncedBalanceCents: 248650,
-        bankConnectionId: connId,
-        archived: false
-      });
-      S.bankConnections.push({
-        id: connId,
-        provider: 'sandbox',
-        mode: 'sandbox',
-        bankId: bank.id,
-        bankName: bank.name,
-        accountId: accId,
-        ibanMasked: 'ES91 •••• 4821',
-        connectedAt: Date.now(),
-        expiresAt: Date.now() + (90 * 86400 * 1000),
-        lastSyncedAt: null,
-        status: 'active'
-      });
-
-      const res = await syncBankConnection(connId, true);
-      closeUniversalModal();
-      showToast(`🏦 ${bank.name} (Sandbox) conectado: ${res?.importedAuto || 0} importados y ${res?.sentToInbox || 0} por clasificar ✓`);
-    }
-
-    function renderConnectBankModal() {
-      const st = bankConnectState;
-      const statusBadge = st.liveConfigured === true
-        ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-secondary/15 text-secondary">● PSD2 Real listo</span>`
-        : st.liveConfigured === false
-          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">● Sandbox listo · Real requiere 3 min setup</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Comprobando puente PSD2...</span>`;
-
-      if (st.step === 'pick') {
-        const q = String(st.query || '').trim().toLowerCase();
-        const banks = SUPPORTED_BANKS_ES.filter(b => !q || b.name.toLowerCase().includes(q) || b.aspsp.toLowerCase().includes(q));
-        openUniversalModal(`
-          <div class="flex flex-col gap-3.5">
-            <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-              <div>
-                <h3 class="font-headline-sm text-base font-extrabold text-on-surface flex items-center gap-2">
-                  ${ico('account_balance', 'text-primary text-[19px]')}
-                  Conectar banco (PSD2)
-                </h3>
-                <div class="mt-1">${statusBadge}</div>
-              </div>
-              <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-            </div>
-
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline">${ico('search', 'text-[16px]')}</span>
-              <input type="search" value="${esc(st.query)}" oninput="bankConnectState.query=this.value; renderConnectBankModal()" placeholder="Buscar tu banco (BBVA, Santander, ING, Revolut...)" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface"/>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-0.5">
-              ${banks.map(b => `
-                <button onclick="selectBankForConsent('${b.id}')" class="p-3 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/35 flex items-center gap-2.5 text-left transition active-scale">
-                  <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base flex-shrink-0" style="background:${b.color}18">${b.emoji}</span>
-                  <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-on-surface truncate">${esc(b.name)}</p>
-                    <p class="text-[10px] text-on-surface-variant">PSD2 · España</p>
-                  </div>
-                </button>
-              `).join('')}
-            </div>
-
-            <button onclick="bankConnectState.step='setup_guide'; renderConnectBankModal()" class="text-[11px] font-bold text-primary hover:underline text-center">
-              ¿Cómo activar conexión real gratuita con Enable Banking? (Guía 3 min)
-            </button>
-          </div>
-        `);
-        return;
-      }
-
-      if (st.step === 'setup_guide') {
-        openUniversalModal(`
-          <div class="flex flex-col gap-3.5">
-            <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Activar Open Banking Real (0 €/mes)</h3>
-              <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-secondary/8 border border-secondary/25 text-xs text-on-surface leading-relaxed">
-              Ya hemos creado la Supabase Edge Function lista para desplegar en <code class="font-mono text-[11px]">supabase/functions/open-banking/index.ts</code>. Solo necesitas tu App ID gratuito de <strong>Enable Banking</strong> (plan Personal PSD2).
-            </div>
-            <ol class="text-xs text-on-surface-variant flex flex-col gap-2 list-decimal pl-4">
-              <li>Regístrate gratis en <strong>enablebanking.com/cp</strong> y crea una app Personal añadiendo la URL de esta app como <em>Redirect URL</em>.</li>
-              <li>Descarga tu clave RSA (<code>private.pem</code>) y súbela a los secretos de tu Supabase:
-                <pre class="mt-1 p-2 rounded-xl bg-surface-container text-[10px] overflow-x-auto font-mono text-on-surface">supabase secrets set ENABLE_BANKING_APP_ID="tu-uuid"
-supabase secrets set ENABLE_BANKING_PRIVATE_KEY="$(cat private_pkcs8.pem)"
-supabase functions deploy open-banking --no-verify-jwt</pre>
-              </li>
-              <li>Vuelve aquí: el indicador pasará automáticamente a <strong class="text-secondary">● PSD2 Real listo</strong> y podrás sincronizar saldos y movimientos reales sin usar Apple Pay Shortcuts.</li>
-            </ol>
-            <button onclick="bankConnectState.step='pick'; renderConnectBankModal()" class="w-full py-2.5 rounded-xl bg-primary text-on-primary text-xs font-extrabold">← Volver al selector de bancos</button>
-          </div>
-        `);
-        return;
-      }
-
-      // Step 2: Explicit PSD2 Consent Screen
-      const bank = st.selectedBank;
-      openUniversalModal(`
-        <div class="flex flex-col gap-3.5">
-          <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-            <div class="flex items-center gap-2.5">
-              <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:${bank.color}18">${bank.emoji}</span>
-              <div>
-                <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Consentimiento PSD2 · ${esc(bank.name)}</h3>
-                <p class="text-[11px] text-on-surface-variant">Acceso regulado de solo lectura</p>
-              </div>
-            </div>
-            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="p-3 rounded-2xl bg-secondary/10 border border-secondary/25 flex flex-col gap-1.5">
-              <p class="font-extrabold text-secondary">✅ Qué SÍ autorizas</p>
-              <ul class="text-[11px] text-on-surface-variant space-y-1">
-                <li>• Leer saldo real de tu cuenta</li>
-                <li>• Importar movimientos automáticamente</li>
-                <li>• Válido 90 días (aviso antes de renovar)</li>
-                <li>• Revocable en 1 toque cuando quieras</li>
-              </ul>
-            </div>
-            <div class="p-3 rounded-2xl bg-tertiary/8 border border-tertiary/25 flex flex-col gap-1.5">
-              <p class="font-extrabold text-tertiary">🚫 Qué NUNCA podemos hacer</p>
-              <ul class="text-[11px] text-on-surface-variant space-y-1">
-                <li>• Nunca podemos mover ni transferir dinero</li>
-                <li>• Nunca vemos tu usuario ni contraseña</li>
-                <li>• Nunca vendemos ni compartimos tus datos</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-2 pt-1">
-            ${st.liveConfigured ? `
-              <button onclick="executeBankConnection('live')" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-md active-scale">
-                Autorizar ${esc(bank.name)} por PSD2 real →
-              </button>
-            ` : `
-              <button onclick="executeBankConnection('sandbox')" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-md active-scale">
-                Conectar ${esc(bank.name)} en modo prueba (Sandbox) →
-              </button>
-              <button onclick="bankConnectState.step='setup_guide'; renderConnectBankModal()" class="w-full py-2.5 rounded-2xl bg-secondary/12 text-secondary font-extrabold text-xs active-scale">
-                Configurar conexión PSD2 real (gratis · 3 min)
-              </button>
-            `}
-            <button onclick="bankConnectState.step='pick'; renderConnectBankModal()" class="w-full py-2 rounded-xl bg-surface-container text-on-surface-variant font-bold text-xs">
-              ← Elegir otro banco
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    // ----------------------------------------------------------------------------
-    // 5D. BANDEJA "POR CLASIFICAR" (Low-Confidence Bank Movements + 1-Tap Rules)
-    // ----------------------------------------------------------------------------
-    function openPendingInboxModal() {
-      const items = S.pendingInbox || [];
-      openUniversalModal(`
-        <div class="flex flex-col gap-3.5">
-          <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-            <div>
-              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">📥 Bandeja «Por clasificar» (${items.length})</h3>
-              <p class="text-[11px] text-on-surface-variant">Movimientos bancarios con baja confianza: 1 toque para clasificar y aprender regla</p>
-            </div>
-            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-          </div>
-
-          ${items.length > 0 ? `
-            <div class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-0.5">
-              ${items.map(it => `
-                <div class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-sm font-extrabold text-on-surface truncate">${esc(it.merchant)}</p>
-                      <p class="text-[10px] text-on-surface-variant truncate">${fmtDay(it.date)} · ${esc(it.raw)}</p>
-                    </div>
-                    <span class="text-sm font-extrabold text-tertiary tabular-nums flex-shrink-0">−${fmt(Money.fromCents(it.amount_cents))}</span>
-                  </div>
-
-                  <div class="flex flex-wrap gap-1.5">
-                    ${allCats().slice(0, 8).map(c => `
-                      <button onclick="classifyInboxItem('${it.id}', '${c.id}', true)" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition active-scale ${it.suggestedCat === c.id ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:bg-surface-container'}">
-                        ${esc(c.name)}
-                      </button>
-                    `).join('')}
-                  </div>
-
-                  <div class="flex items-center justify-between pt-1 border-t border-outline-variant/20 text-[11px]">
-                    <span class="text-on-surface-variant">Al elegir categoría se guardará regla automática</span>
-                    <button onclick="ignoreInboxItemAsTransfer('${it.id}')" class="font-bold text-primary hover:underline">Es transferencia interna</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : `
-            <div class="py-8 text-center flex flex-col items-center gap-2 text-on-surface-variant">
-              <span class="w-12 h-12 rounded-2xl bg-secondary/12 text-secondary flex items-center justify-center">${ico('check_circle', 'text-[24px]')}</span>
-              <p class="text-sm font-extrabold text-on-surface">¡Bandeja limpia!</p>
-              <p class="text-xs">Todos tus movimientos bancarios están perfectamente clasificados.</p>
-            </div>
-          `}
-        </div>
-      `);
-    }
-
-    async function classifyInboxItem(inboxId, catId, learnRule = true) {
-      const idx = (S.pendingInbox || []).findIndex(x => x.id === inboxId);
-      if (idx === -1) return;
-      const it = S.pendingInbox[idx];
-      S.pendingInbox.splice(idx, 1);
-
-      const expObj = enrichTransactionMoney({
-        id: uid(),
-        external_id: it.external_id,
-        bankConnectionId: it.bankConnectionId,
-        account_id: it.accountId,
-        amount_cents: it.amount_cents,
-        amount: Money.fromCents(it.amount_cents),
-        cat: catId || it.suggestedCat || 'otros',
-        method: it.isBizum ? 'bizum' : 'tarjeta',
-        note: it.merchant,
-        rawMerchant: it.raw,
-        date: it.date || todayStr(),
-        tripId: '',
-        refund: false,
-        source_kind: 'bank',
-        ts: Date.now()
-      }, 'exp');
-      S.expenses.push(expObj);
-
-      if (learnRule && it.merchant) {
-        const kw = it.merchant.toLowerCase().trim();
-        if (kw.length >= 3 && !(S.rules || []).some(r => r.match === kw)) {
-          S.rules.push({ id: uid(), match: kw, cat: catId });
-        }
-      }
-
-      saveLocalState(true);
-      if (loggedUserId) await dbUpsertPersonalExpense(expObj);
-      renderAllViews();
-      if ((S.pendingInbox || []).length > 0) openPendingInboxModal();
-      else closeUniversalModal();
-      showToast(`✓ ${it.merchant} → ${catById(catId).name}${learnRule ? ' (regla aprendida)' : ''}`);
-    }
-
-    function ignoreInboxItemAsTransfer(inboxId) {
-      S.pendingInbox = (S.pendingInbox || []).filter(x => x.id !== inboxId);
-      saveLocalState(true);
-      renderAllViews();
-      if ((S.pendingInbox || []).length > 0) openPendingInboxModal();
-      else closeUniversalModal();
-      showToast('Marcado como transferencia interna (excluido de gastos) ✓');
-    }
-
-    // ----------------------------------------------------------------------------
-    // 5E. 7 SMART FINANCIAL DETECTORS (100% Local, Deterministic & Anti-Fatigue)
-    // ----------------------------------------------------------------------------
     function runSmartFinancialDetectors(baseDate = new Date()) {
       const alerts = [];
       const dismissed = new Set(S?.dismissedDetectors || []);
@@ -9353,82 +8653,16 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
     }
 
     // ============================================================================
-    // 6. HEALTHY GAMIFICATION: ADVANCED GOALS, SELF-CHALLENGES & SILENT BADGES
+    // 6. GOALS & SINKING FUNDS ENGINE (Dated Projections & Slider Simulator)
     // ============================================================================
-
-    const CHALLENGE_TEMPLATES = [
-      {
-        id: 'no_spend_7',
-        kind: 'no_spend_days',
-        emoji: '🌿',
-        title: '7 días sin gasto variable',
-        desc: 'Consigue 7 días este mes con 0 € de gasto (excluyendo suscripciones fijas).',
-        targetValue: 7
-      },
-      {
-        id: 'delivery_detox',
-        kind: 'keyword_cap',
-        emoji: '🍳',
-        title: 'Mes con menos delivery',
-        desc: 'Mantén tus pedidos a domicilio (Glovo, Uber Eats, Just Eat) por debajo de 30 € este mes.',
-        keywords: ['glovo', 'uber eats', 'just eat', 'delivery'],
-        maxCents: 3000
-      },
-      {
-        id: 'coffee_cap',
-        kind: 'keyword_cap',
-        emoji: '☕',
-        title: 'Cafés y caprichos bajo control',
-        desc: 'Mantén los cafés y desayunos fuera por debajo de 35 € este mes.',
-        keywords: ['café', 'cafe', 'starbucks', 'desayun', 'boller'],
-        maxCents: 3500
-      },
-      {
-        id: 'savings_20',
-        kind: 'savings_rate',
-        emoji: '🎯',
-        title: 'Ahorrar al menos el 20%',
-        desc: 'Cierra el mes guardando al menos un 20% de tus ingresos totales.',
-        targetPct: 20
-      },
-      {
-        id: 'goal_boost_3',
-        kind: 'goal_contributions',
-        emoji: '🚀',
-        title: '3 aportaciones a tus metas',
-        desc: 'Haz al menos 3 aportaciones (del importe que quieras) a tus metas este mes.',
-        targetValue: 3
-      }
-    ];
-
-    const BADGE_CATALOG = [
-      { id: 'first_tx',          emoji: '🌱', title: 'Primer paso',          desc: 'Registraste tu primer movimiento financiero.' },
-      { id: 'budget_keeper',     emoji: '🧭', title: 'Mes en calma',         desc: 'Mantuviste tu gasto mensual dentro de tu presupuesto.' },
-      { id: 'streak_7',          emoji: '🔥', title: '7 días al día',        desc: 'Alcanzaste una racha de control de 7 días seguidos.' },
-      { id: 'streak_30',         emoji: '🏔️', title: 'Hábito sólido',        desc: 'Alcanzaste una racha de control de 30 días.' },
-      { id: 'debt_free',         emoji: '🕊️', title: 'Cero deudas propias',  desc: 'No debes nada a nadie tras saldar deudas sociales.' },
-      { id: 'savings_rate_20',   emoji: '💎', title: 'Regla del 20%',        desc: 'Lograste una tasa de ahorro mensual igual o superior al 20%.' },
-      { id: 'goal_milestone_50', emoji: '⭐', title: 'A mitad de camino',    desc: 'Superaste el 50% en una de tus metas personales.' },
-      { id: 'goal_completed',    emoji: '🏆', title: 'Meta cumplida',        desc: 'Completaste al 100% una meta de ahorro o reducción.' },
-      { id: 'smart_scanner',     emoji: '📸', title: 'Archivo organizado',   desc: 'Escaneaste y archivaste tu primer ticket con OCR.' },
-      { id: 'challenge_winner',  emoji: '✨', title: 'Reto superado',        desc: 'Completaste un reto personal contra ti mismo.' }
-    ];
-
-    function triggerGentleCelebration(message) {
-      showToast(message);
-      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const enabled = S?.settings?.confettiEnabled !== false;
-      if (enabled && !reduced && typeof confetti === 'function') {
-        try {
-          confetti({ particleCount: 75, spread: 60, origin: { y: 0.65 } });
-        } catch (e) {}
-      }
+    function triggerGentleCelebration() {
+      try {
+        if (S?.settings?.confettiEnabled !== false && typeof confetti === 'function') {
+          confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
+        }
+      } catch (e) {}
     }
 
-    /**
-     * Compute exact goal projection, milestones (25/50/75/100%), and ETA date.
-     * Supports 3 goal kinds: 'savings' (default), 'reduction', 'debt_zero'.
-     */
     function computeGoalProjection(goal, overrideMonthlyCents = null, baseDate = new Date()) {
       const kind = goal?.kind || 'savings';
       const curMk = monthKey(dstr(baseDate));
@@ -9807,371 +9041,53 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
     // ----------------------------------------------------------------------------
     // 6C. OPTIONAL SELF-ONLY CHALLENGES ENGINE (Zero Rankings, Zero Guilt)
     // ----------------------------------------------------------------------------
-    function evaluateChallengeProgress(ch, baseDate = new Date()) {
-      const mk = ch.monthKey || monthKey(dstr(baseDate));
-      const exps = monthExpenses(mk);
-      const incTotal = monthIncomeTotal(mk);
-      const expTotal = sumExp(exps);
 
-      if (ch.kind === 'no_spend_days') {
-        const [Y, M] = mk.split('-').map(Number);
-        const dim = new Date(Y, M, 0).getDate();
-        const isCur = mk === monthKey(dstr(baseDate));
-        const maxDay = isCur ? baseDate.getDate() : dim;
-        const spendDays = new Set(exps.filter(e => e.cat !== 'susc' && e.cat !== 'hogar').map(e => e.date));
-        let noSpend = 0;
-        for (let d = 1; d <= maxDay; d++) {
-          const ds = `${mk}-${String(d).padStart(2, '0')}`;
-          if (!spendDays.has(ds)) noSpend++;
-        }
-        const target = Math.max(1, Number(ch.targetValue || 7));
-        const pct = Math.min(100, Math.round((noSpend / target) * 100));
-        const completed = noSpend >= target;
-        return {
-          currentLabel: `${noSpend} de ${target} días sin gasto`,
-          pct,
-          completed,
-          statusTone: completed ? 'completed' : 'active',
-          gentleNote: completed ? '¡Reto conseguido a tu ritmo! ✨' : `Te faltan ${target - noSpend} día(s) tranquilo(s) este mes.`
-        };
-      }
-
-      if (ch.kind === 'keyword_cap' || ch.kind === 'category_cap') {
-        const kws = (ch.keywords || []).map(k => k.toLowerCase());
-        const matched = exps.filter(e => {
-          if (ch.kind === 'category_cap') return e.cat === ch.cat;
-          const txt = `${e.note || ''} ${catById(e.cat).name}`.toLowerCase();
-          return kws.some(k => txt.includes(k));
-        });
-        const spentCents = Money.toCents(sumExp(matched));
-        const maxCents = Math.max(100, Number(ch.maxCents || 3000));
-        const underCap = spentCents <= maxCents;
-        const pct = underCap ? Math.min(100, Math.round(((maxCents - spentCents) / maxCents) * 100)) : 0;
-        const isMonthEnded = mk < monthKey(dstr(baseDate));
-        return {
-          currentLabel: `${fmt(Money.fromCents(spentCents))} de máx. ${fmt(Money.fromCents(maxCents))}`,
-          pct: underCap ? Math.max(15, 100 - Math.round((spentCents / maxCents) * 100)) : 100,
-          completed: underCap && (isMonthEnded || spentCents === 0),
-          overLimit: !underCap,
-          statusTone: underCap ? 'active' : 'gentle',
-          gentleNote: underCap
-            ? `Margen disponible: ${fmt(Money.fromCents(maxCents - spentCents))}. ¡Vas genial!`
-            : `¡Casi! Llevas ${fmt(Money.fromCents(spentCents))}. Sin estrés: siempre puedes reintentarlo el mes que viene.`
-        };
-      }
-
-      if (ch.kind === 'savings_rate') {
-        const targetPct = Math.max(5, Number(ch.targetPct || 20));
-        const rate = incTotal > 0 ? Math.round(((incTotal - expTotal) / incTotal) * 100) : 0;
-        const completed = rate >= targetPct;
-        return {
-          currentLabel: `Tasa actual: ${rate}% (meta ${targetPct}%)`,
-          pct: Math.max(0, Math.min(100, Math.round((Math.max(0, rate) / targetPct) * 100))),
-          completed,
-          statusTone: completed ? 'completed' : 'active',
-          gentleNote: completed ? `¡Superaste el ${targetPct}% de ahorro! 💎` : `Cada pequeño ajuste te acerca al ${targetPct}%.`
-        };
-      }
-
-      if (ch.kind === 'goal_contributions') {
-        const target = Math.max(1, Number(ch.targetValue || 3));
-        let count = 0;
-        (S.goals || []).forEach(g => {
-          (g.contributions || []).forEach(c => {
-            if (monthKey(c.date) === mk) count++;
-          });
-        });
-        const completed = count >= target;
-        return {
-          currentLabel: `${count} de ${target} aportaciones este mes`,
-          pct: Math.min(100, Math.round((count / target) * 100)),
-          completed,
-          statusTone: completed ? 'completed' : 'active',
-          gentleNote: completed ? '¡Constancia conseguida! 🚀' : `Aporta cualquier cantidad a una meta para sumar.`
-        };
-      }
-
-      return { currentLabel: 'En marcha', pct: 0, completed: false, statusTone: 'active', gentleNote: '' };
-    }
-
-    function openNewChallengeModal() {
-      openUniversalModal(`
-        <div class="flex flex-col gap-3.5">
-          <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-            <div>
-              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Retos contra ti mismo</h3>
-              <p class="text-[11px] text-on-surface-variant">100% opcionales · Sin rankings sociales · Sin culpa</p>
-            </div>
-            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-          </div>
-
-          <div class="flex flex-col gap-2 max-h-64 overflow-y-auto">
-            ${CHALLENGE_TEMPLATES.map(t => `
-              <button onclick="startChallengeFromTemplate('${t.id}')" class="p-3 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/35 flex items-center justify-between gap-3 text-left transition active-scale">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <span class="text-xl flex-shrink-0">${t.emoji}</span>
-                  <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-on-surface">${esc(t.title)}</p>
-                    <p class="text-[11px] text-on-surface-variant">${esc(t.desc)}</p>
-                  </div>
-                </div>
-                <span class="px-2.5 py-1 rounded-xl bg-primary/12 text-primary text-[11px] font-extrabold flex-shrink-0">Activar</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="pt-2 border-t border-outline-variant/25 flex flex-col gap-2">
-            <p class="text-[10px] font-extrabold uppercase text-on-surface-variant">O crea tu reto personalizado por categoría</p>
-            <div class="grid grid-cols-2 gap-2">
-              <select id="cust-ch-cat" class="px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface">
-                ${allCats().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
-              </select>
-              <input id="cust-ch-max" type="number" step="5" placeholder="Tope € (ej. 80)" class="px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-extrabold text-on-surface"/>
-            </div>
-            <button onclick="createCustomCategoryChallenge()" class="w-full py-2.5 rounded-xl bg-surface-container text-on-surface font-extrabold text-xs active-scale">
-              + Crear reto personalizado
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    function startChallengeFromTemplate(templateId) {
-      const tpl = CHALLENGE_TEMPLATES.find(t => t.id === templateId);
-      if (!tpl) return;
-      if (!Array.isArray(S.challenges)) S.challenges = [];
-      S.challenges.unshift({
-        ...tpl,
-        id: 'ch_' + uid(),
-        templateId: tpl.id,
-        monthKey: monthKey(todayStr()),
-        archived: false,
-        startedAt: Date.now()
-      });
-      saveLocalState(true);
-      closeUniversalModal();
-      renderAllViews();
-      showToast(`${tpl.emoji} Reto «${tpl.title}» activado ✓`);
-    }
-
-    function createCustomCategoryChallenge() {
-      const cat = $('#cust-ch-cat')?.value || 'ocio';
-      const maxAmt = parseAmount($('#cust-ch-max')?.value);
-      if (!(maxAmt > 0)) { showToast('Indica un importe máximo mayor que 0'); return; }
-      if (!Array.isArray(S.challenges)) S.challenges = [];
-      S.challenges.unshift({
-        id: 'ch_' + uid(),
-        kind: 'category_cap',
-        emoji: '🎯',
-        title: `${catById(cat).name} bajo ${fmt0(maxAmt)}`,
-        desc: `Mantener ${catById(cat).name} por debajo de ${fmt0(maxAmt)} este mes.`,
-        cat,
-        maxCents: Money.toCents(maxAmt),
-        monthKey: monthKey(todayStr()),
-        archived: false,
-        startedAt: Date.now()
-      });
-      saveLocalState(true);
-      closeUniversalModal();
-      renderAllViews();
-      showToast('🎯 Reto personalizado creado ✓');
-    }
-
-    function deleteChallenge(chId) {
-      S.challenges = (S.challenges || []).filter(c => c.id !== chId);
-      saveLocalState(true);
-      renderAllViews();
-      showToast('Reto quitado ✓');
-    }
-
-    // ----------------------------------------------------------------------------
-    // 6D. SILENT ACHIEVEMENTS / BADGES SHOWCASE
-    // ----------------------------------------------------------------------------
-    function computeUnlockedBadges(baseDate = new Date()) {
-      const curMk = monthKey(dstr(baseDate));
-      const expsAll = S?.expenses || [];
-      const incsAll = S?.incomes || [];
-      const goals = S?.goals || [];
-      const challenges = S?.challenges || [];
-      const streakDays = Math.max(S?.streak?.best || 0, typeof computeControlStreak === 'function' ? computeControlStreak().days : 0);
-      const curInc = monthIncomeTotal(curMk);
-      const curExp = sumExp(monthExpenses(curMk));
-      const curBudget = totalMonthlyBudget();
-      const savingsRate = curInc > 0 ? ((curInc - curExp) / curInc) * 100 : 0;
-      const p2p = typeof computeP2PMetrics === 'function' ? computeP2PMetrics() : { totalQueDebo: 0 };
-      const hadSettledDebt = (S?.debts || []).some(d => d.settled);
-
-      const goalProjs = goals.map(g => computeGoalProjection(g, null, baseDate));
-      const anyChallengeDone = challenges.some(c => evaluateChallengeProgress(c, baseDate).completed);
-
-      const checks = {
-        first_tx:          (expsAll.length + incsAll.length) >= 1,
-        budget_keeper:     curBudget > 0 && curExp > 0 && curExp <= curBudget,
-        streak_7:          streakDays >= 7,
-        streak_30:         streakDays >= 30,
-        debt_free:         (p2p.totalQueDebo <= 0.005) && hadSettledDebt,
-        savings_rate_20:   curInc > 0 && savingsRate >= 20,
-        goal_milestone_50: goalProjs.some(p => p.pct >= 50),
-        goal_completed:    goalProjs.some(p => p.pct >= 100),
-        smart_scanner:     (S?.receipts || []).length >= 1,
-        challenge_winner:  anyChallengeDone
-      };
-
-      return BADGE_CATALOG.map(b => ({ ...b, unlocked: !!checks[b.id] }));
-    }
-
-    function toggleConfettiSetting() {
-      if (!S?.settings) return;
-      S.settings.confettiEnabled = S.settings.confettiEnabled === false ? true : false;
-      saveLocalState(true);
-      renderAllViews();
-      showToast(S.settings.confettiEnabled ? '🎉 Celebraciones activadas' : 'Celebraciones discretas (sin confeti)');
-    }
-
-    /** Full Fase 6 Hub rendered inside Yo -> Metas y Retos (`obj`) */
     function renderGamificationHubHtml() {
       const goals = S.goals || [];
-      const challenges = (S.challenges || []).filter(c => !c.archived);
-      const badges = computeUnlockedBadges();
-      const unlockedCount = badges.filter(b => b.unlocked).length;
-      const confettiOn = S?.settings?.confettiEnabled !== false;
-
       return `
         <div class="flex flex-col gap-4">
-          <!-- 1. ADVANCED GOALS WITH DATED PROJECTION & MILESTONES -->
-          <div class="bento-card p-5 rounded-2xl flex flex-col gap-4">
+          <div class="bento-card p-5 rounded-3xl flex flex-col gap-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-headline-sm text-base font-extrabold text-on-surface flex items-center gap-2">
-                  ${ico('emoji_events', 'text-secondary text-[19px]')}
-                  Metas con Proyección Fechada (${goals.length})
-                </h3>
-                <p class="text-xs text-on-surface-variant">Ahorro, reducción de gasto o deuda cero · Hitos 25 / 50 / 75 / 100%</p>
+                <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Objetivos y Fondos Previstos</h3>
+                <p class="text-xs text-on-surface-variant">Metas con proyección por fecha y cuotas prorrateadas (Sinking Funds)</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="toggleConfettiSetting()" class="px-3 py-1.5 rounded-xl bg-surface-container text-on-surface-variant text-[11px] font-bold active-scale" title="Activar o desactivar confeti en hitos">
-                  ${confettiOn ? '🎉 Confeti ON' : '🔕 Discreto'}
-                </button>
-                <button onclick="openAdvancedGoalModal('savings')" class="px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-extrabold active-scale">
-                  + Nueva Meta
-                </button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openSinkingFundModal()" class="px-3 py-1.5 rounded-xl bg-primary/12 text-primary text-xs font-extrabold active-scale">+ Fondo previsto</button>
+                <button onclick="openAdvancedGoalModal()" class="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-extrabold active-scale">+ Meta</button>
               </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              ${goals.map(g => {
-                const p = computeGoalProjection(g);
-                const kindBadge = p.kind === 'reduction' ? '📉 Reducción' : p.kind === 'debt_zero' ? '🕊️ Deuda 0' : '🎯 Ahorro';
-                return `
-                  <div class="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/35 flex flex-col gap-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="min-w-0">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-primary">${kindBadge}</span>
-                        <h4 class="font-label-lg text-sm font-extrabold text-on-surface truncate">${esc(g.name)}</h4>
-                      </div>
-                      <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${p.pct >= 100 ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'} flex-shrink-0">${p.pct}%</span>
-                    </div>
-
-                    <div class="flex items-baseline justify-between text-xs">
-                      ${p.kind === 'reduction'
-                        ? `<span class="font-extrabold text-on-surface tabular-nums privacy-val">${fmt(Money.fromCents(p.currentCents))} <span class="font-normal text-on-surface-variant">de tope ${fmt(Money.fromCents(p.targetCents))}</span></span>`
-                        : `<span class="font-extrabold text-on-surface tabular-nums privacy-val">${fmt(Money.fromCents(p.currentCents))} <span class="font-normal text-on-surface-variant">de ${fmt(Money.fromCents(p.targetCents))}</span></span>`
-                      }
-                      <span class="text-[11px] font-bold text-secondary capitalize">${esc(p.etaLabel)}</span>
-                    </div>
-
-                    <div class="w-full bg-surface-container h-2.5 rounded-full overflow-hidden">
-                      <div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-500" style="width:${p.pct}%"></div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-[10px] font-bold text-on-surface-variant">
-                      ${p.milestones.map(m => `<span class="${m.reached ? 'text-secondary font-extrabold' : ''}">${m.reached ? '●' : '○'} ${m.pct}%</span>`).join('')}
-                    </div>
-
-                    <div class="flex items-center gap-1.5 pt-1">
-                      ${p.kind !== 'reduction' ? `
-                        <button onclick="openGoalSimulatorModal('${g.id}')" class="px-2.5 py-1.5 rounded-xl bg-primary/12 text-primary font-extrabold text-[11px] active-scale">🎛️ Simular</button>
-                      ` : ''}
-                      ${p.kind === 'savings' ? `
-                        <button onclick="openGoalMoveModal('${g.id}', 1)" class="flex-1 py-1.5 rounded-xl bg-secondary/15 text-secondary font-extrabold text-xs active-scale">+ Aportar</button>
-                        <button onclick="openGoalMoveModal('${g.id}', -1)" class="py-1.5 px-2.5 rounded-xl bg-surface-container text-on-surface font-bold text-xs">−</button>
-                      ` : ''}
-                      <button onclick="deleteGoal('${g.id}')" class="p-1.5 text-outline hover:text-tertiary ml-auto">${ico('delete', 'text-[16px]')}</button>
-                    </div>
-                  </div>`;
-              }).join('') || `
-                <div class="md:col-span-2 py-8 text-center flex flex-col items-center gap-2 text-on-surface-variant">
-                  <p class="text-xs font-extrabold text-on-surface">Crea tu primera meta inteligente</p>
-                  <p class="text-[11px] max-w-sm">Ahorro con fecha estimada y slider interactivo, reducción de una categoría o plan Deuda Cero.</p>
-                </div>
-              `}
-            </div>
-          </div>
-
-          <!-- 2. OPTIONAL SELF-ONLY CHALLENGES -->
-          <div class="bento-card p-5 rounded-2xl flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-headline-sm text-base font-extrabold text-on-surface flex items-center gap-2">
-                  ${ico('track_changes', 'text-primary text-[19px]')}
-                  Retos Personales (${challenges.length})
-                </h3>
-                <p class="text-xs text-on-surface-variant">Solo tú contra tu propio ritmo · Sin comparaciones ni presión</p>
-              </div>
-              <button onclick="openNewChallengeModal()" class="px-3.5 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-extrabold active-scale">
-                + Activar reto
-              </button>
-            </div>
-
-            ${challenges.length > 0 ? `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${challenges.map(ch => {
-                  const ev = evaluateChallengeProgress(ch);
+            ${goals.length === 0 ? `<p class="text-xs text-on-surface-variant py-3">Sin objetivos aún. Crea una meta de ahorro o un fondo previsto anual.</p>` : `
+              <div class="flex flex-col gap-2.5">
+                ${goals.map(g => {
+                  const p = computeGoalProjection(g);
+                  const monthlyRes = typeof computeGoalMonthlyReserveCents === 'function' ? computeGoalMonthlyReserveCents(g) : 0;
                   return `
-                    <div class="p-3.5 rounded-2xl border ${ev.completed ? 'bg-secondary/10 border-secondary/30' : 'bg-surface-container-low border-outline-variant/35'} flex flex-col gap-2">
-                      <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span class="text-lg">${ch.emoji || '🎯'}</span>
-                          <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-on-surface truncate">${esc(ch.title)}</p>
-                            <p class="text-[11px] font-bold text-primary">${esc(ev.currentLabel)}</p>
-                          </div>
+                    <div class="p-3.5 rounded-2xl bg-surface-container-low flex flex-col gap-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <span class="text-sm font-extrabold text-on-surface truncate">${esc(g.name)}</span>
+                          ${g.kind === 'sinking' ? '<span class="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-primary/12 text-primary">Fondo previsto</span>' : ''}
+                          <p class="text-[11px] text-on-surface-variant tabular-nums privacy-val">${fmt(g.saved || 0)} / ${fmt(g.target || 0)} · Cuota ${fmt0(Money.fromCents(monthlyRes))}/mes</p>
                         </div>
-                        <button onclick="deleteChallenge('${ch.id}')" class="text-outline hover:text-tertiary p-1">${ico('close', 'text-[15px]')}</button>
+                        <span class="text-xs font-extrabold text-secondary tabular-nums">${p.pct}%</span>
                       </div>
-                      <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full ${ev.overLimit ? 'bg-amber-500' : 'bg-secondary'} transition-all" style="width:${ev.pct}%"></div>
+                      <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                        <div class="h-full rounded-full bg-primary" style="width:${p.pct}%"></div>
                       </div>
-                      <p class="text-[11px] text-on-surface-variant">${esc(ev.gentleNote)}</p>
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="openGoalSimulatorModal('${g.id}')" class="px-2.5 py-1 rounded-lg bg-primary/12 text-primary text-[11px] font-bold">Simular</button>
+                        <button onclick="openGoalMoveModal('${g.id}', 1)" class="px-2.5 py-1 rounded-lg bg-secondary/15 text-secondary text-[11px] font-bold">+ Aportar</button>
+                        <button onclick="deleteGoal('${g.id}')" class="ml-auto px-2.5 py-1 rounded-lg bg-tertiary/10 text-tertiary text-[11px] font-bold">Borrar</button>
+                      </div>
                     </div>`;
                 }).join('')}
               </div>
-            ` : `
-              <p class="text-xs text-on-surface-variant py-4 text-center">No tienes retos activos. Activa uno opcional cuando te apetezca probar un objetivo mensual suave.</p>
             `}
           </div>
-
-          <!-- 3. SILENT ACHIEVEMENTS / BADGES SHOWCASE -->
-          <div class="bento-card p-5 rounded-2xl flex flex-col gap-3.5">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-headline-sm text-base font-extrabold text-on-surface">🏅 Vitrina de Logros (${unlockedCount}/${badges.length})</h3>
-                <p class="text-xs text-on-surface-variant">Se desbloquean en silencio con tus hábitos reales</p>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              ${badges.map(b => `
-                <div class="p-3 rounded-2xl border text-center flex flex-col items-center gap-1 ${b.unlocked ? 'bg-secondary/8 border-secondary/30' : 'bg-surface-container-low/60 border-outline-variant/25 opacity-55 grayscale'}">
-                  <span class="text-2xl">${b.emoji}</span>
-                  <p class="text-[11px] font-extrabold text-on-surface leading-tight">${esc(b.title)}</p>
-                  <p class="text-[10px] text-on-surface-variant leading-tight">${esc(b.desc)}</p>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
+        </div>`;
     }
+
 
     // ============================================================================
     // 7. SMART NOTIFICATIONS ENGINE (Dedupe, Cooldowns, Grouping, Quiet Hours & Push)
@@ -10354,25 +9270,9 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
               title: a.title,
               body: a.body,
               actionLabel: 'Ver detalle',
-              actionCode: `toggleNotificationsDrawer(); switchMainView('ajustes', 'bancos')`
+              actionCode: `toggleNotificationsDrawer(); switchMainView('analitica')`
             });
           }
-        });
-      }
-
-      // 4. Expiring PSD2 bank connections (<= 7 days)
-      if (typeof getExpiringBankConnections === 'function') {
-        getExpiringBankConnections(7, nowMs).forEach(b => {
-          pushCandidate({
-            dedupe_key: `bank_sca_${b.id}_${Math.max(0, b.daysLeft)}`,
-            category: 'security_critical',
-            severity: 'high',
-            icon: 'account_balance',
-            title: `Renovar acceso PSD2: ${b.bankName}`,
-            body: b.daysLeft <= 0 ? 'Consentimiento de 90 días caducado.' : `Caduca en ${b.daysLeft} día(s).`,
-            actionLabel: 'Renovar',
-            actionCode: `toggleNotificationsDrawer(); openConnectBankModal()`
-          });
         });
       }
 
@@ -10444,22 +9344,6 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
           actionCode: `markExpenseRefunded('${e.id}'); renderNotificationsDrawerContent()`
         });
       });
-
-      // 8. Expiring warranties (<= 30 days)
-      if (typeof getExpiringWarranties === 'function') {
-        getExpiringWarranties(30, now).forEach(w => {
-          pushCandidate({
-            dedupe_key: `warranty_${w.id}_${w.warranty_until}`,
-            category: 'warranties_refunds',
-            severity: 'info',
-            icon: 'shield',
-            title: `Garantía próxima a vencer: ${w.store_name}`,
-            body: `Vence el ${w.warranty_until} (quedan ${w.daysLeft} días) · ${fmt(Money.fromCents(w.total_cents))}`,
-            actionLabel: 'Ver ticket',
-            actionCode: `toggleNotificationsDrawer(); openReceiptDetailModal('${w.id}')`
-          });
-        });
-      }
 
       // 9. Local backup reminder (every 30 days)
       if (typeof needsLocalBackupReminder === 'function' && needsLocalBackupReminder()) {
@@ -11194,45 +10078,6 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
     }
 
     // ----------------------------------------------------------------------------
-    // 8C. LIGHTWEIGHT i18n ARCHITECTURE (ES / EN)
-    // ----------------------------------------------------------------------------
-    const I18N_DICT = {
-      es: {
-        nav_home: 'Inicio',
-        nav_social: 'Social',
-        nav_stats: 'Stats',
-        nav_me: 'Yo',
-        trust_seal: '🔒 Privado · 🚫 Sin anuncios · 🚫 Sin venta de datos · 🛡️ E2E opcional · 💯 Gratis para siempre'
-      },
-      en: {
-        nav_home: 'Home',
-        nav_social: 'Social',
-        nav_stats: 'Stats',
-        nav_me: 'Me',
-        trust_seal: '🔒 Private · 🚫 Zero ads · 🚫 Zero data selling · 🛡️ Optional E2E · 💯 Free forever'
-      }
-    };
-
-    function getAppLocale() {
-      const loc = S?.settings?.locale || 'es';
-      return I18N_DICT[loc] ? loc : 'es';
-    }
-
-    function t(key, fallback = '') {
-      const loc = getAppLocale();
-      return (I18N_DICT[loc] && I18N_DICT[loc][key]) || I18N_DICT.es[key] || fallback || key;
-    }
-
-    function setAppLocale(locale) {
-      if (!I18N_DICT[locale] || !S?.settings) return;
-      S.settings.locale = locale;
-      document.documentElement.lang = locale;
-      saveLocalState(true);
-      renderAllViews();
-      showToast(locale === 'en' ? 'Language set to English ✓' : 'Idioma establecido en Español ✓');
-    }
-
-    // ----------------------------------------------------------------------------
     // 8D. PWA SHARE TARGET HANDLER (Receive Shared Text / Bank Alerts)
     // ----------------------------------------------------------------------------
     function handleIncomingShareTarget() {
@@ -11280,64 +10125,6 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       renderGastosView();
     }
 
-    // ----------------------------------------------------------------------------
-    // 8F. HUMAN CHANGELOG MODAL (Plain Language for Real People)
-    // ----------------------------------------------------------------------------
-    const HUMAN_CHANGELOG = [
-      { version: '2.8', title: 'Cifrado E2E, accesibilidad total y velocidad para años de historial', items: [
-        'Cifrado personal AES-256-GCM con frase de 12 palabras y kit imprimible de recuperación.',
-        'Atajos de teclado (N añadir, / buscar, P privacidad, ? ayuda), alto contraste WCAG y lectores de pantalla.',
-        'Listas virtualizadas para abrir más de 10.000 movimientos al instante.'
-      ]},
-      { version: '2.7', title: 'Centro de notificaciones tranquilo', items: [
-        'Pestañas Nuevas y Anteriores, horas de silencio nocturnas (22:00–08:00) y agrupación anti-ruido.',
-        'Notificaciones locales nativas en iPhone y navegador con preferencias por canal.'
-      ]},
-      { version: '2.6', title: 'Metas con fecha real y gamificación sin culpa', items: [
-        'Simulador con deslizador («¿Y si ahorro X €/mes?») que calcula cuántos meses adelantas tu meta.',
-        'Metas de reducción, plan Deuda Cero, retos opcionales contra ti mismo y vitrina silenciosa de logros.'
-      ]},
-      { version: '2.5', title: 'Conexión bancaria PSD2 y 7 detectores inteligentes', items: [
-        'Conexión bancaria gratuita de solo lectura vía Enable Banking PSD2 + bandeja «Por clasificar».',
-        'Detecta cobros duplicados, subidas silenciosas de precio, comisiones y riesgo de descubierto.'
-      ]},
-      { version: '2.4', title: 'Voz compuesta y escáner OCR por artículos', items: [
-        'Dicta frases completas («Ayer cenamos 68€ con Laura, me debe la mitad») para crear gasto + deuda.',
-        'Escanea tickets con Apple Vision offline en iPhone, reparte por artículos y guarda garantías de 3 años.'
-      ]},
-      { version: '2.3', title: 'Deudas sociales nivel Splitwise', items: [
-        'Reparto en 5 modos exactos al céntimo y algoritmo exacto que reduce transferencias al mínimo.',
-        'Modo invitado estrictamente solo lectura para compartir saldos con total tranquilidad.'
-      ]}
-    ];
-
-    function openHumanChangelogModal() {
-      openUniversalModal(`
-        <div class="flex flex-col gap-3.5">
-          <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-            <div>
-              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">✨ Novedades de Claridad Financiera</h3>
-              <p class="text-[11px] text-on-surface-variant">Versión ${esc(APP_BUILD_INFO.version)} · 100% gratis y privado</p>
-            </div>
-            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-          </div>
-
-          <div class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-0.5">
-            ${HUMAN_CHANGELOG.map(rel => `
-              <div class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/35 flex flex-col gap-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-primary/12 text-primary">v${esc(rel.version)}</span>
-                  <h4 class="text-xs font-extrabold text-on-surface">${esc(rel.title)}</h4>
-                </div>
-                <ul class="text-[11px] text-on-surface-variant space-y-1 list-disc pl-4">
-                  ${rel.items.map(it => `<li>${esc(it)}</li>`).join('')}
-                </ul>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `);
-    }
 
     // ============================================================================
     // 7. SOFT 4-STEP ONBOARDING, MONTH PICKER, STREAK MODAL, DEEP LINKS & GESTURES
@@ -12675,6 +11462,25 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
 
       el.innerHTML = `
         ${localBackupBannerHtml}
+        ${typeof renderPaydayRitualBannerHtml === 'function' ? renderPaydayRitualBannerHtml(viewMk) : ''}
+
+        <!-- QUICK RITUALS BAR: CHECK-IN 2 MIN + RESUMEN DEL MES (WRAPPED) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="haptic('selection'); openWeeklyCheckinModal(1)" class="bento-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-left active-scale">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-on-surface truncate">Check-in 2 min</p>
+              <p class="text-[10px] text-on-surface-variant truncate">Revisión semanal guiada</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center flex-shrink-0">${ico('check_circle', 'text-[17px]')}</span>
+          </button>
+          <button onclick="haptic('selection'); openMonthlyWrappedModal('${viewMk}')" class="bento-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-left active-scale">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-on-surface truncate">Resumen del mes</p>
+              <p class="text-[10px] text-on-surface-variant truncate">Tu Wrapped financiero</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center flex-shrink-0">${ico('auto_awesome', 'text-[17px]')}</span>
+          </button>
+        </div>
 
         <!-- HERO EXECUTIVE CARD + KPI BENTO GRID -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -12691,6 +11497,11 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
                   ${(p2p.totalMeDeben > 0 || p2p.totalQueDebo > 0) ? `
                     <button onclick="haptic('selection'); switchMainView('cuentas', 'balance')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active-scale tabular-nums privacy-val" title="Saldo P2P en tránsito">
                       P2P ${fmtSigned(p2p.balanceNeto)}
+                    </button>
+                  ` : ''}
+                  ${monthInvestedNetCents(viewMk) !== 0 ? `
+                    <button onclick="haptic('selection'); switchMainView('analitica')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 border border-emerald-300/30 transition active-scale tabular-nums privacy-val" title="Invertido este mes (no cuenta como gasto)">
+                      Invertido ${fmt0(Money.fromCents(monthInvestedNetCents(viewMk)))}
                     </button>
                   ` : ''}
                 </div>
@@ -14065,11 +12876,78 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       const upRecCount = upcomingRecurring(mk).length;
       const goalsCount = (S.goals || []).length;
       const rolloverCount = Object.values(S.rollover || {}).filter(Boolean).length;
+      const port = portfolioSummaryCents();
+      const investedThisMonthCents = monthInvestedNetCents(mk);
+      const pendingDcaCents = upcomingDcaCents(mk);
+
+      const investmentsSectionHtml = `
+        <section class="bento-card p-4 sm:p-5 rounded-3xl flex flex-col gap-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-secondary">Patrimonio · Transferencia ≠ Gasto</p>
+              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Inversiones y Cartera</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="haptic('light'); openQuickActionSheet('inv')" class="px-3 py-1.5 rounded-xl bg-secondary text-on-secondary text-xs font-extrabold active-scale">+ Aportar</button>
+              <button onclick="haptic('light'); openInvestmentModal()" class="px-3 py-1.5 rounded-xl bg-surface-container text-on-surface text-xs font-bold active-scale">+ Activo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-2xl bg-surface-container-low">
+              <p class="text-[10px] font-bold uppercase text-on-surface-variant">Invertido mes</p>
+              <p class="text-sm sm:text-base font-extrabold text-secondary tabular-nums privacy-val mt-0.5">${fmt(Money.fromCents(investedThisMonthCents))}</p>
+              ${pendingDcaCents > 0 ? `<p class="text-[10px] text-on-surface-variant tabular-nums">DCA pend. ${fmt0(Money.fromCents(pendingDcaCents))}</p>` : ''}
+            </div>
+            <div class="p-3 rounded-2xl bg-surface-container-low">
+              <p class="text-[10px] font-bold uppercase text-on-surface-variant">Valor cartera</p>
+              <p class="text-sm sm:text-base font-extrabold text-on-surface tabular-nums privacy-val mt-0.5">${fmt(Money.fromCents(port.totalCurrentValueCents))}</p>
+              <p class="text-[10px] text-on-surface-variant tabular-nums">Aportado ${fmt0(Money.fromCents(port.totalContributedCents))}</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-surface-container-low">
+              <p class="text-[10px] font-bold uppercase text-on-surface-variant">Rentabilidad</p>
+              <p class="text-sm sm:text-base font-extrabold tabular-nums privacy-val mt-0.5 ${port.gainLossCents >= 0 ? 'text-secondary' : 'text-tertiary'}">${fmtSigned(Money.fromCents(port.gainLossCents))}</p>
+              <p class="text-[10px] font-bold tabular-nums ${port.gainLossCents >= 0 ? 'text-secondary' : 'text-tertiary'}">${port.gainLossCents >= 0 ? '+' : ''}${port.gainLossPct}%</p>
+            </div>
+          </div>
+
+          ${port.items.length > 0 ? `
+            <div class="flex flex-col gap-2">
+              ${port.items.map(inv => {
+                const kObj = investmentKindById(inv.kind);
+                return `
+                  <div class="p-3 rounded-2xl bg-surface-container-low flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${esc(inv.color || kObj.color)}"></span>
+                        <p class="text-xs sm:text-sm font-extrabold text-on-surface truncate">${esc(inv.name)}</p>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">${esc(kObj.name)}</span>
+                      </div>
+                      <p class="text-[11px] text-on-surface-variant mt-0.5 tabular-nums privacy-val">
+                        Valor: <strong class="text-on-surface">${fmt(Money.fromCents(inv.currentValueCents))}</strong>
+                        · Aportado ${fmt0(Money.fromCents(inv.contributedCents))}
+                        ${inv.hasManualVal ? `· <span class="${inv.gainLossCents >= 0 ? 'text-secondary' : 'text-tertiary'} font-bold">${inv.gainLossCents >= 0 ? '+' : ''}${inv.gainLossPct}%</span>` : ''}
+                        ${inv.dca_monthly_cents > 0 ? `· DCA ${fmt0(Money.fromCents(inv.dca_monthly_cents))}/mes` : ''}
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <button data-act="inv-deposit" data-inv-id="${esc(inv.id)}" class="px-2.5 py-1.5 rounded-xl bg-secondary/15 text-secondary text-[11px] font-extrabold active-scale">Aportar</button>
+                      <button data-act="inv-valuate" data-inv-id="${esc(inv.id)}" class="px-2.5 py-1.5 rounded-xl bg-primary/12 text-primary text-[11px] font-extrabold active-scale">Valor</button>
+                      <button data-act="inv-edit" data-inv-id="${esc(inv.id)}" class="px-2 py-1.5 rounded-xl bg-surface-container text-on-surface-variant text-[11px] font-bold active-scale">Editar</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          ` : `
+            <p class="text-xs text-on-surface-variant">Crea tu primer activo (Fondo/ETF, Cuenta remunerada, Acciones o Cripto) o usa <strong>+ → Invertir</strong>. Tus aportaciones bajan el Safe-to-Spend pero nunca inflan tu gasto mensual.</p>
+          `}
+        </section>
+      `;
 
       el.innerHTML = `
-        <!-- PLAN EXECUTIVE BENTO STRIP: PRESUPUESTOS, SUSCRIPCIONES, OBJETIVOS, SCORE & SIMULADOR -->
+        <!-- PLAN EXECUTIVE BENTO STRIP: PRESUPUESTOS, SUSCRIPCIONES, OBJETIVOS & FONDOS PREVISTOS, SIMULADOR -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <button onclick="haptic('selection'); switchMainView('ajustes', 'presup')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'pres')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Presupuestos</span>
               <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center">${ico('insights', 'text-[16px]')}</span>
@@ -14080,7 +12958,7 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
             </div>
           </button>
 
-          <button onclick="haptic('selection'); switchMainView('ajustes', 'susc')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'rec')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Suscripciones</span>
               <span class="w-8 h-8 rounded-xl bg-warning-pace-soft text-warning-pace flex items-center justify-center">${ico('autorenew', 'text-[16px]')}</span>
@@ -14091,9 +12969,9 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
             </div>
           </button>
 
-          <button onclick="haptic('selection'); switchMainView('ajustes', 'obj')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+          <button onclick="haptic('selection'); openSinkingFundModal()" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Objetivos</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Metas & Fondos</span>
               <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center">${ico('savings', 'text-[16px]')}</span>
             </div>
             <div>
@@ -14113,6 +12991,8 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
             </div>
           </button>
         </section>
+
+        ${investmentsSectionHtml}
 
         <!-- UNIVERSAL NATURAL LANGUAGE SEARCH + QUICK COPILOT ACTIONS -->
         <div class="bento-card p-4 rounded-3xl flex flex-col gap-3">
@@ -14500,22 +13380,15 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       const detectorAlertsCount = typeof runSmartFinancialDetectors === 'function' ? runSmartFinancialDetectors().length : 0;
 
       const modules = [
-        { id: "perfil",    label: "Perfil y Ajustes",    icon: "settings",          badge: loggedUserId ? '☁️ Nube' : '💾 Local' },
-        { id: "bancos",    label: "Bancos & Alertas",    icon: "account_balance",   badge: (pendingInboxCount + detectorAlertsCount) > 0 ? `${pendingInboxCount + detectorAlertsCount} avisos` : (bankConnsCount > 0 ? `${bankConnsCount} PSD2` : 'PSD2') },
-        { id: "cuentas",   label: "Mis Cuentas",         icon: "account_balance_wallet", badge: `${activeAccounts.length}` },
-        { id: "tickets",   label: "Tickets & Garantías", icon: "receipt_long",      badge: `${receiptsCount}` },
-        { id: "seguridad", label: "Seguridad & GDPR",    icon: "shield",            badge: secCfg.pinHash ? '🔒 PIN' : 'Libre' },
-        { id: "datos",     label: "Exportar & Papelera", icon: "download",          badge: trashCount > 0 ? `🗑️ ${trashCount}` : 'Portab.' },
-        { id: "ingresos",  label: "Nómina e Ingresos",   icon: "payments",          badge: fmt0(monthIncomeTotal(viewMk)) },
-        { id: "pres",      label: "Presupuestos & ↻",    icon: "track_changes",     badge: fmt0(totalMonthlyBudget()) },
-        { id: "rec",       label: "Suscripciones",       icon: "autorenew",         badge: `${fmt0(recSum)}/mes` },
-        { id: "obj",       label: "Metas & Retos",       icon: "emoji_events",      badge: `${(S.goals || []).length + (S.challenges || []).length}` },
-        { id: "viajes",    label: "Modo Viaje",          icon: "flight_takeoff",    badge: `${(S.trips || []).length}` },
-        { id: "reglas",    label: "Reglas y Categorías", icon: "auto_fix_high",     badge: `${(S.rules || []).length}` },
-        { id: "devol",     label: "Devoluciones",        icon: "assignment_return", badge: `${refunds.length}` }
+        { id: "perfil",    label: "Perfil y Nube",        icon: "settings",               badge: loggedUserId ? '☁️ Nube' : '💾 Local' },
+        { id: "cuentas",   label: "Cuentas y Reglas",     icon: "account_balance_wallet", badge: `${activeAccounts.length} · ${(S.rules || []).length}` },
+        { id: "viajes",    label: "Viajes y Devoluciones",icon: "flight_takeoff",         badge: `${(S.trips || []).length + refunds.length}` },
+        { id: "seguridad", label: "Seguridad y E2E",      icon: "shield",                 badge: secCfg.pinHash ? '🔒 PIN' : 'Libre' },
+        { id: "datos",     label: "Backup y Papelera",    icon: "download",               badge: trashCount > 0 ? `🗑️ ${trashCount}` : 'Portab.' }
       ];
 
-      if (!activeAjustesSub || !modules.some(m => m.id === activeAjustesSub)) {
+      const allowedSubs = new Set([...modules.map(m => m.id), 'pres', 'rec', 'obj', 'ingresos', 'reglas', 'devol']);
+      if (!activeAjustesSub || !allowedSubs.has(activeAjustesSub)) {
         activeAjustesSub = "perfil";
       }
 
@@ -15536,7 +14409,46 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       if (typeof stopCompoundVoiceListen === 'function') stopCompoundVoiceListen();
     }
 
+    let quickAddMode = 'exp';
     let quickAddCat = 'comida';
+
+    function populateQuickAddInvestments() {
+      const sel = $('#qa-inv-target');
+      if (!sel) return;
+      const list = (S?.investments || []).filter(i => i && !i.archived);
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="__default__">Mi Cartera (Fondos / ETF)</option>`;
+      } else {
+        sel.innerHTML = list.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${esc(investmentKindById(i.kind).name)})</option>`).join('');
+      }
+    }
+
+    function selectQuickAddMode(mode) {
+      quickAddMode = ['exp', 'inv', 'inc'].includes(mode) ? mode : 'exp';
+      haptic('selection');
+      $$('.qa-mode-btn').forEach(btn => {
+        const active = btn.dataset.qaMode === quickAddMode;
+        btn.className = active
+          ? 'qa-mode-btn py-2 rounded-xl text-xs font-extrabold bg-surface-container-lowest text-primary shadow-xs transition'
+          : 'qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition';
+      });
+      $('#qa-cat-pills')?.classList.toggle('hidden', quickAddMode !== 'exp');
+      $('#qa-cat-pills')?.classList.toggle('flex', quickAddMode === 'exp');
+      $('#qa-inv-wrap')?.classList.toggle('hidden', quickAddMode !== 'inv');
+      $('#qa-inv-wrap')?.classList.toggle('flex', quickAddMode === 'inv');
+      $('#qa-inc-wrap')?.classList.toggle('hidden', quickAddMode !== 'inc');
+      $('#qa-inc-wrap')?.classList.toggle('flex', quickAddMode === 'inc');
+      if (quickAddMode === 'inv') populateQuickAddInvestments();
+      const btn = $('#qa-submit-btn');
+      if (btn) {
+        btn.textContent = quickAddMode === 'inv' ? 'Registrar aportación' : (quickAddMode === 'inc' ? 'Guardar ingreso' : 'Guardar gasto');
+        btn.className = quickAddMode === 'inv'
+          ? 'w-full py-3.5 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm shadow-sm transition active-scale'
+          : (quickAddMode === 'inc'
+            ? 'w-full py-3.5 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm shadow-sm transition active-scale'
+            : 'w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale');
+      }
+    }
 
     function selectQuickAddCat(catId) {
       quickAddCat = catId || 'comida';
@@ -15559,6 +14471,64 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
         return;
       }
       const note = (noteInput?.value || '').trim();
+      const baseCur = S?.settings?.currency || 'EUR';
+
+      if (quickAddMode === 'inv') {
+        if (!Array.isArray(S.investments)) S.investments = [];
+        if (!Array.isArray(S.investmentTransfers)) S.investmentTransfers = [];
+        let invId = $('#qa-inv-target')?.value || '__default__';
+        if (invId === '__default__' || !S.investments.some(x => x.id === invId)) {
+          const defInv = {
+            id: 'inv_' + uid(), name: 'Mi Cartera (ETF)', kind: 'etf', account_id: '', currency: baseCur,
+            dca_monthly_cents: 0, dca_day: 5, dca_auto: false, current_value_cents: null, last_valued_at: null, color: '#1F5EFF', archived: false
+          };
+          S.investments.push(defInv);
+          invId = defInv.id;
+          saveLocalState(true);
+        }
+        const tx = {
+          id: 'itx_' + uid(), db_id: null, investment_id: invId, from_account_id: 'acc_main',
+          kind: 'deposit', amount_cents: amountCents, amount_base_cents: amountCents, currency: baseCur,
+          date: todayStr(), note: note || 'Aportación mensual', autoDcaId: '', ts: Date.now()
+        };
+        S.investmentTransfers.push(tx);
+        if (amtInput) amtInput.value = '';
+        if (noteInput) noteInput.value = '';
+        closeQuickActionSheet();
+        viewMk = monthKey(tx.date);
+        haptic('success');
+        renderAllViews();
+        await dbUpsertPersonalInvestment(tx);
+        showToast(`Invertido: ${fmt(Money.fromCents(amountCents))} (no suma como gasto)`, 'Deshacer', async () => {
+          await dbDeletePersonalInvestment(tx.id);
+          renderAllViews();
+          showToast('Aportación deshecha ✓');
+        }, 5000);
+        return;
+      }
+
+      if (quickAddMode === 'inc') {
+        const incCat = $('#qa-inc-cat')?.value || 'extra';
+        const newInc = enrichTransactionMoney({
+          id: uid(), amount_cents: amountCents, amount: Money.fromCents(amountCents),
+          cat: incCat, source: note || incById(incCat).name, note: '', date: todayStr()
+        }, 'inc');
+        S.incomes.push(newInc);
+        if (amtInput) amtInput.value = '';
+        if (noteInput) noteInput.value = '';
+        closeQuickActionSheet();
+        viewMk = monthKey(newInc.date);
+        haptic('success');
+        renderAllViews();
+        await dbUpsertPersonalIncome(newInc);
+        showToast(`Ingreso guardado: +${fmt(newInc.amount)}`, 'Deshacer', async () => {
+          await dbDeletePersonalIncome(newInc.id);
+          renderAllViews();
+          showToast('Ingreso deshecho ✓');
+        }, 5000);
+        return;
+      }
+
       const autoCat = note ? applyRule(note) : null;
       const cat = autoCat || quickAddCat || 'comida';
       const newExp = enrichTransactionMoney({
@@ -15594,9 +14564,10 @@ supabase functions deploy open-banking --no-verify-jwt</pre>
       );
     }
 
-    function openQuickActionSheet() {
+    function openQuickActionSheet(defaultMode = 'exp') {
       const sheet = $('#quick-action-sheet');
       if (!sheet) return;
+      selectQuickAddMode(defaultMode);
       selectQuickAddCat(quickAddCat || 'comida');
       const presetsWrap = $('#quick-sheet-presets');
       if (presetsWrap) {
@@ -16534,10 +15505,18 @@ ALTER TABLE public.movimientos
             <input id="cloud-pay-amount" type="number" step="0.01" value="${Number(currentDeuda || 0).toFixed(2)}" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-2xl font-extrabold text-secondary text-center"/>
           </div>
           ${loggedUserId ? `
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-bold text-on-surface cursor-pointer">
-              <input id="cloud-pay-reflect-mensual" type="checkbox" class="w-4 h-4 rounded text-primary"/>
-              <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Control Mensual` : `Apuntar también como Ingreso (+) en mi Control Mensual`}</span>
-            </label>
+            <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 flex flex-col gap-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-on-surface cursor-pointer">
+                <input id="cloud-pay-reflect-mensual" type="checkbox" class="w-4 h-4 rounded text-primary"/>
+                <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Bolsillo` : `Reflejar cobro en mi Bolsillo`}</span>
+              </label>
+              ${!isMyOwnDebt ? `
+                <select id="cloud-pay-offset-cat" class="w-full px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface">
+                  <option value="__income__">Como ingreso Bizum (+)</option>
+                  ${allCats().map(c => `<option value="${esc(c.id)}">Compensar gasto en ${esc(c.name)} (neto real)</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
           ` : ''}
           <button data-act="submit-cloud-pay" data-user-id="${userId}" data-user-name="${esc(userName)}" data-group-name="${esc(gName)}" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
             ${canApproveDirectly ? 'Confirmar Pago Recibido' : 'Avisar de mi Pago'}
@@ -16553,6 +15532,7 @@ ALTER TABLE public.movimientos
       }
       const amount = parseAmount($('#cloud-pay-amount')?.value);
       const reflectInMensual = !!$('#cloud-pay-reflect-mensual')?.checked;
+      const offsetCat = $('#cloud-pay-offset-cat')?.value || '__income__';
       if (!(amount > 0) || !supabaseClient) return;
       closeUniversalModal();
 
@@ -16597,6 +15577,8 @@ ALTER TABLE public.movimientos
           };
           S.expenses.push(newExp);
           await dbUpsertPersonalExpense(newExp);
+        } else if (offsetCat && offsetCat !== '__income__') {
+          await recordP2PCategoryCompensation(Money.toCents(amount), offsetCat, userName, `Compensación ${gName}`);
         } else {
           const newInc = {
             id: uid(),
@@ -16955,6 +15937,374 @@ ALTER TABLE public.movimientos
               Ambos métodos categorizan el comercio automáticamente y sincronizan el gasto en tu cuenta de <strong>Supabase Cloud (#${uidNum})</strong> para que aparezca tanto en la web como en la app <code>.ipa</code>.
             </p>
           </div>
+        </div>
+      `);
+    }
+
+    // ============================================================================
+    // 15B. INVESTMENTS, SINKING FUNDS, PAYDAY RITUAL, P2P COMPENSATION,
+    //      MINIMUM BIZUM SETTLEMENTS, WEEKLY CHECK-IN & MONTHLY WRAPPED (0 €)
+    // ============================================================================
+    function openInvestmentModal(invId = null) {
+      const inv = invId ? (S.investments || []).find(x => x.id === invId) : null;
+      const baseCur = S?.settings?.currency || 'EUR';
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">${inv ? 'Editar activo' : 'Nuevo activo de inversión'}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-edit-id" value="${inv ? esc(inv.id) : ''}"/>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Nombre del activo / bolsa</label>
+            <input id="inv-name" type="text" value="${inv ? esc(inv.name) : ''}" placeholder="Ej. MSCI World ETF, Cuenta Remunerada..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Tipo</label>
+              <select id="inv-kind" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface">
+                ${INVESTMENT_KINDS.map(k => `<option value="${k.id}" ${(inv?.kind || 'etf') === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">DCA mensual (${esc(baseCur)})</label>
+              <input id="inv-dca" type="number" step="10" value="${inv?.dca_monthly_cents ? Money.fromCents(inv.dca_monthly_cents) : ''}" placeholder="Ej. 200" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-extrabold text-on-surface tabular-nums"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 items-center">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Día DCA (1-28)</label>
+              <input id="inv-dca-day" type="number" min="1" max="28" value="${inv?.dca_day || 5}" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface tabular-nums"/>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-on-surface mt-4 cursor-pointer">
+              <input id="inv-dca-auto" type="checkbox" ${inv?.dca_auto ? 'checked' : ''} class="w-4 h-4 rounded text-primary"/>
+              Incluir en Día de Nómina
+            </label>
+          </div>
+          <button onclick="saveInvestmentAsset()" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Guardar activo</button>
+          ${inv ? `<button data-act="inv-archive" data-inv-id="${esc(inv.id)}" class="w-full py-2 rounded-xl bg-tertiary/10 text-tertiary text-xs font-bold">Archivar activo</button>` : ''}
+        </div>
+      `);
+    }
+
+    function saveInvestmentAsset() {
+      const id = ($('#inv-edit-id')?.value || '').trim();
+      const name = ($('#inv-name')?.value || '').trim();
+      if (!name) { showToast('Escribe un nombre para el activo'); return; }
+      const kind = $('#inv-kind')?.value || 'etf';
+      const dcaCents = Math.max(0, Money.toCents(parseAmount($('#inv-dca')?.value)));
+      const dcaDay = Math.max(1, Math.min(28, parseInt($('#inv-dca-day')?.value || '5', 10) || 5));
+      const dcaAuto = !!$('#inv-dca-auto')?.checked;
+      const kObj = investmentKindById(kind);
+      if (!Array.isArray(S.investments)) S.investments = [];
+
+      if (id) {
+        const existing = S.investments.find(x => x.id === id);
+        if (existing) {
+          existing.name = name; existing.kind = kind; existing.dca_monthly_cents = dcaCents;
+          existing.dca_day = dcaDay; existing.dca_auto = dcaAuto; existing.color = kObj.color;
+        }
+      } else {
+        S.investments.push({
+          id: 'inv_' + uid(), name, kind, account_id: '', currency: S?.settings?.currency || 'EUR',
+          dca_monthly_cents: dcaCents, dca_day: dcaDay, dca_auto: dcaAuto,
+          current_value_cents: null, last_valued_at: null, color: kObj.color, archived: false
+        });
+      }
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Activo «${name}» guardado ✓`);
+    }
+
+    function deleteInvestmentAsset(invId) {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      inv.archived = true;
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast('Activo archivado');
+    }
+
+    function openInvestmentDepositModal(invId, defaultKind = 'deposit') {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">${esc(inv.name)}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-tx-id" value="${esc(inv.id)}"/>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="inv-tx-kind" class="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface">
+              <option value="deposit" ${defaultKind === 'deposit' ? 'selected' : ''}>Aportar a inversión</option>
+              <option value="withdraw" ${defaultKind === 'withdraw' ? 'selected' : ''}>Retirar a liquidez</option>
+            </select>
+            <input id="inv-tx-date" type="date" value="${todayStr()}" class="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface"/>
+          </div>
+          <input id="inv-tx-amount" type="number" inputmode="decimal" step="0.01" value="${inv.dca_monthly_cents ? Money.fromCents(inv.dca_monthly_cents) : ''}" placeholder="0,00" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 text-2xl font-extrabold text-center text-secondary tabular-nums"/>
+          <input id="inv-tx-note" type="text" placeholder="Nota opcional (ej. Aportación mensual)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm text-on-surface"/>
+          <p class="text-[11px] text-on-surface-variant">Se descuenta del Safe-to-Spend pero <strong>no cuenta como gasto</strong>.</p>
+          <button onclick="submitInvestmentTransfer()" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Confirmar movimiento</button>
+        </div>
+      `);
+    }
+
+    async function submitInvestmentTransfer() {
+      const invId = $('#inv-tx-id')?.value || '';
+      const kind = $('#inv-tx-kind')?.value === 'withdraw' ? 'withdraw' : 'deposit';
+      const amountCents = Money.toCents(parseAmount($('#inv-tx-amount')?.value));
+      const date = $('#inv-tx-date')?.value || todayStr();
+      const note = ($('#inv-tx-note')?.value || '').trim() || (kind === 'withdraw' ? 'Retirada cartera' : 'Aportación cartera');
+      if (!invId || !(amountCents > 0)) { showToast('Introduce un importe válido'); return; }
+      const baseCur = S?.settings?.currency || 'EUR';
+      const tx = {
+        id: 'itx_' + uid(), db_id: null, investment_id: invId, from_account_id: 'acc_main',
+        kind, amount_cents: amountCents, amount_base_cents: amountCents, currency: baseCur,
+        date, note, autoDcaId: '', ts: Date.now()
+      };
+      if (!Array.isArray(S.investmentTransfers)) S.investmentTransfers = [];
+      S.investmentTransfers.push(tx);
+      closeUniversalModal();
+      viewMk = monthKey(date);
+      renderAllViews();
+      await dbUpsertPersonalInvestment(tx);
+      showToast(kind === 'withdraw' ? `Retirada registrada: +${fmt(Money.fromCents(amountCents))}` : `Aportación invertida: ${fmt(Money.fromCents(amountCents))} ✓`);
+    }
+
+    function openInvestmentValuateModal(invId) {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      const curVal = inv.current_value_cents != null ? Money.fromCents(inv.current_value_cents) : '';
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Actualizar valor · ${esc(inv.name)}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-val-id" value="${esc(inv.id)}"/>
+          <p class="text-xs text-on-surface-variant">Introduce el saldo actual que muestra tu bróker o banco para calcular tu rentabilidad real (100 % offline, sin APIs).</p>
+          <input id="inv-val-amount" type="number" inputmode="decimal" step="0.01" value="${curVal}" placeholder="Valor actual (€)" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 text-2xl font-extrabold text-center text-primary tabular-nums"/>
+          <button onclick="saveInvestmentValuation()" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Guardar valoración</button>
+        </div>
+      `);
+    }
+
+    function saveInvestmentValuation() {
+      const invId = $('#inv-val-id')?.value || '';
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      const valCents = Math.max(0, Money.toCents(parseAmount($('#inv-val-amount')?.value)));
+      inv.current_value_cents = valCents;
+      inv.last_valued_at = todayStr();
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Valoración de ${inv.name} actualizada ✓`);
+    }
+
+    /** Sinking Funds (Fondos Previstos prorrateados antes del Safe-to-Spend) */
+    function openSinkingFundModal() {
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Nuevo Fondo Previsto / Meta</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Concepto (ej. Seguro coche, Vacaciones, IBI)</label>
+            <input id="sf-name" type="text" placeholder="Ej. Seguro del coche" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Importe objetivo (€)</label>
+              <input id="sf-target" type="number" step="10" placeholder="600" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-extrabold text-on-surface tabular-nums"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Fecha prevista</label>
+              <input id="sf-deadline" type="date" value="${todayStr()}" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface"/>
+            </div>
+          </div>
+          <p class="text-[11px] text-on-surface-variant">Prorratearemos automáticamente la cuota mensual y la reservaremos antes de tu Safe-to-Spend.</p>
+          <button onclick="saveSinkingFund()" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Crear fondo previsto</button>
+        </div>
+      `);
+    }
+
+    function saveSinkingFund() {
+      const name = ($('#sf-name')?.value || '').trim();
+      const targetCents = Money.toCents(parseAmount($('#sf-target')?.value));
+      const deadline = $('#sf-deadline')?.value || '';
+      if (!name || !(targetCents > 0)) { showToast('Indica nombre e importe objetivo'); return; }
+      if (!Array.isArray(S.goals)) S.goals = [];
+      S.goals.push({
+        id: 'sf_' + uid(), kind: 'sinking', name, target: Money.fromCents(targetCents),
+        saved: 0, deadline, color: '#1F5EFF', contributions: []
+      });
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Fondo previsto «${name}» creado ✓`);
+    }
+
+    /** P2P -> Bolsillo category compensation (offsets original expense category for true net spend) */
+    async function recordP2PCategoryCompensation(amountCents, categoryId, personName = 'Amigo', note = 'Reembolso P2P') {
+      const absCents = Math.abs(Math.round(Number(amountCents || 0)));
+      if (!(absCents > 0)) return null;
+      const cat = allCats().some(c => c.id === categoryId) ? categoryId : 'ocio';
+      const offsetExp = enrichTransactionMoney({
+        id: 'cmp_' + uid(),
+        amount_cents: -absCents,
+        amount: Money.fromCents(-absCents),
+        cat,
+        method: 'bizum',
+        note: `${note} · ${personName} #compensacion`,
+        date: todayStr(),
+        tripId: '',
+        refund: false,
+        isCompensation: true,
+        ts: Date.now()
+      }, 'exp');
+      if (!Array.isArray(S.expenses)) S.expenses = [];
+      S.expenses.push(offsetExp);
+      await dbUpsertPersonalExpense(offsetExp);
+      return offsetExp;
+    }
+
+    /** Minimum Bizum settlements wrapper (exact Subset-Sum DP) */
+    function computeMinimumBizumSettlements(balancesCents, concept = 'Liquidación grupo') {
+      const raw = typeof computeSimplifiedSettlementsCents === 'function' ? computeSimplifiedSettlementsCents(balancesCents) : [];
+      return raw.map(t => ({
+        ...t,
+        amount: Money.fromCents(t.amount_cents),
+        bizumText: `Hola ${t.from}, para cuadrar ${concept} sin transferencias extra toca ${fmt(Money.fromCents(t.amount_cents))} a ${t.to}.`
+      }));
+    }
+
+    /** Payday 1-Tap Ritual ("Día de Nómina") */
+    function hasPendingPaydayRitual(mk) {
+      const targetMk = mk || monthKey(todayStr());
+      const hasIncome = monthIncomeTotal(targetMk) > 0;
+      const dcaPend = upcomingDcaCents(targetMk);
+      return hasIncome && dcaPend > 0;
+    }
+
+    function renderPaydayRitualBannerHtml(mk) {
+      if (!hasPendingPaydayRitual(mk)) return '';
+      const dcaPend = upcomingDcaCents(mk);
+      return `
+        <div class="bento-card p-3.5 rounded-2xl border-l-4 border-l-secondary bg-secondary/5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-on-surface">Día de Nómina · Reparto en 1 toque</p>
+            <p class="text-[11px] text-on-surface-variant tabular-nums">Tienes <strong class="text-secondary">${fmt(Money.fromCents(dcaPend))}</strong> de DCA mensual pendiente de aportar.</p>
+          </div>
+          <button onclick="haptic('success'); executePaydayRitual('${mk}')" class="px-3.5 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-extrabold active-scale flex-shrink-0">
+            Ejecutar DCA ahora
+          </button>
+        </div>`;
+    }
+
+    async function executePaydayRitual(mk) {
+      const targetMk = mk || monthKey(todayStr());
+      const mTxs = monthInvestmentTransfers(targetMk).filter(t => t.kind !== 'withdraw');
+      let count = 0;
+      let totalCents = 0;
+      const baseCur = S?.settings?.currency || 'EUR';
+      for (const inv of (S.investments || [])) {
+        if (!inv || inv.archived || !(inv.dca_monthly_cents > 0)) continue;
+        const already = mTxs.filter(t => t.investment_id === inv.id).reduce((s, t) => s + Math.round(Number(t.amount_base_cents ?? t.amount_cents ?? 0)), 0);
+        const rem = Math.max(0, inv.dca_monthly_cents - already);
+        if (rem > 0) {
+          const tx = {
+            id: 'dca_' + uid(), db_id: null, investment_id: inv.id, from_account_id: 'acc_main',
+            kind: 'deposit', amount_cents: rem, amount_base_cents: rem, currency: baseCur,
+            date: todayStr(), note: `DCA mensual · ${inv.name}`, autoDcaId: inv.id, ts: Date.now()
+          };
+          S.investmentTransfers.push(tx);
+          await dbUpsertPersonalInvestment(tx);
+          count++;
+          totalCents += rem;
+        }
+      }
+      renderAllViews();
+      showToast(count > 0 ? `Día de Nómina listo: ${fmt(Money.fromCents(totalCents))} invertido en ${count} activo(s) ✓` : 'Tu DCA de este mes ya estaba al día ✓');
+    }
+
+    /** Guided 2-Minute Weekly Check-in (3 steps) */
+    function openWeeklyCheckinModal(step = 1) {
+      const mk = viewMk || monthKey(todayStr());
+      const recent = monthExpenses(mk).slice(-5).reverse();
+      const p2p = computeP2PMetrics();
+      const proj = computeEndOfMonthProjection(mk);
+      let body = '';
+      if (step === 1) {
+        body = `
+          <p class="text-xs font-bold text-primary uppercase">Paso 1 de 3 · Últimos gastos</p>
+          <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+            ${recent.map(e => `<div class="p-2.5 rounded-xl bg-surface-container-low flex justify-between text-xs"><span class="font-bold truncate">${esc(cleanNoteText(e.note, catById(e.cat).name))}</span><strong class="tabular-nums privacy-val">−${fmt(e.amount)}</strong></div>`).join('') || '<p class="text-xs text-on-surface-variant">Sin gastos recientes esta semana.</p>'}
+          </div>
+          <button onclick="openWeeklyCheckinModal(2)" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Siguiente: Deudas P2P →</button>`;
+      } else if (step === 2) {
+        body = `
+          <p class="text-xs font-bold text-primary uppercase">Paso 2 de 3 · Saldo con amigos</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-p2p-owed-soft"><p class="text-[10px] font-bold text-p2p-owed uppercase">Me deben</p><p class="text-base font-extrabold text-p2p-owed tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p></div>
+            <div class="p-3 rounded-2xl bg-p2p-owe-soft"><p class="text-[10px] font-bold text-p2p-owe uppercase">Debo</p><p class="text-base font-extrabold text-p2p-owe tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p></div>
+          </div>
+          <button onclick="openWeeklyCheckinModal(3)" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Siguiente: Confirmar ritmo →</button>`;
+      } else {
+        body = `
+          <p class="text-xs font-bold text-secondary uppercase">Paso 3 de 3 · Ritmo seguro</p>
+          <div class="p-4 rounded-2xl bg-surface-container-low text-center">
+            <p class="text-xs text-on-surface-variant">Tu margen diario seguro</p>
+            <p class="text-2xl font-extrabold text-on-surface tabular-nums privacy-val mt-1">${fmt0(Money.fromCents(Math.max(0, proj.dailySafeCents)))} / día</p>
+          </div>
+          <button onclick="toggleTodayNoSpendCheckin(); closeUniversalModal();" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Confirmar check-in semanal ✓</button>`;
+      }
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Check-in semanal (2 min)</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          ${body}
+        </div>
+      `);
+    }
+
+    /** Monthly Financial Wrapped Summary Card */
+    function openMonthlyWrappedModal(mk) {
+      const targetMk = mk || viewMk || monthKey(todayStr());
+      const exps = monthExpenses(targetMk);
+      const totalExp = sumExp(exps);
+      const totalInc = monthIncomeTotal(targetMk);
+      const investedCents = monthInvestedNetCents(targetMk);
+      const topCat = byCat(exps)[0];
+      const sr = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+      const p2p = computeP2PMetrics();
+
+      openUniversalModal(`
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface capitalize">Resumen · ${esc(monthLabel(targetMk))}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <div class="hero-calm text-white p-5 rounded-3xl flex flex-col gap-3">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-white/75">TU WRAPPED DEL MES</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div><p class="text-[11px] text-white/75">Ingresos</p><p class="text-lg font-extrabold tabular-nums privacy-val">+${fmt(totalInc)}</p></div>
+              <div><p class="text-[11px] text-white/75">Gasto neto</p><p class="text-lg font-extrabold tabular-nums privacy-val">−${fmt(totalExp)}</p></div>
+              <div><p class="text-[11px] text-white/75">Invertido</p><p class="text-lg font-extrabold text-emerald-200 tabular-nums privacy-val">${fmt(Money.fromCents(investedCents))}</p></div>
+              <div><p class="text-[11px] text-white/75">Tasa ahorro</p><p class="text-lg font-extrabold tabular-nums">${sr}%</p></div>
+            </div>
+            <div class="pt-2.5 border-t border-white/15 flex justify-between text-xs">
+              <span>Top categoría: <strong>${topCat ? esc(catById(topCat.cat).name) : '—'}</strong></span>
+              <span class="tabular-nums privacy-val">P2P: <strong>${fmtSigned(p2p.balanceNeto)}</strong></span>
+            </div>
+          </div>
+          <button onclick="closeUniversalModal()" class="w-full py-2.5 rounded-2xl bg-surface-container text-on-surface font-bold text-xs active-scale">Cerrar</button>
         </div>
       `);
     }

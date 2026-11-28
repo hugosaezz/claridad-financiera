@@ -939,11 +939,78 @@
       const upRecCount = upcomingRecurring(mk).length;
       const goalsCount = (S.goals || []).length;
       const rolloverCount = Object.values(S.rollover || {}).filter(Boolean).length;
+      const port = portfolioSummaryCents();
+      const investedThisMonthCents = monthInvestedNetCents(mk);
+      const pendingDcaCents = upcomingDcaCents(mk);
+
+      const investmentsSectionHtml = `
+        <section class="bento-card p-4 sm:p-5 rounded-3xl flex flex-col gap-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-secondary">Patrimonio · Transferencia ≠ Gasto</p>
+              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Inversiones y Cartera</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="haptic('light'); openQuickActionSheet('inv')" class="px-3 py-1.5 rounded-xl bg-secondary text-on-secondary text-xs font-extrabold active-scale">+ Aportar</button>
+              <button onclick="haptic('light'); openInvestmentModal()" class="px-3 py-1.5 rounded-xl bg-surface-container text-on-surface text-xs font-bold active-scale">+ Activo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-2xl bg-surface-container-low">
+              <p class="text-[10px] font-bold uppercase text-on-surface-variant">Invertido mes</p>
+              <p class="text-sm sm:text-base font-extrabold text-secondary tabular-nums privacy-val mt-0.5">${fmt(Money.fromCents(investedThisMonthCents))}</p>
+              ${pendingDcaCents > 0 ? `<p class="text-[10px] text-on-surface-variant tabular-nums">DCA pend. ${fmt0(Money.fromCents(pendingDcaCents))}</p>` : ''}
+            </div>
+            <div class="p-3 rounded-2xl bg-surface-container-low">
+              <p class="text-[10px] font-bold uppercase text-on-surface-variant">Valor cartera</p>
+              <p class="text-sm sm:text-base font-extrabold text-on-surface tabular-nums privacy-val mt-0.5">${fmt(Money.fromCents(port.totalCurrentValueCents))}</p>
+              <p class="text-[10px] text-on-surface-variant tabular-nums">Aportado ${fmt0(Money.fromCents(port.totalContributedCents))}</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-surface-container-low">
+              <p class="text-[10px] font-bold uppercase text-on-surface-variant">Rentabilidad</p>
+              <p class="text-sm sm:text-base font-extrabold tabular-nums privacy-val mt-0.5 ${port.gainLossCents >= 0 ? 'text-secondary' : 'text-tertiary'}">${fmtSigned(Money.fromCents(port.gainLossCents))}</p>
+              <p class="text-[10px] font-bold tabular-nums ${port.gainLossCents >= 0 ? 'text-secondary' : 'text-tertiary'}">${port.gainLossCents >= 0 ? '+' : ''}${port.gainLossPct}%</p>
+            </div>
+          </div>
+
+          ${port.items.length > 0 ? `
+            <div class="flex flex-col gap-2">
+              ${port.items.map(inv => {
+                const kObj = investmentKindById(inv.kind);
+                return `
+                  <div class="p-3 rounded-2xl bg-surface-container-low flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${esc(inv.color || kObj.color)}"></span>
+                        <p class="text-xs sm:text-sm font-extrabold text-on-surface truncate">${esc(inv.name)}</p>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">${esc(kObj.name)}</span>
+                      </div>
+                      <p class="text-[11px] text-on-surface-variant mt-0.5 tabular-nums privacy-val">
+                        Valor: <strong class="text-on-surface">${fmt(Money.fromCents(inv.currentValueCents))}</strong>
+                        · Aportado ${fmt0(Money.fromCents(inv.contributedCents))}
+                        ${inv.hasManualVal ? `· <span class="${inv.gainLossCents >= 0 ? 'text-secondary' : 'text-tertiary'} font-bold">${inv.gainLossCents >= 0 ? '+' : ''}${inv.gainLossPct}%</span>` : ''}
+                        ${inv.dca_monthly_cents > 0 ? `· DCA ${fmt0(Money.fromCents(inv.dca_monthly_cents))}/mes` : ''}
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <button data-act="inv-deposit" data-inv-id="${esc(inv.id)}" class="px-2.5 py-1.5 rounded-xl bg-secondary/15 text-secondary text-[11px] font-extrabold active-scale">Aportar</button>
+                      <button data-act="inv-valuate" data-inv-id="${esc(inv.id)}" class="px-2.5 py-1.5 rounded-xl bg-primary/12 text-primary text-[11px] font-extrabold active-scale">Valor</button>
+                      <button data-act="inv-edit" data-inv-id="${esc(inv.id)}" class="px-2 py-1.5 rounded-xl bg-surface-container text-on-surface-variant text-[11px] font-bold active-scale">Editar</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          ` : `
+            <p class="text-xs text-on-surface-variant">Crea tu primer activo (Fondo/ETF, Cuenta remunerada, Acciones o Cripto) o usa <strong>+ → Invertir</strong>. Tus aportaciones bajan el Safe-to-Spend pero nunca inflan tu gasto mensual.</p>
+          `}
+        </section>
+      `;
 
       el.innerHTML = `
-        <!-- PLAN EXECUTIVE BENTO STRIP: PRESUPUESTOS, SUSCRIPCIONES, OBJETIVOS, SCORE & SIMULADOR -->
+        <!-- PLAN EXECUTIVE BENTO STRIP: PRESUPUESTOS, SUSCRIPCIONES, OBJETIVOS & FONDOS PREVISTOS, SIMULADOR -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <button onclick="haptic('selection'); switchMainView('ajustes', 'presup')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'pres')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Presupuestos</span>
               <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center">${ico('insights', 'text-[16px]')}</span>
@@ -954,7 +1021,7 @@
             </div>
           </button>
 
-          <button onclick="haptic('selection'); switchMainView('ajustes', 'susc')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+          <button onclick="haptic('selection'); switchMainView('ajustes', 'rec')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Suscripciones</span>
               <span class="w-8 h-8 rounded-xl bg-warning-pace-soft text-warning-pace flex items-center justify-center">${ico('autorenew', 'text-[16px]')}</span>
@@ -965,9 +1032,9 @@
             </div>
           </button>
 
-          <button onclick="haptic('selection'); switchMainView('ajustes', 'obj')" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
+          <button onclick="haptic('selection'); openSinkingFundModal()" class="bento-card p-3.5 rounded-3xl text-left flex flex-col justify-between gap-2 active-scale">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Objetivos</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">Metas & Fondos</span>
               <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center">${ico('savings', 'text-[16px]')}</span>
             </div>
             <div>
@@ -987,6 +1054,8 @@
             </div>
           </button>
         </section>
+
+        ${investmentsSectionHtml}
 
         <!-- UNIVERSAL NATURAL LANGUAGE SEARCH + QUICK COPILOT ACTIONS -->
         <div class="bento-card p-4 rounded-3xl flex flex-col gap-3">

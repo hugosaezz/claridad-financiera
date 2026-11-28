@@ -101,6 +101,8 @@
       const confirmedIncCents = sumIncCents(incomeRows(targetMk));
       const committedRemainingCents = Money.toCents(upcomingRecurringTotal(targetMk));
       const goalsReserveCents = Money.toCents(goalsReserve());
+      const investedMonthCents = typeof monthInvestedNetCents === 'function' ? monthInvestedNetCents(targetMk) : 0;
+      const upcomingDcaReserveCents = typeof upcomingDcaCents === 'function' ? upcomingDcaCents(targetMk) : 0;
       const safetyBufferCents = Math.max(0, Math.round(Number(S?.settings?.safetyBufferCents || 0)));
 
       const base = computeHistoricalBaseline(targetMk);
@@ -134,8 +136,8 @@
       const projectedEndLowCents = projectedEndMidCents - spreadCents;  // pessimistic (P75 spend)
       const projectedEndHighCents = projectedEndMidCents + spreadCents; // optimistic (P25 spend)
 
-      // Safe Daily Margin = (current remaining budget after committed + goals + safety buffer) / daysRemainingInclusive
-      const availableForVariableCents = confirmedIncCents - actualExpCents - committedRemainingCents - goalsReserveCents - safetyBufferCents;
+      // Safe Daily Margin = remaining budget after committed + goals/sinking + investments/DCA + safety buffer
+      const availableForVariableCents = confirmedIncCents - actualExpCents - committedRemainingCents - goalsReserveCents - investedMonthCents - upcomingDcaReserveCents - safetyBufferCents;
       const dailySafeCents = Math.round(availableForVariableCents / daysRemainingInclusive);
 
       let status = 'green';
