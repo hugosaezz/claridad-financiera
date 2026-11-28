@@ -10,10 +10,10 @@
     </div>
   </div>
 
-  <!-- PERSISTENT GLOBAL GLASS HEADER (Single Clean Navigation Paradigm) -->
+  <!-- PERSISTENT GLOBAL GLASS HEADER -->
   <header class="sticky top-0 z-40 glass-bar border-b transition-all duration-200 app-header-safe">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-5 h-[62px] flex justify-between items-center gap-2">
-      <!-- Left: Clear Session/Local Status (Never ambiguous "Invitado sin sesión") -->
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-5 h-[60px] flex justify-between items-center gap-2">
+      <!-- Left: Session/Local Status -->
       <button onclick="haptic('selection'); switchMainView('ajustes')" class="flex items-center gap-2.5 min-w-0 text-left group focus:outline-none active-scale" title="Perfil y estado de datos">
         <div class="relative flex-shrink-0">
           <div id="header-avatar" class="w-9 h-9 rounded-full bg-primary/12 text-primary font-extrabold text-xs flex items-center justify-center ring-2 ring-primary/20 group-hover:ring-primary/50 transition-all">
@@ -26,12 +26,12 @@
             <span id="header-user-name" class="font-headline-sm text-[14px] sm:text-[15px] font-extrabold text-on-surface leading-tight tracking-tight truncate">Modo local</span>
             <span id="header-mode-pill" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant flex-shrink-0">💾 Local</span>
           </div>
-          <span id="header-section-subtitle" class="font-label-sm text-[11px] text-on-surface-variant font-medium truncate">Inicio</span>
+          <span id="header-section-subtitle" class="font-label-sm text-[11px] text-on-surface-variant font-medium truncate">Bolsillo</span>
         </div>
       </button>
 
-      <!-- Center: Global Month Selector (Tap month to open Month Picker) -->
-      <div id="header-month-switcher" class="flex items-center gap-0.5 bg-surface-container-low/90 px-1 py-1 rounded-2xl border border-outline-variant/40 flex-shrink-0">
+      <!-- Center: Global Month Selector -->
+      <div id="header-month-switcher" class="flex items-center gap-0.5 bg-surface-container-low px-1 py-1 rounded-2xl border border-outline-variant/50 flex-shrink-0">
         <button onclick="haptic('selection'); shiftMonth(-1)" aria-label="Mes anterior" class="w-8 h-8 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors active-scale">
           <span data-ico="chevron_left" data-ico-cls="text-[17px]"></span>
         </button>
@@ -44,7 +44,7 @@
         </button>
       </div>
 
-      <!-- Right: Privacy Eye & Notifications Bell ONLY -->
+      <!-- Right: Privacy Eye & Notifications Bell -->
       <div class="flex items-center gap-1 flex-shrink-0">
         <button onclick="togglePrivacyMode()" id="btn-privacy-toggle" aria-label="Ocultar o mostrar importes" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-all active-scale" title="Modo privacidad (ocultar importes)">
           <span id="privacy-icon" data-ico="visibility" data-ico-cls="text-[20px]"></span>
@@ -52,7 +52,7 @@
 
         <button onclick="haptic('selection'); toggleNotificationsDrawer()" aria-label="Centro de avisos" class="relative w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-all active-scale" title="Centro de avisos">
           <span data-ico="notifications" data-ico-cls="text-[20px]"></span>
-          <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-error text-on-error text-[10px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-surface">0</span>
+          <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-error text-on-error text-[10px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-surface tabular-nums">0</span>
         </button>
       </div>
     </div>
@@ -60,9 +60,9 @@
 
   <!-- NOTIFICATIONS & ALERTS RIGHT DRAWER -->
   <div id="notifications-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex justify-end">
-    <div class="bg-surface-container-lowest w-full max-w-md h-full shadow-2xl border-l border-outline-variant/30 flex flex-col justify-between p-5 app-header-safe app-tabbar-safe overflow-y-auto animate-fade-in">
+    <div class="bg-surface-container-lowest w-full max-w-md h-full shadow-2xl border-l border-outline-variant/40 flex flex-col justify-between p-5 app-header-safe app-tabbar-safe overflow-y-auto animate-fade-in">
       <div class="flex flex-col gap-4 pt-2">
-        <div class="flex items-center justify-between pb-3 border-b border-outline-variant/30">
+        <div class="flex items-center justify-between pb-3 border-b border-outline-variant/35">
           <div class="flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
               <span data-ico="notifications_active" data-ico-cls="text-[19px]"></span>
@@ -84,81 +84,93 @@
     </div>
   </div>
 
-  <!-- QUICK ACTION BOTTOM SHEET (6 Actions in 2x3 Grid — Triggered by Central '+' FAB) -->
+  <!-- QUICK-ADD BOTTOM SHEET (<3s Expense Capture + Voice + Secondary Actions) -->
   <div id="quick-action-sheet" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-surface-container-lowest w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/30 flex flex-col gap-4 animate-slide-up max-h-[90dvh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-outline-variant/60 mx-auto -mt-1 sm:hidden"></div>
+    <div class="bg-surface-container-lowest w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/40 flex flex-col gap-4 animate-slide-up max-h-[92dvh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto -mt-1 sm:hidden"></div>
 
-      <div class="flex justify-between items-center pb-2 border-b border-outline-variant/25">
+      <div class="flex justify-between items-center pb-2 border-b border-outline-variant/30">
         <div>
-          <h3 class="font-headline-sm text-base text-on-surface font-extrabold">Añadir movimiento</h3>
-          <p class="font-body-sm text-xs text-on-surface-variant">Mantén pulsado «+» para dictar directo por voz</p>
+          <h3 class="font-headline-sm text-base text-on-surface font-extrabold">Registrar en segundos</h3>
+          <p class="font-body-sm text-xs text-on-surface-variant">Importe, categoría o dictado por voz</p>
         </div>
         <button onclick="closeQuickActionSheet()" aria-label="Cerrar menú añadir" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center active-scale">
           <span data-ico="close" data-ico-cls="text-[19px]"></span>
         </button>
       </div>
 
-      <!-- 2x3 Grid of 6 Core Actions -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="haptic('light'); closeQuickActionSheet(); openTxModal('exp')" class="p-3.5 rounded-2xl border border-outline-variant/40 bg-surface-container-low hover:bg-surface-container transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
-            <span data-ico="edit_note" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">✍️ Gasto manual</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Importe, categoría y #tags</p>
-          </div>
-        </button>
+      <!-- 3-Mode Quick-Add Switcher: Gasto | Invertir | Ingreso -->
+      <div class="grid grid-cols-3 bg-surface-container p-1 rounded-2xl gap-1" role="tablist" aria-label="Tipo de movimiento">
+        <button type="button" data-qa-mode="exp" onclick="selectQuickAddMode('exp')" class="qa-mode-btn py-2 rounded-xl text-xs font-extrabold bg-surface-container-lowest text-primary shadow-xs transition">Gasto</button>
+        <button type="button" data-qa-mode="inv" onclick="selectQuickAddMode('inv')" class="qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition">Invertir</button>
+        <button type="button" data-qa-mode="inc" onclick="selectQuickAddMode('inc')" class="qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition">Ingreso</button>
+      </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openTxModal('inc')" class="p-3.5 rounded-2xl border border-secondary/25 bg-secondary/5 hover:bg-secondary/10 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
-            <span data-ico="trending_up" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">💰 Ingreso</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Nómina, Bizum o extra</p>
+      <!-- Instant <3s Capture Form -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input id="qa-amount" type="number" inputmode="decimal" step="0.01" placeholder="0,00" aria-label="Importe" class="w-full px-4 py-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/60 text-2xl font-extrabold text-on-surface tabular-nums"/>
           </div>
-        </button>
+          <button type="button" onclick="haptic('medium'); closeQuickActionSheet(); openCompoundVoiceModal(true)" aria-label="Dictar gasto por voz" title="Dictar por voz" class="w-14 h-14 rounded-2xl bg-primary/12 text-primary hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition active-scale">
+            <span data-ico="mic" data-ico-cls="text-[24px]"></span>
+          </button>
+        </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openEnhancedReceiptScannerModal()" class="p-3.5 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-            <span data-ico="photo_camera" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">📸 Escanear ticket</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">OCR por ítems + garantía</p>
-          </div>
-        </button>
+        <!-- Category Quick Pills (Expense Mode) -->
+        <div id="qa-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll py-0.5">
+          <button type="button" data-qa-cat="comida" onclick="selectQuickAddCat('comida')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale">Alimentación</button>
+          <button type="button" data-qa-cat="ocio" onclick="selectQuickAddCat('ocio')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Ocio</button>
+          <button type="button" data-qa-cat="transporte" onclick="selectQuickAddCat('transporte')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Transporte</button>
+          <button type="button" data-qa-cat="compras" onclick="selectQuickAddCat('compras')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Compras</button>
+          <button type="button" data-qa-cat="hogar" onclick="selectQuickAddCat('hogar')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Hogar</button>
+          <button type="button" data-qa-cat="salud" onclick="selectQuickAddCat('salud')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Salud</button>
+          <button type="button" data-qa-cat="susc" onclick="selectQuickAddCat('susc')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Suscripciones</button>
+          <button type="button" data-qa-cat="otros" onclick="selectQuickAddCat('otros')" class="qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale">Otros</button>
+        </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openCompoundVoiceModal(true)" class="p-3.5 rounded-2xl border border-tertiary/25 bg-tertiary/5 hover:bg-tertiary/10 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
-            <span data-ico="mic" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">🎤 Dictar</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">«Cenamos 68€, debe mitad»</p>
-          </div>
-        </button>
+        <!-- Investment Target Selector (Invest Mode) -->
+        <div id="qa-inv-wrap" class="hidden flex-col gap-1.5">
+          <select id="qa-inv-target" aria-label="Activo de inversión" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"></select>
+          <p class="text-[11px] text-secondary font-semibold">Se descuenta del Safe-to-Spend pero NO cuenta como gasto.</p>
+        </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openP2PDebtModal('owed')" class="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/8 hover:bg-amber-500/14 transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-            <span data-ico="handshake" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">🤝 Me deben / Debo</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Crear deuda P2P rápida</p>
-          </div>
-        </button>
+        <!-- Income Category Selector (Income Mode) -->
+        <div id="qa-inc-wrap" class="hidden flex-col gap-1.5">
+          <select id="qa-inc-cat" aria-label="Tipo de ingreso" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface">
+            <option value="nomina">Nómina</option>
+            <option value="freelance">Freelance</option>
+            <option value="bizum">Bizum / P2P</option>
+            <option value="ventas">Ventas</option>
+            <option value="extra">Extra</option>
+            <option value="otros">Otros</option>
+          </select>
+        </div>
 
-        <button onclick="haptic('light'); closeQuickActionSheet(); openGroupSplitShortcut()" class="p-3.5 rounded-2xl border border-primary/25 bg-surface-container-low hover:bg-surface-container transition-all text-left flex flex-col gap-2 active-scale">
-          <span class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center">
-            <span data-ico="groups" data-ico-cls="text-[21px]"></span>
-          </span>
-          <div>
-            <p class="font-label-lg text-xs text-on-surface font-extrabold">👥 Repartir en grupo</p>
-            <p class="text-[11px] text-on-surface-variant leading-tight mt-0.5">Partes iguales o exactas</p>
-          </div>
+        <input id="qa-note" type="text" placeholder="Concepto opcional (ej. Café, Mercadona...)" aria-label="Concepto" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-medium text-on-surface"/>
+
+        <button id="qa-submit-btn" type="button" onclick="submitQuickAddFast()" class="w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale">
+          Guardar gasto
+        </button>
+      </div>
+
+      <!-- Compact Secondary Actions Strip -->
+      <div class="grid grid-cols-4 gap-2 pt-2 border-t border-outline-variant/25">
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openTxModal('inc')" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-secondary" data-ico="trending_up" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">Ingreso</span>
+        </button>
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openEnhancedReceiptScannerModal()" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-primary" data-ico="photo_camera" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">Ticket</span>
+        </button>
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openP2PDebtModal('owed')" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-p2p-owe" data-ico="handshake" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">P2P</span>
+        </button>
+        <button type="button" onclick="haptic('light'); closeQuickActionSheet(); openGroupSplitShortcut()" class="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container flex flex-col items-center gap-1 transition active-scale">
+          <span class="text-primary" data-ico="groups" data-ico-cls="text-[19px]"></span>
+          <span class="text-[10px] font-bold text-on-surface">Grupo</span>
         </button>
       </div>
 
@@ -167,11 +179,11 @@
     </div>
   </div>
 
-  <!-- MULTI-SELECT FLOATING ACTION BAR (Activated on Long-Press of Transaction Row) -->
+  <!-- MULTI-SELECT FLOATING ACTION BAR -->
   <div id="bulk-select-bar" class="hidden fixed bottom-24 left-0 right-0 z-40 px-4 pointer-events-none">
     <div class="pointer-events-auto max-w-md mx-auto bg-inverse-surface text-inverse-on-surface rounded-2xl px-4 py-3 shadow-2xl border border-white/10 flex items-center justify-between gap-2 animate-slide-up">
       <div class="flex items-center gap-2 min-w-0">
-        <span id="bulk-select-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-primary text-white">0</span>
+        <span id="bulk-select-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-primary text-white tabular-nums">0</span>
         <span class="text-xs font-bold truncate">seleccionados</span>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -184,74 +196,68 @@
     </div>
   </div>
 
-  <!-- MAIN CANVAS CONTAINER -->
+  <!-- MAIN CANVAS CONTAINER (Layer 1: Solid Content) -->
   <main id="app-main-canvas" class="w-full max-w-5xl mx-auto px-3.5 sm:px-5 pt-4 flex flex-col gap-4 sm:gap-5">
-
-    <!-- VIEW 1: INICIO (UNIFIED DASHBOARD) -->
+    <!-- TAB 1: BOLSILLO (Safe-to-Spend + Pace + P2P Pill + Recent Movements) -->
     <div id="view-inicio" class="flex flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
-    <!-- VIEW 2: TODOS LOS MOVIMIENTOS DEL MES (Accessible from Inicio & Stats) -->
+    <!-- SUB-VIEW: TODOS LOS MOVIMIENTOS DEL MES -->
     <div id="view-gastos" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
-    <!-- VIEW 3: SOCIAL (DEUDAS + GRUPOS: Balance / Grupos / Historial) -->
-    <div id="view-cuentas" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
-
-    <!-- VIEW 4: STATS (ANALÍTICA & PREDICTIVA) -->
+    <!-- TAB 2: PLAN (Presupuestos, Suscripciones, Objetivos, Score 0-100, Simulador) -->
     <div id="view-analitica" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
-    <!-- VIEW 5: YO (PERFIL, METAS, AJUSTES, BACKUP, PAPELERA, AVANZADO) -->
-    <div id="view-ajustes" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
+    <!-- TAB 3: GRUPOS (P2P Me deben / Debo + Grupos compartidos) -->
+    <div id="view-cuentas" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
 
+    <!-- TAB 4: MÁS (Viaje, Devoluciones, Apple Pay, Seguridad/E2E, Portabilidad, Ajustes) -->
+    <div id="view-ajustes" class="hidden flex-col gap-4 sm:gap-5 animate-fade-in"></div>
   </main>
 
-  <!-- SINGLE BOTTOM NAVIGATION DOCK (5 Slots: Inicio | Social | + | Stats | Yo) -->
-  <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-3 app-tabbar-safe">
-    <div class="pointer-events-auto max-w-md mx-auto floating-dock rounded-[28px] grid grid-cols-5 items-center px-1.5 py-1.5 min-h-[68px]">
-      <!-- Slot 1: Inicio -->
-      <button onclick="haptic('selection'); switchMainView('inicio')" id="nav-inicio" class="nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1.5 rounded-2xl transition-all active-scale">
-        <span class="nav-pill px-3 py-1 rounded-full bg-primary/15 flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="home" data-ico="home" data-filled="true" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Inicio</span>
-      </button>
-
-      <!-- Slot 2: Social -->
-      <button onclick="haptic('selection'); switchMainView('cuentas')" id="nav-cuentas" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale relative">
-        <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="groups" data-ico="groups" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Social</span>
-      </button>
-
-      <!-- Slot 3: Elevated Floating '+' FAB (Tap = 2x3 Sheet | Long-press = Direct Voice) -->
-      <div class="flex flex-col items-center justify-center">
-        <button id="fab-add-btn" aria-label="Añadir movimiento (mantén pulsado para dictar por voz)" class="w-14 h-14 -mt-7 rounded-[20px] hero-indigo text-white flex items-center justify-center shadow-xl ring-4 ring-surface transition-all select-none">
-          <span data-ico="add" data-ico-cls="text-[28px]"></span>
+  <!-- LAYER 2: iOS 26 LIQUID GLASS FLOATING 4-TAB CAPSULE + INDEPENDENT '+' QUICK-ADD FAB -->
+  <nav aria-label="Navegación principal" class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-3.5 app-tabbar-safe">
+    <div class="max-w-md mx-auto flex items-center justify-center gap-2.5">
+      <!-- 4-Tab Translucent Liquid Glass Pill -->
+      <div class="pointer-events-auto flex-1 liquid-dock rounded-full grid grid-cols-4 items-center px-1.5 py-1.5 min-h-[62px]">
+        <button onclick="haptic('selection'); switchMainView('inicio')" id="nav-inicio" class="nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1 rounded-full transition-all active-scale">
+          <span class="nav-pill px-3 py-1 rounded-full bg-primary/15 flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="account_balance_wallet" data-ico="account_balance_wallet" data-filled="true" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Bolsillo</span>
         </button>
-        <span class="text-[10px] font-extrabold text-primary mt-0.5 leading-tight">Añadir</span>
+
+        <button onclick="haptic('selection'); switchMainView('analitica')" id="nav-analitica" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale">
+          <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="insights" data-ico="insights" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Plan</span>
+        </button>
+
+        <button onclick="haptic('selection'); switchMainView('cuentas')" id="nav-cuentas" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale relative">
+          <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="groups" data-ico="groups" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Grupos</span>
+        </button>
+
+        <button onclick="haptic('selection'); switchMainView('ajustes')" id="nav-ajustes" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale">
+          <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
+            <span class="nav-ico" data-nav-icon="tune" data-ico="tune" data-ico-cls="text-[20px]"></span>
+          </span>
+          <span class="text-[10px] leading-tight tracking-tight">Más</span>
+        </button>
       </div>
 
-      <!-- Slot 4: Stats -->
-      <button onclick="haptic('selection'); switchMainView('analitica')" id="nav-analitica" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale">
-        <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="insights" data-ico="insights" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Stats</span>
-      </button>
-
-      <!-- Slot 5: Yo -->
-      <button onclick="haptic('selection'); switchMainView('ajustes')" id="nav-ajustes" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale">
-        <span class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all">
-          <span class="nav-ico" data-nav-icon="person" data-ico="person" data-ico-cls="text-[22px]"></span>
-        </span>
-        <span class="text-[11px] leading-tight tracking-tight">Yo</span>
+      <!-- Independent Floating '+' Quick-Add Button (Tap = <3s Sheet | Long-press = Voice) -->
+      <button id="fab-add-btn" aria-label="Añadir gasto rápido (mantén pulsado para dictar por voz)" class="pointer-events-auto w-[60px] h-[60px] rounded-full liquid-fab flex items-center justify-center flex-shrink-0 transition-all active-scale select-none">
+        <span data-ico="add" data-ico-cls="text-[26px]"></span>
       </button>
     </div>
   </nav>
 
   <!-- UNIVERSAL MODAL CONTAINER -->
   <div id="universal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="universal-modal-box" class="bg-surface-container-lowest w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/30 max-h-[92dvh] overflow-y-auto animate-slide-up">
+    <div id="universal-modal-box" class="bg-surface-container-lowest w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 app-tabbar-safe shadow-2xl border border-outline-variant/40 max-h-[92dvh] overflow-y-auto animate-slide-up">
     </div>
   </div>
 

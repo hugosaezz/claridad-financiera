@@ -1140,13 +1140,14 @@
       const item = pendingShortcutPayment;
       pendingShortcutPayment = null;
 
-      if (item.userId && item.userId !== Number(loggedUserId)) {
-        loggedUserId = item.userId;
-        isAdmin = (loggedUserId === 2);
-        localStorage.setItem('logged_user_id', String(loggedUserId));
-        localStorage.setItem('is_admin', isAdmin ? 'true' : 'false');
-        loadLocalStateForCurrentUser();
-        await loadUserPersonalDataFromCloud(loggedUserId);
+      // Security: NEVER switch loggedUserId or escalate isAdmin from URL/shortcut query parameters.
+      // Only apply the shortcut to the currently authenticated session or local mode.
+      if (item.userId && loggedUserId && item.userId !== Number(loggedUserId)) {
+        showToast('🔒 Atajo ignorado: inicia sesión con esa cuenta antes de registrar pagos');
+        return;
+      }
+      if (item.userId && !loggedUserId) {
+        showToast('💾 Pago Apple Pay guardado en modo local (inicia sesión para sincronizar)');
       }
 
       const today = todayStr();
@@ -1381,180 +1382,13 @@
       renderAllViews();
     }
 
-    // Camera Receipt OCR Scanner Modal
+    // Consolidated Camera Receipt OCR Scanner (delegates to unified engine in voice_ocr.js)
     function openReceiptScannerModal() {
-      openUniversalModal(`
-        <div class="flex flex-col gap-4">
-          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
-            <div class="flex items-center gap-2.5">
-              <span class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-                ${ico('photo_camera', 'text-[20px]')}
-              </span>
-              <div>
-                <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Escáner de Tickets (Cámara / OCR)</h3>
-                <p class="text-xs text-on-surface-variant">Haz una foto al ticket para extraer importe y comercio</p>
-              </div>
-            </div>
-            <button onclick="closeUniversalModal()" class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container">${ico('close', 'text-[19px]')}</button>
-          </div>
-
-          <label class="w-full p-5 rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 text-center cursor-pointer flex flex-col items-center gap-2 transition active-scale">
-            <span class="text-primary">${ico('add_a_photo', 'text-[34px]')}</span>
-            <span class="font-label-lg text-sm font-extrabold text-primary">Hacer foto al ticket o elegir de la galería</span>
-            <span class="text-[11px] text-on-surface-variant">Compatible con tickets de supermercado, restaurantes y gasolineras</span>
-            <input type="file" accept="image/*" capture="environment" onchange="processReceiptImageForOCR(this)" class="hidden"/>
-          </label>
-
-          <div id="ocr-status-box" class="hidden p-3 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface flex items-center gap-2">
-            ${ico('sync', 'animate-spin text-primary text-[18px]')}
-            <span id="ocr-status-text">Analizando imagen del ticket...</span>
-          </div>
-
-          <img id="ocr-preview-img" class="hidden w-full max-h-40 object-contain rounded-xl border border-outline-variant/30 bg-black/5"/>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-[11px] font-extrabold uppercase text-on-surface-variant block mb-1">Importe detectado (€)</label>
-              <input id="ocr-amount" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-lg font-extrabold text-on-surface"/>
-            </div>
-            <div>
-              <label class="text-[11px] font-extrabold uppercase text-on-surface-variant block mb-1">Categoría</label>
-              <select id="ocr-cat" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface">
-                ${allCats().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-[11px] font-extrabold uppercase text-on-surface-variant block mb-1">Comercio / Concepto</label>
-              <input id="ocr-note" type="text" placeholder="Ej. Ticket Mercadona" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-sm font-bold text-on-surface"/>
-            </div>
-            <div>
-              <label class="text-[11px] font-extrabold uppercase text-on-surface-variant block mb-1">Fecha</label>
-              <input id="ocr-date" type="date" value="${todayStr()}" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface"/>
-            </div>
-          </div>
-
-          <button onclick="saveScannedReceiptExpense()" class="w-full py-3 rounded-xl bg-primary text-on-primary font-label-lg text-sm font-bold shadow-sm hover:bg-primary-container transition active-scale">
-            Guardar Gasto del Ticket
-          </button>
-        </div>
-      `);
-    }
-
-    async function processReceiptImageForOCR(inputEl) {
-      const file = inputEl.files?.[0];
-      if (!file) return;
-
-      const statusBox = $('#ocr-status-box');
-      const statusText = $('#ocr-status-text');
-      const previewImg = $('#ocr-preview-img');
-      if (statusBox) statusBox.classList.remove('hidden');
-      if (statusText) statusText.textContent = "Leyendo texto e importe del ticket (OCR)...";
-
-      const url = URL.createObjectURL(file);
-      if (previewImg) {
-        previewImg.src = url;
-        previewImg.classList.remove('hidden');
-      }
-
-      try {
-        if (!window.Tesseract) {
-          await new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-            s.onload = resolve;
-            s.onerror = reject;
-            document.head.appendChild(s);
-          });
-        }
-        const res = await window.Tesseract.recognize(file, 'spa');
-        const rawText = res?.data?.text || "";
-        const extracted = extractReceiptDataFromOCRText(rawText, file.name);
-
-        if (extracted.amount > 0 && $('#ocr-amount')) $('#ocr-amount').value = extracted.amount.toFixed(2);
-        if (extracted.merchant && $('#ocr-note')) $('#ocr-note').value = extracted.merchant;
-        if (extracted.cat && $('#ocr-cat')) $('#ocr-cat').value = extracted.cat;
-        if (extracted.date && $('#ocr-date')) $('#ocr-date').value = extracted.date;
-
-        if (statusText) {
-          statusText.textContent = extracted.amount > 0
-            ? `✓ Detectado: ${fmt(extracted.amount)} en ${extracted.merchant}`
-            : `Texto leído. Confirma o ajusta el importe abajo.`;
-        }
-      } catch (e) {
-        if (statusText) statusText.textContent = "Foto cargada. Confirma el importe y guarda.";
-      }
-    }
-
-    function extractReceiptDataFromOCRText(text, fallbackName = "") {
-      const clean = String(text || "");
-      const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-      // 1. Detect merchant from known brands or first non-numeric line
-      let merchant = "Ticket escaneado";
-      const knownBrands = ["Mercadona", "Carrefour", "Lidl", "Aldi", "Consum", "Repsol", "Cepsa", "Zara", "Ikea", "Decathlon", "McDonald", "Starbucks", "Tagliatella", "El Corte Inglés", "Dia", "Eroski"];
-      for (const b of knownBrands) {
-        if (clean.toLowerCase().includes(b.toLowerCase())) {
-          merchant = b;
-          break;
-        }
-      }
-      if (merchant === "Ticket escaneado" && lines.length > 0) {
-        const firstLine = lines.find(l => l.length >= 3 && !/^\d+$/.test(l));
-        if (firstLine) merchant = firstLine.slice(0, 36);
-      }
-
-      // 2. Extract amount (prioritize lines with TOTAL / IMPORTE / EUR / €)
-      let amount = 0;
-      const totalRegex = /(?:total|importe|pagar|venta|eur|€)[^\d]{0,18}(\d{1,4}[\.,]\d{2})/gi;
-      const totalMatches = [...clean.matchAll(totalRegex)].map(m => parseFloat(m[1].replace(',', '.'))).filter(n => n > 0 && n < 10000);
-      if (totalMatches.length > 0) {
-        amount = Math.max(...totalMatches);
+      if (typeof openEnhancedReceiptScannerModal === 'function') {
+        openEnhancedReceiptScannerModal();
       } else {
-        const allNums = [...clean.matchAll(/(\d{1,4}[\.,]\d{2})/g)].map(m => parseFloat(m[1].replace(',', '.'))).filter(n => n > 0 && n < 5000);
-        if (allNums.length > 0) amount = Math.max(...allNums);
+        showToast('Escáner de tickets no disponible');
       }
-
-      // 3. Extract date DD/MM/YYYY or DD-MM-YYYY
-      let date = todayStr();
-      const dateMatch = clean.match(/\b(\d{2})[\/\-](\d{2})[\/\-](20\d{2})\b/);
-      if (dateMatch) {
-        date = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
-      }
-
-      const cat = applyRule(merchant) || guessCatFromMerchant(merchant + " " + fallbackName);
-      return { amount, merchant, cat, date };
-    }
-
-    async function saveScannedReceiptExpense() {
-      const amount = parseAmount($('#ocr-amount')?.value);
-      if (!(amount > 0)) {
-        $('#ocr-amount')?.focus();
-        return;
-      }
-      const note = ($('#ocr-note')?.value || '').trim() || 'Ticket escaneado';
-      const cat = $('#ocr-cat')?.value || 'comida';
-      const date = $('#ocr-date')?.value || todayStr();
-
-      const newExp = {
-        id: uid(),
-        amount: Math.round(amount * 100) / 100,
-        cat,
-        method: 'tarjeta',
-        note: `${note} #ticket`,
-        date,
-        tripId: '',
-        refund: false,
-        ts: Date.now()
-      };
-      S.expenses.push(newExp);
-      closeUniversalModal();
-      viewMk = monthKey(date);
-      renderAllViews();
-      await dbUpsertPersonalExpense(newExp);
-      showToast(`📷 Ticket guardado en Base de Datos: ${fmt(amount)} en ${note} ✓`);
     }
 
     // ============================================================================

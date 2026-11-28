@@ -179,25 +179,9 @@
               title: a.title,
               body: a.body,
               actionLabel: 'Ver detalle',
-              actionCode: `toggleNotificationsDrawer(); switchMainView('ajustes', 'bancos')`
+              actionCode: `toggleNotificationsDrawer(); switchMainView('analitica')`
             });
           }
-        });
-      }
-
-      // 4. Expiring PSD2 bank connections (<= 7 days)
-      if (typeof getExpiringBankConnections === 'function') {
-        getExpiringBankConnections(7, nowMs).forEach(b => {
-          pushCandidate({
-            dedupe_key: `bank_sca_${b.id}_${Math.max(0, b.daysLeft)}`,
-            category: 'security_critical',
-            severity: 'high',
-            icon: 'account_balance',
-            title: `Renovar acceso PSD2: ${b.bankName}`,
-            body: b.daysLeft <= 0 ? 'Consentimiento de 90 días caducado.' : `Caduca en ${b.daysLeft} día(s).`,
-            actionLabel: 'Renovar',
-            actionCode: `toggleNotificationsDrawer(); openConnectBankModal()`
-          });
         });
       }
 
@@ -269,22 +253,6 @@
           actionCode: `markExpenseRefunded('${e.id}'); renderNotificationsDrawerContent()`
         });
       });
-
-      // 8. Expiring warranties (<= 30 days)
-      if (typeof getExpiringWarranties === 'function') {
-        getExpiringWarranties(30, now).forEach(w => {
-          pushCandidate({
-            dedupe_key: `warranty_${w.id}_${w.warranty_until}`,
-            category: 'warranties_refunds',
-            severity: 'info',
-            icon: 'shield',
-            title: `Garantía próxima a vencer: ${w.store_name}`,
-            body: `Vence el ${w.warranty_until} (quedan ${w.daysLeft} días) · ${fmt(Money.fromCents(w.total_cents))}`,
-            actionLabel: 'Ver ticket',
-            actionCode: `toggleNotificationsDrawer(); openReceiptDetailModal('${w.id}')`
-          });
-        });
-      }
 
       // 9. Local backup reminder (every 30 days)
       if (typeof needsLocalBackupReminder === 'function' && needsLocalBackupReminder()) {

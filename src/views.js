@@ -61,12 +61,12 @@
     function updateBottomNavUI() {
       const activeNavKey = (activeMainView === 'gastos') ? 'inicio' : activeMainView;
       const mapIcons = {
-        inicio: 'home',
-        cuentas: 'groups',
+        inicio: 'account_balance_wallet',
         analitica: 'insights',
-        ajustes: 'person'
+        cuentas: 'groups',
+        ajustes: 'tune'
       };
-      ['inicio', 'cuentas', 'analitica', 'ajustes'].forEach(k => {
+      ['inicio', 'analitica', 'cuentas', 'ajustes'].forEach(k => {
         const navBtn = $('#nav-' + k);
         if (!navBtn) return;
         const isActive = (k === activeNavKey);
@@ -74,8 +74,8 @@
         const icoWrap = navBtn.querySelector('.nav-ico');
 
         navBtn.className = isActive
-          ? "nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1.5 rounded-2xl transition-all active-scale"
-          : "nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1.5 rounded-2xl hover:text-primary transition-all active-scale relative";
+          ? "nav-tab flex flex-col items-center justify-center text-primary font-extrabold gap-0.5 py-1 rounded-full transition-all active-scale"
+          : "nav-tab flex flex-col items-center justify-center text-on-surface-variant font-bold gap-0.5 py-1 rounded-full hover:text-primary transition-all active-scale relative";
         navBtn.setAttribute('aria-current', isActive ? 'page' : 'false');
 
         if (pillSpan) {
@@ -84,7 +84,7 @@
             : "nav-pill px-3 py-1 rounded-full flex items-center justify-center transition-all";
         }
         if (icoWrap && mapIcons[k]) {
-          icoWrap.innerHTML = ico(mapIcons[k], 'text-[22px]', isActive);
+          icoWrap.innerHTML = ico(mapIcons[k], 'text-[20px]', isActive);
         }
       });
     }
@@ -502,19 +502,48 @@
 
       el.innerHTML = `
         ${localBackupBannerHtml}
+        ${typeof renderPaydayRitualBannerHtml === 'function' ? renderPaydayRitualBannerHtml(viewMk) : ''}
+
+        <!-- QUICK RITUALS BAR: CHECK-IN 2 MIN + RESUMEN DEL MES (WRAPPED) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="haptic('selection'); openWeeklyCheckinModal(1)" class="bento-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-left active-scale">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-on-surface truncate">Check-in 2 min</p>
+              <p class="text-[10px] text-on-surface-variant truncate">Revisión semanal guiada</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center flex-shrink-0">${ico('check_circle', 'text-[17px]')}</span>
+          </button>
+          <button onclick="haptic('selection'); openMonthlyWrappedModal('${viewMk}')" class="bento-card px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-left active-scale">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-on-surface truncate">Resumen del mes</p>
+              <p class="text-[10px] text-on-surface-variant truncate">Tu Wrapped financiero</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-secondary/12 text-secondary flex items-center justify-center flex-shrink-0">${ico('auto_awesome', 'text-[17px]')}</span>
+          </button>
+        </div>
 
         <!-- HERO EXECUTIVE CARD + KPI BENTO GRID -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
 
-          <!-- FLAGSHIP HERO CARD (2 cols): SALDO DEL MES + MARGEN DIARIO SEGURO + RACHA + INLINE OJO -->
-          <div class="col-span-2 hero-indigo text-white p-5 rounded-3xl flex flex-col justify-between gap-4 relative overflow-hidden">
+          <!-- FLAGSHIP HERO CARD (2 cols): SAFE-TO-SPEND + PACE + P2P PILL + RACHA -->
+          <div class="col-span-2 hero-calm text-white p-5 rounded-3xl flex flex-col justify-between gap-4 relative overflow-hidden">
             <div class="flex items-start justify-between gap-2 relative z-10">
               <div class="flex flex-col min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-label-sm text-[10px] text-indigo-100/90 font-extrabold tracking-widest uppercase">MARGEN DISPONIBLE DEL MES</span>
-                  <button onclick="haptic('selection'); openStreakModal()" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/25 hover:bg-amber-400/35 text-amber-100 border border-amber-300/30 transition active-scale" title="Racha de control: días consecutivos al día">
+                  <span class="font-label-sm text-[10px] text-white/80 font-extrabold tracking-widest uppercase">SAFE-TO-SPEND · DISPONIBLE</span>
+                  <button onclick="haptic('selection'); openStreakModal()" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active-scale tabular-nums" title="Racha de control: días consecutivos al día">
                     🔥 ${streakInfo.days} ${streakInfo.days === 1 ? 'día' : 'días'}
                   </button>
+                  ${(p2p.totalMeDeben > 0 || p2p.totalQueDebo > 0) ? `
+                    <button onclick="haptic('selection'); switchMainView('cuentas', 'balance')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active-scale tabular-nums privacy-val" title="Saldo P2P en tránsito">
+                      P2P ${fmtSigned(p2p.balanceNeto)}
+                    </button>
+                  ` : ''}
+                  ${monthInvestedNetCents(viewMk) !== 0 ? `
+                    <button onclick="haptic('selection'); switchMainView('analitica')" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 border border-emerald-300/30 transition active-scale tabular-nums privacy-val" title="Invertido este mes (no cuenta como gasto)">
+                      Invertido ${fmt0(Money.fromCents(monthInvestedNetCents(viewMk)))}
+                    </button>
+                  ` : ''}
                 </div>
                 <div class="flex items-center gap-2 mt-1.5">
                   <span class="font-display-currency text-[32px] sm:text-[38px] leading-none font-extrabold text-white tracking-tight tabular-nums privacy-val">${fmt(Money.fromCents(proj.availableForVariableCents))}</span>
@@ -525,8 +554,11 @@
                 <div class="flex flex-wrap items-center gap-2 mt-2">
                   <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${proj.status === 'red' ? 'bg-rose-400/25 text-rose-100 border border-rose-300/35' : proj.status === 'amber' ? 'bg-amber-400/25 text-amber-100 border border-amber-300/35' : 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/35'}">
                     ${proj.dailySafeCents >= 0
-                      ? `Hoy puedes gastar <strong class="tabular-nums privacy-val">${fmt0(Money.fromCents(proj.dailySafeCents))}</strong>`
+                      ? `Ritmo seguro: <strong class="tabular-nums privacy-val">${fmt0(Money.fromCents(proj.dailySafeCents))}/día</strong>`
                       : `Excedido en <strong class="tabular-nums privacy-val">${fmt0(Money.fromCents(Math.abs(proj.availableForVariableCents)))}</strong>`}
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/12 text-white/90 tabular-nums">
+                    ${isPaceGood ? '✓ Ritmo en línea' : '⚡ Ritmo acelerado'} (${elapsedMonthPct}% mes)
                   </span>
                   ${proj.dailySafeCents < 0 ? `
                     <button onclick="haptic('medium'); openRescuePlanWizard('${viewMk}')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white text-rose-700 active-scale">
@@ -758,7 +790,7 @@
       return `
         <div class="bento-card p-3.5 rounded-2xl flex flex-col gap-3 ${isMe ? 'ring-1 ring-primary/40' : ''}">
           <div class="flex items-start justify-between gap-2">
-            <div ${isReadOnlyGuest ? '' : `onclick="openCloudUserDetailsModal(${user.id}, '${esc(user.nombre)}')"`} class="flex items-center gap-3 ${isReadOnlyGuest ? '' : 'cursor-pointer group'} min-w-0">
+            <div ${isReadOnlyGuest ? '' : `data-act="cloud-user-details" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}"`} class="flex items-center gap-3 ${isReadOnlyGuest ? '' : 'cursor-pointer group'} min-w-0">
               <div class="w-10 h-10 rounded-full ${avatarBg} flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                 ${initials(user.nombre)}
               </div>
@@ -792,26 +824,26 @@
           ${!isReadOnlyGuest ? `
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/20">
               ${canManageGroup ? `
-                <button onclick="openIndivChargeModal(${user.id}, '${esc(user.nombre)}')" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container transition active-scale">
+                <button data-act="indiv-charge-modal" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container transition active-scale">
                   ${ico('add_circle', 'text-[15px]')}
                   + Cargo
                 </button>
               ` : ''}
 
-              <button onclick="openCloudPaymentModal(${user.id}, '${esc(user.nombre)}', ${deuda})" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl ${canManageGroup ? 'bg-secondary/10 text-secondary hover:bg-secondary/20' : 'bg-primary/10 text-primary hover:bg-primary/20'} font-label-md text-xs font-bold transition active-scale">
+              <button data-act="cloud-pay-modal" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}" data-deuda="${deuda}" class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl ${canManageGroup ? 'bg-secondary/10 text-secondary hover:bg-secondary/20' : 'bg-primary/10 text-primary hover:bg-primary/20'} font-label-md text-xs font-bold transition active-scale">
                 ${ico('check_circle', 'text-[15px]')}
                 ${canManageGroup ? 'Marcar cobrado' : 'He pagado'}
               </button>
 
               ${(!isClear && !isMe) ? `
-                <button onclick="openBizumClaimModal('${esc(user.nombre)}', ${deuda}, '${esc(currGroup ? currGroup.nombre : 'Grupo')}')" class="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale" title="Reclamar por Bizum / WhatsApp">
+                <button data-act="bizum-claim-modal" data-person="${esc(user.nombre)}" data-amount="${deuda}" data-concept="${esc(currGroup ? currGroup.nombre : 'Grupo')}" class="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale" title="Reclamar por Bizum / WhatsApp">
                   ${ico('send', 'text-[15px]')}
                   <span class="hidden sm:inline">Bizum</span>
                 </button>
               ` : ''}
 
               ${canManageGroup ? `
-                <button onclick="undoLastCloudAction(${user.id}, '${esc(user.nombre)}')" class="p-1.5 rounded-xl text-on-surface-variant hover:text-amber-600 hover:bg-amber-500/10 transition" title="Deshacer último movimiento">
+                <button data-act="undo-cloud-action" data-user-id="${user.id}" data-user-name="${esc(user.nombre)}" class="p-1.5 rounded-xl text-on-surface-variant hover:text-amber-600 hover:bg-amber-500/10 transition" title="Deshacer último movimiento">
                   ${ico('undo', 'text-[16px]')}
                 </button>
               ` : ''}
@@ -843,7 +875,7 @@
       return `
         <div class="bento-card p-3.5 rounded-2xl flex flex-col gap-3">
           <div class="flex items-start justify-between gap-2">
-            <div onclick="openPersonSocialTimelineModal('${esc(d.person)}')" class="flex items-center gap-3 cursor-pointer min-w-0">
+            <div data-act="person-timeline" data-person="${esc(d.person)}" class="flex items-center gap-3 cursor-pointer min-w-0">
               <div class="w-10 h-10 rounded-full ${avatarStyle} flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                 ${initials(d.person)}
               </div>
@@ -872,7 +904,7 @@
               Abono
             </button>
             ${isOwed ? `
-              <button onclick="openBizumClaimModal('${esc(d.person)}', ${d.amount}, '${esc(d.note || 'Préstamo P2P')}')" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
+              <button data-act="bizum-claim-modal" data-person="${esc(d.person)}" data-amount="${d.amount}" data-concept="${esc(d.note || 'Préstamo P2P')}" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-tertiary/10 text-tertiary font-label-md text-xs font-bold hover:bg-tertiary/20 transition active-scale">
                 ${ico('send', 'text-[14px]')}
                 Reclamar
               </button>

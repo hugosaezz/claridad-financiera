@@ -197,10 +197,10 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="copySensitiveTextWithAutoClear('${esc(st.phrase)}', 'Frase copiada (se borra del portapapeles en 60s)')" class="py-2 px-3 rounded-xl bg-surface-container text-on-surface text-xs font-extrabold active-scale">
+              <button onclick="copySensitiveToClipboard(e2eWizardState?.phrase || '', 'Frase de recuperación')" class="py-2 px-3 rounded-xl bg-surface-container text-on-surface text-xs font-extrabold active-scale">
                 📋 Copiar (60s)
               </button>
-              <button onclick="exportE2ERecoveryKitHTML('${esc(st.phrase)}')" class="py-2 px-3 rounded-xl bg-secondary/15 text-secondary text-xs font-extrabold active-scale">
+              <button onclick="exportE2ERecoveryKitHTML(e2eWizardState?.phrase || '')" class="py-2 px-3 rounded-xl bg-secondary/15 text-secondary text-xs font-extrabold active-scale">
                 🖨️ Kit recuperación
               </button>
             </div>
@@ -258,7 +258,7 @@
       const fp = computePhraseFingerprint(st.phrase);
       saveE2EConfig({ enabled: true, fingerprint: fp, enabledAt: Date.now() });
       window.__claridadSessionE2EPhrase = st.phrase; // Held in RAM only during active session
-      if (typeof logAuditEvent === 'function') logAuditEvent('e2e_enabled', 'Cifrado E2E AES-256-GCM activado');
+      if (typeof logAuditEvent === 'function') logAuditEvent('e2e_enabled', 'security', 'Cifrado E2E AES-256-GCM activado');
       closeUniversalModal();
       renderAllViews();
       showToast('🛡️ Cifrado E2E AES-256-GCM activado ✓');
@@ -437,45 +437,6 @@
     }
 
     // ----------------------------------------------------------------------------
-    // 8C. LIGHTWEIGHT i18n ARCHITECTURE (ES / EN)
-    // ----------------------------------------------------------------------------
-    const I18N_DICT = {
-      es: {
-        nav_home: 'Inicio',
-        nav_social: 'Social',
-        nav_stats: 'Stats',
-        nav_me: 'Yo',
-        trust_seal: '🔒 Privado · 🚫 Sin anuncios · 🚫 Sin venta de datos · 🛡️ E2E opcional · 💯 Gratis para siempre'
-      },
-      en: {
-        nav_home: 'Home',
-        nav_social: 'Social',
-        nav_stats: 'Stats',
-        nav_me: 'Me',
-        trust_seal: '🔒 Private · 🚫 Zero ads · 🚫 Zero data selling · 🛡️ Optional E2E · 💯 Free forever'
-      }
-    };
-
-    function getAppLocale() {
-      const loc = S?.settings?.locale || 'es';
-      return I18N_DICT[loc] ? loc : 'es';
-    }
-
-    function t(key, fallback = '') {
-      const loc = getAppLocale();
-      return (I18N_DICT[loc] && I18N_DICT[loc][key]) || I18N_DICT.es[key] || fallback || key;
-    }
-
-    function setAppLocale(locale) {
-      if (!I18N_DICT[locale] || !S?.settings) return;
-      S.settings.locale = locale;
-      document.documentElement.lang = locale;
-      saveLocalState(true);
-      renderAllViews();
-      showToast(locale === 'en' ? 'Language set to English ✓' : 'Idioma establecido en Español ✓');
-    }
-
-    // ----------------------------------------------------------------------------
     // 8D. PWA SHARE TARGET HANDLER (Receive Shared Text / Bank Alerts)
     // ----------------------------------------------------------------------------
     function handleIncomingShareTarget() {
@@ -523,61 +484,3 @@
       renderGastosView();
     }
 
-    // ----------------------------------------------------------------------------
-    // 8F. HUMAN CHANGELOG MODAL (Plain Language for Real People)
-    // ----------------------------------------------------------------------------
-    const HUMAN_CHANGELOG = [
-      { version: '2.8', title: 'Cifrado E2E, accesibilidad total y velocidad para años de historial', items: [
-        'Cifrado personal AES-256-GCM con frase de 12 palabras y kit imprimible de recuperación.',
-        'Atajos de teclado (N añadir, / buscar, P privacidad, ? ayuda), alto contraste WCAG y lectores de pantalla.',
-        'Listas virtualizadas para abrir más de 10.000 movimientos al instante.'
-      ]},
-      { version: '2.7', title: 'Centro de notificaciones tranquilo', items: [
-        'Pestañas Nuevas y Anteriores, horas de silencio nocturnas (22:00–08:00) y agrupación anti-ruido.',
-        'Notificaciones locales nativas en iPhone y navegador con preferencias por canal.'
-      ]},
-      { version: '2.6', title: 'Metas con fecha real y gamificación sin culpa', items: [
-        'Simulador con deslizador («¿Y si ahorro X €/mes?») que calcula cuántos meses adelantas tu meta.',
-        'Metas de reducción, plan Deuda Cero, retos opcionales contra ti mismo y vitrina silenciosa de logros.'
-      ]},
-      { version: '2.5', title: 'Conexión bancaria PSD2 y 7 detectores inteligentes', items: [
-        'Conexión bancaria gratuita de solo lectura vía Enable Banking PSD2 + bandeja «Por clasificar».',
-        'Detecta cobros duplicados, subidas silenciosas de precio, comisiones y riesgo de descubierto.'
-      ]},
-      { version: '2.4', title: 'Voz compuesta y escáner OCR por artículos', items: [
-        'Dicta frases completas («Ayer cenamos 68€ con Laura, me debe la mitad») para crear gasto + deuda.',
-        'Escanea tickets con Apple Vision offline en iPhone, reparte por artículos y guarda garantías de 3 años.'
-      ]},
-      { version: '2.3', title: 'Deudas sociales nivel Splitwise', items: [
-        'Reparto en 5 modos exactos al céntimo y algoritmo exacto que reduce transferencias al mínimo.',
-        'Modo invitado estrictamente solo lectura para compartir saldos con total tranquilidad.'
-      ]}
-    ];
-
-    function openHumanChangelogModal() {
-      openUniversalModal(`
-        <div class="flex flex-col gap-3.5">
-          <div class="flex items-center justify-between border-b border-outline-variant/25 pb-2.5">
-            <div>
-              <h3 class="font-headline-sm text-base font-extrabold text-on-surface">✨ Novedades de Claridad Financiera</h3>
-              <p class="text-[11px] text-on-surface-variant">Versión ${esc(APP_BUILD_INFO.version)} · 100% gratis y privado</p>
-            </div>
-            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
-          </div>
-
-          <div class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-0.5">
-            ${HUMAN_CHANGELOG.map(rel => `
-              <div class="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/35 flex flex-col gap-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-primary/12 text-primary">v${esc(rel.version)}</span>
-                  <h4 class="text-xs font-extrabold text-on-surface">${esc(rel.title)}</h4>
-                </div>
-                <ul class="text-[11px] text-on-surface-variant space-y-1 list-disc pl-4">
-                  ${rel.items.map(it => `<li>${esc(it)}</li>`).join('')}
-                </ul>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `);
-    }

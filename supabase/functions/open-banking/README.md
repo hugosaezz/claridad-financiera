@@ -12,11 +12,14 @@ Tu clave privada RSA (`.pem`) vive únicamente en los secretos de Supabase y **n
    ```bash
    openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in private.pem -out private_pkcs8.pem
    ```
-4. Sube los secretos y despliega la función en tu proyecto de Supabase:
+4. Sube los secretos (incluyendo allowlists de origen y redirección) y despliega la función **con verificación JWT activada** en tu proyecto de Supabase:
    ```bash
    supabase secrets set ENABLE_BANKING_APP_ID="TU_APP_ID"
    supabase secrets set ENABLE_BANKING_REDIRECT_URL="https://hugosaezz.github.io/claridad-financiera/"
+   supabase secrets set ALLOWED_ORIGINS="https://hugosaezz.github.io"
+   supabase secrets set ALLOWED_REDIRECT_URLS="https://hugosaezz.github.io/claridad-financiera/"
    supabase secrets set ENABLE_BANKING_PRIVATE_KEY="$(cat private_pkcs8.pem)"
-   supabase functions deploy open-banking --no-verify-jwt
+   supabase functions deploy open-banking
    ```
+   *(Asegúrate también de ejecutar `supabase_migration.sql` para crear la tabla `public.open_banking_sessions` con RLS.)*
 5. Abre **Claridad Financiera → Yo → Bancos y Alertas → Conectar banco** y autoriza tu banco con PSD2 de solo lectura (válido 90 días, revocable en 1 toque).

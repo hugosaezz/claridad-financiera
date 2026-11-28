@@ -16,9 +16,166 @@
       if (typeof stopCompoundVoiceListen === 'function') stopCompoundVoiceListen();
     }
 
-    function openQuickActionSheet() {
+    let quickAddMode = 'exp';
+    let quickAddCat = 'comida';
+
+    function populateQuickAddInvestments() {
+      const sel = $('#qa-inv-target');
+      if (!sel) return;
+      const list = (S?.investments || []).filter(i => i && !i.archived);
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="__default__">Mi Cartera (Fondos / ETF)</option>`;
+      } else {
+        sel.innerHTML = list.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${esc(investmentKindById(i.kind).name)})</option>`).join('');
+      }
+    }
+
+    function selectQuickAddMode(mode) {
+      quickAddMode = ['exp', 'inv', 'inc'].includes(mode) ? mode : 'exp';
+      haptic('selection');
+      $$('.qa-mode-btn').forEach(btn => {
+        const active = btn.dataset.qaMode === quickAddMode;
+        btn.className = active
+          ? 'qa-mode-btn py-2 rounded-xl text-xs font-extrabold bg-surface-container-lowest text-primary shadow-xs transition'
+          : 'qa-mode-btn py-2 rounded-xl text-xs font-bold text-on-surface-variant transition';
+      });
+      $('#qa-cat-pills')?.classList.toggle('hidden', quickAddMode !== 'exp');
+      $('#qa-cat-pills')?.classList.toggle('flex', quickAddMode === 'exp');
+      $('#qa-inv-wrap')?.classList.toggle('hidden', quickAddMode !== 'inv');
+      $('#qa-inv-wrap')?.classList.toggle('flex', quickAddMode === 'inv');
+      $('#qa-inc-wrap')?.classList.toggle('hidden', quickAddMode !== 'inc');
+      $('#qa-inc-wrap')?.classList.toggle('flex', quickAddMode === 'inc');
+      if (quickAddMode === 'inv') populateQuickAddInvestments();
+      const btn = $('#qa-submit-btn');
+      if (btn) {
+        btn.textContent = quickAddMode === 'inv' ? 'Registrar aportación' : (quickAddMode === 'inc' ? 'Guardar ingreso' : 'Guardar gasto');
+        btn.className = quickAddMode === 'inv'
+          ? 'w-full py-3.5 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm shadow-sm transition active-scale'
+          : (quickAddMode === 'inc'
+            ? 'w-full py-3.5 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm shadow-sm transition active-scale'
+            : 'w-full py-3.5 rounded-2xl bg-primary text-on-primary font-extrabold text-sm shadow-sm hover:bg-primary-container transition active-scale');
+      }
+    }
+
+    function selectQuickAddCat(catId) {
+      quickAddCat = catId || 'comida';
+      haptic('selection');
+      $$('.qa-cat-btn').forEach(btn => {
+        const active = btn.dataset.qaCat === quickAddCat;
+        btn.className = active
+          ? 'qa-cat-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-on-primary flex-shrink-0 transition active-scale'
+          : 'qa-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant flex-shrink-0 transition active-scale';
+      });
+    }
+
+    async function submitQuickAddFast() {
+      const amtInput = $('#qa-amount');
+      const noteInput = $('#qa-note');
+      const amountCents = Money.toCents(parseAmount(amtInput?.value));
+      if (!(amountCents > 0)) {
+        amtInput?.focus();
+        showToast('Introduce un importe válido');
+        return;
+      }
+      const note = (noteInput?.value || '').trim();
+      const baseCur = S?.settings?.currency || 'EUR';
+
+      if (quickAddMode === 'inv') {
+        if (!Array.isArray(S.investments)) S.investments = [];
+        if (!Array.isArray(S.investmentTransfers)) S.investmentTransfers = [];
+        let invId = $('#qa-inv-target')?.value || '__default__';
+        if (invId === '__default__' || !S.investments.some(x => x.id === invId)) {
+          const defInv = {
+            id: 'inv_' + uid(), name: 'Mi Cartera (ETF)', kind: 'etf', account_id: '', currency: baseCur,
+            dca_monthly_cents: 0, dca_day: 5, dca_auto: false, current_value_cents: null, last_valued_at: null, color: '#1F5EFF', archived: false
+          };
+          S.investments.push(defInv);
+          invId = defInv.id;
+          saveLocalState(true);
+        }
+        const tx = {
+          id: 'itx_' + uid(), db_id: null, investment_id: invId, from_account_id: 'acc_main',
+          kind: 'deposit', amount_cents: amountCents, amount_base_cents: amountCents, currency: baseCur,
+          date: todayStr(), note: note || 'Aportación mensual', autoDcaId: '', ts: Date.now()
+        };
+        S.investmentTransfers.push(tx);
+        if (amtInput) amtInput.value = '';
+        if (noteInput) noteInput.value = '';
+        closeQuickActionSheet();
+        viewMk = monthKey(tx.date);
+        haptic('success');
+        renderAllViews();
+        await dbUpsertPersonalInvestment(tx);
+        showToast(`Invertido: ${fmt(Money.fromCents(amountCents))} (no suma como gasto)`, 'Deshacer', async () => {
+          await dbDeletePersonalInvestment(tx.id);
+          renderAllViews();
+          showToast('Aportación deshecha ✓');
+        }, 5000);
+        return;
+      }
+
+      if (quickAddMode === 'inc') {
+        const incCat = $('#qa-inc-cat')?.value || 'extra';
+        const newInc = enrichTransactionMoney({
+          id: uid(), amount_cents: amountCents, amount: Money.fromCents(amountCents),
+          cat: incCat, source: note || incById(incCat).name, note: '', date: todayStr()
+        }, 'inc');
+        S.incomes.push(newInc);
+        if (amtInput) amtInput.value = '';
+        if (noteInput) noteInput.value = '';
+        closeQuickActionSheet();
+        viewMk = monthKey(newInc.date);
+        haptic('success');
+        renderAllViews();
+        await dbUpsertPersonalIncome(newInc);
+        showToast(`Ingreso guardado: +${fmt(newInc.amount)}`, 'Deshacer', async () => {
+          await dbDeletePersonalIncome(newInc.id);
+          renderAllViews();
+          showToast('Ingreso deshecho ✓');
+        }, 5000);
+        return;
+      }
+
+      const autoCat = note ? applyRule(note) : null;
+      const cat = autoCat || quickAddCat || 'comida';
+      const newExp = enrichTransactionMoney({
+        id: uid(),
+        amount_cents: amountCents,
+        amount: Money.fromCents(amountCents),
+        cat,
+        method: 'tarjeta',
+        note: note || catById(cat).name,
+        date: todayStr(),
+        tripId: '',
+        refund: false,
+        ts: Date.now()
+      }, 'exp');
+
+      S.expenses.push(newExp);
+      if (amtInput) amtInput.value = '';
+      if (noteInput) noteInput.value = '';
+      closeQuickActionSheet();
+      viewMk = monthKey(newExp.date);
+      haptic('success');
+      renderAllViews();
+      await dbUpsertPersonalExpense(newExp);
+      showToast(
+        `Gasto guardado: −${fmt(newExp.amount)} (${catById(cat).name})`,
+        'Deshacer',
+        async () => {
+          await dbDeletePersonalExpense(newExp.id);
+          renderAllViews();
+          showToast('Gasto deshecho ✓');
+        },
+        5000
+      );
+    }
+
+    function openQuickActionSheet(defaultMode = 'exp') {
       const sheet = $('#quick-action-sheet');
       if (!sheet) return;
+      selectQuickAddMode(defaultMode);
+      selectQuickAddCat(quickAddCat || 'comida');
       const presetsWrap = $('#quick-sheet-presets');
       if (presetsWrap) {
         const list = (S && Array.isArray(S.quickPresets)) ? S.quickPresets : [];
@@ -43,6 +200,7 @@
         }
       }
       sheet.classList.remove('hidden');
+      setTimeout(() => $('#qa-amount')?.focus(), 120);
     }
     function closeQuickActionSheet() {
       $('#quick-action-sheet')?.classList.add('hidden');
@@ -178,7 +336,7 @@
                 <p class="font-label-lg text-sm font-bold text-on-surface">${esc(d.person)} (${fmt(d.amount)})</p>
                 <p class="text-xs text-on-surface-variant">${esc(d.note)} • Venció ${fmtDay(d.due)}</p>
               </div>
-              <button onclick="sendIndividualWhatsAppClaim('${esc(d.person)}', ${d.amount}, '${esc(d.note)}')" class="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold">Recordar</button>
+              <button data-act="whatsapp-claim" data-person="${esc(d.person)}" data-amount="${d.amount}" data-note="${esc(d.note)}" class="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold">Recordar</button>
             </div>`;
         });
       }
@@ -371,18 +529,17 @@
         return;
       }
 
-      const hashedPin = await hashSecretSHA256(pin, 'user_' + user.id);
-      const isAlreadyHashed = userPass.startsWith('sha256:') || userPass.startsWith('fnv:');
-      const valid = isAlreadyHashed ? (hashedPin === userPass) : (pin === userPass);
+      const valid = await verifySecretHash(pin, userPass, 'user_' + user.id, true);
 
       if (!valid) {
         alert(`Contraseña / PIN incorrecto para ${user.nombre}.`);
         return;
       }
 
-      // Transparently upgrade legacy plaintext password to cryptographic hash
-      if (!isAlreadyHashed && supabaseClient) {
-        supabaseClient.from('usuarios').update({ password: hashedPin }).eq('id', user.id).then(() => {});
+      // Transparently upgrade legacy plaintext / SHA-256 / FNV password to salted PBKDF2-SHA256
+      if (!userPass.startsWith('pbkdf2:') && !userPass.startsWith('sha256_iter:') && supabaseClient) {
+        const upgradedHash = await hashSecretPBKDF2(pin);
+        supabaseClient.from('usuarios').update({ password: upgradedHash }).eq('id', user.id).then(() => {});
       }
 
       logAuditEvent('auth_login', 'session', user.nombre);
@@ -457,9 +614,10 @@
       }
 
       closeUniversalModal();
+      const hashedNewPin = await hashSecretPBKDF2(pin);
       const { data: created, error } = await supabaseClient
         .from('usuarios')
-        .insert([{ nombre: name, deuda: 0, password: pin }])
+        .insert([{ nombre: name, deuda: 0, password: hashedNewPin }])
         .select();
 
       if (error || !created || created.length === 0) {
@@ -468,9 +626,6 @@
       }
 
       const newUser = created[0];
-      // Upgrade freshly created account password to salted SHA-256 hash using its assigned ID
-      const hashedNewPin = await hashSecretSHA256(pin, 'user_' + newUser.id);
-      await supabaseClient.from('usuarios').update({ password: hashedNewPin }).eq('id', newUser.id);
       const genGroupId = window.generalGroupId || 1;
       if (joinGen && genGroupId) {
         await supabaseClient.from('grupo_usuarios').insert([{
@@ -495,9 +650,10 @@
     async function updateMySupabasePin() {
       const newPin = ($('#modal-new-pin')?.value || '').trim();
       if (!newPin || !loggedUserId || !supabaseClient) return;
-      await supabaseClient.from('usuarios').update({ password: newPin }).eq('id', loggedUserId);
+      const hashedPin = await hashSecretPBKDF2(newPin);
+      await supabaseClient.from('usuarios').update({ password: hashedPin }).eq('id', loggedUserId);
       closeUniversalModal();
-      showToast("PIN actualizado en Supabase ✓");
+      showToast("PIN actualizado de forma segura en Supabase ✓");
       await cargarDatosSupabase();
     }
 
@@ -507,9 +663,13 @@
       if (!u) return;
       const newName = prompt(`Nombre del usuario #${u.id}:`, u.nombre);
       if (newName === null) return;
-      const newPin = prompt(`PIN de acceso para ${newName}:`, u.password || '0000');
+      const newPin = prompt(`Nuevo PIN para ${newName} (déjalo vacío para mantener el actual):`, '');
       if (newPin === null) return;
-      await supabaseClient.from('usuarios').update({ nombre: newName.trim(), password: newPin.trim() }).eq('id', u.id);
+      const patch = { nombre: newName.trim() };
+      if (newPin.trim()) {
+        patch.password = await hashSecretPBKDF2(newPin.trim());
+      }
+      await supabaseClient.from('usuarios').update(patch).eq('id', u.id);
       showToast("Usuario actualizado ✓");
       await cargarDatosSupabase();
     }
@@ -786,10 +946,10 @@ ALTER TABLE public.movimientos
 
       if (globalSplitMode === 'exact') {
         const inputs = [...$$('[data-exact-member]')];
-        const items = inputs.map(inp => ({
-          uidNum: Number(inp.dataset.exactMember),
-          amt: Math.round(parseAmount(inp.value) * 100) / 100
-        })).filter(x => x.amt > 0);
+        const items = inputs.map(inp => {
+          const cents = Money.toCents(parseAmount(inp.value));
+          return { uidNum: Number(inp.dataset.exactMember), cents, amt: Money.fromCents(cents) };
+        }).filter(x => x.cents > 0);
 
         if (items.length === 0) return;
         closeUniversalModal();
@@ -797,7 +957,7 @@ ALTER TABLE public.movimientos
         for (const it of items) {
           const u = sbUsuariosGrupo.find(x => Number(x.id) === it.uidNum);
           if (!u) continue;
-          const nuevaDeuda = parseFloat(u.deuda || 0) + it.amt;
+          const nuevaDeuda = Money.fromCents(Money.toCents(u.deuda || 0) + it.cents);
           if (u.relacion_id) {
             await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
           } else {
@@ -819,16 +979,18 @@ ALTER TABLE public.movimientos
         return;
       }
 
-      const total = parseAmount($('#global-split-amount')?.value);
+      const totalCents = Money.toCents(parseAmount($('#global-split-amount')?.value));
       const checkedIds = [...$$('[data-split-member]:checked')].map(el => Number(el.dataset.splitMember));
-      if (!(total > 0) || checkedIds.length === 0) return;
+      if (!(totalCents > 0) || checkedIds.length === 0) return;
       closeUniversalModal();
 
-      const porCabeza = Math.round((total / checkedIds.length) * 100) / 100;
-      for (const uidNum of checkedIds) {
+      const sharesCents = Money.splitEqual(totalCents, checkedIds.length);
+      for (let i = 0; i < checkedIds.length; i++) {
+        const uidNum = checkedIds[i];
         const u = sbUsuariosGrupo.find(x => Number(x.id) === uidNum);
         if (!u) continue;
-        const nuevaDeuda = parseFloat(u.deuda || 0) + porCabeza;
+        const shareCents = sharesCents[i];
+        const nuevaDeuda = Money.fromCents(Money.toCents(u.deuda || 0) + shareCents);
         if (u.relacion_id) {
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
         } else {
@@ -837,7 +999,7 @@ ALTER TABLE public.movimientos
         nuevosMovs.push({
           usuario_id: u.id,
           tipo: 'cargo',
-          monto: porCabeza,
+          monto: Money.fromCents(shareCents),
           concepto: concept,
           estado: 'completado',
           categoria: categoria,
@@ -846,7 +1008,7 @@ ALTER TABLE public.movimientos
       }
 
       await supabaseClient.from('movimientos').insert(nuevosMovs);
-      showToast(`Cargo repartido (${fmt(porCabeza)} c/u) ✓`);
+      showToast(`Cargo repartido (${fmt(Money.fromCents(sharesCents[0]))} c/u) ✓`);
       await cargarDatosSupabase();
     }
 
@@ -892,15 +1054,16 @@ ALTER TABLE public.movimientos
         showToast("🔒 Vista de solo consulta. Inicia sesión para añadir cargos.");
         return;
       }
-      const amount = parseAmount($('#indiv-cloud-amount')?.value);
+      const amountCents = Money.toCents(parseAmount($('#indiv-cloud-amount')?.value));
+      const amount = Money.fromCents(amountCents);
       const concept = ($('#indiv-cloud-concept')?.value || '').trim() || 'Cargo Individual';
       const categoria = $('#indiv-cloud-cat')?.value || 'Individual';
-      if (!(amount > 0) || !supabaseClient) return;
+      if (!(amountCents > 0) || !supabaseClient) return;
       closeUniversalModal();
 
       const u = sbUsuariosGrupo.find(x => Number(x.id) === Number(userId));
       if (!u) return;
-      const nuevaDeuda = parseFloat(u.deuda || 0) + amount;
+      const nuevaDeuda = Money.fromCents(Money.toCents(u.deuda || 0) + amountCents);
       if (u.relacion_id) {
         await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
       } else {
@@ -949,12 +1112,20 @@ ALTER TABLE public.movimientos
             <input id="cloud-pay-amount" type="number" step="0.01" value="${Number(currentDeuda || 0).toFixed(2)}" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-2xl font-extrabold text-secondary text-center"/>
           </div>
           ${loggedUserId ? `
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 text-xs font-bold text-on-surface cursor-pointer">
-              <input id="cloud-pay-reflect-mensual" type="checkbox" class="w-4 h-4 rounded text-primary"/>
-              <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Control Mensual` : `Apuntar también como Ingreso (+) en mi Control Mensual`}</span>
-            </label>
+            <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 flex flex-col gap-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-on-surface cursor-pointer">
+                <input id="cloud-pay-reflect-mensual" type="checkbox" class="w-4 h-4 rounded text-primary"/>
+                <span>${isMyOwnDebt ? `Apuntar también como Gasto (−) en mi Bolsillo` : `Reflejar cobro en mi Bolsillo`}</span>
+              </label>
+              ${!isMyOwnDebt ? `
+                <select id="cloud-pay-offset-cat" class="w-full px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface">
+                  <option value="__income__">Como ingreso Bizum (+)</option>
+                  ${allCats().map(c => `<option value="${esc(c.id)}">Compensar gasto en ${esc(c.name)} (neto real)</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
           ` : ''}
-          <button onclick="submitCloudPayment(${userId}, '${esc(userName)}', '${esc(gName)}')" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
+          <button data-act="submit-cloud-pay" data-user-id="${userId}" data-user-name="${esc(userName)}" data-group-name="${esc(gName)}" class="w-full py-3 rounded-xl bg-secondary text-on-secondary font-label-lg text-sm font-bold hover:opacity-95 transition active-scale">
             ${canApproveDirectly ? 'Confirmar Pago Recibido' : 'Avisar de mi Pago'}
           </button>
         </div>
@@ -968,6 +1139,7 @@ ALTER TABLE public.movimientos
       }
       const amount = parseAmount($('#cloud-pay-amount')?.value);
       const reflectInMensual = !!$('#cloud-pay-reflect-mensual')?.checked;
+      const offsetCat = $('#cloud-pay-offset-cat')?.value || '__income__';
       if (!(amount > 0) || !supabaseClient) return;
       closeUniversalModal();
 
@@ -988,9 +1160,10 @@ ALTER TABLE public.movimientos
       if (canApproveDirectly) {
         const rel = sbAllGroupRelations.find(r => String(r.grupo_id) === String(currentGroupId) && Number(r.usuario_id) === Number(userId));
         if (rel) {
-          const nuevaDeuda = Math.max(0, parseFloat(rel.deuda || 0) - amount);
+          const nuevaDeudaCents = Math.max(0, Money.toCents(rel.deuda || 0) - Money.toCents(amount));
+          const nuevaDeuda = Money.fromCents(nuevaDeudaCents);
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', rel.id);
-          if (nuevaDeuda === 0 && typeof confetti === 'function') {
+          if (nuevaDeudaCents === 0 && typeof confetti === 'function') {
             confetti({ particleCount: 130, spread: 70, origin: { y: 0.6 } });
           }
         }
@@ -1011,6 +1184,8 @@ ALTER TABLE public.movimientos
           };
           S.expenses.push(newExp);
           await dbUpsertPersonalExpense(newExp);
+        } else if (offsetCat && offsetCat !== '__income__') {
+          await recordP2PCategoryCompensation(Money.toCents(amount), offsetCat, userName, `Compensación ${gName}`);
         } else {
           const newInc = {
             id: uid(),
@@ -1034,13 +1209,14 @@ ALTER TABLE public.movimientos
       await supabaseClient.from('movimientos').update({ estado: 'completado' }).eq('id', movId);
       const u = sbUsuariosGrupo.find(x => Number(x.id) === Number(userId));
       if (u) {
-        const nuevaDeuda = Math.max(0, parseFloat(u.deuda || 0) - parseFloat(monto));
+        const nuevaDeudaCents = Math.max(0, Money.toCents(u.deuda || 0) - Money.toCents(monto));
+        const nuevaDeuda = Money.fromCents(nuevaDeudaCents);
         if (u.relacion_id) {
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
         } else {
           await supabaseClient.from('usuarios').update({ deuda: nuevaDeuda }).eq('id', userId);
         }
-        if (nuevaDeuda === 0 && typeof confetti === 'function') {
+        if (nuevaDeudaCents === 0 && typeof confetti === 'function') {
           confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
         }
       }
@@ -1068,9 +1244,11 @@ ALTER TABLE public.movimientos
 
       const u = sbUsuariosGrupo.find(x => Number(x.id) === Number(userId));
       if (u) {
-        let nuevaDeuda = parseFloat(u.deuda || 0);
-        if (lastMov.tipo === 'cargo') nuevaDeuda = Math.max(0, nuevaDeuda - parseFloat(lastMov.monto));
-        else if (lastMov.tipo === 'pago') nuevaDeuda = nuevaDeuda + parseFloat(lastMov.monto);
+        let nuevaDeudaCents = Money.toCents(u.deuda || 0);
+        const movCents = Money.toCents(lastMov.monto || 0);
+        if (lastMov.tipo === 'cargo') nuevaDeudaCents = Math.max(0, nuevaDeudaCents - movCents);
+        else if (lastMov.tipo === 'pago') nuevaDeudaCents = nuevaDeudaCents + movCents;
+        const nuevaDeuda = Money.fromCents(nuevaDeudaCents);
 
         if (u.relacion_id) {
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
@@ -1157,11 +1335,11 @@ ALTER TABLE public.movimientos
           </div>
           <div class="flex items-center justify-between pt-2">
             ${isAdmin ? `
-              <button onclick="closeUniversalModal(); removeMemberFromCurrentGroup(${userId}, '${esc(userName)}')" class="text-xs font-bold text-tertiary hover:underline">
+              <button data-act="remove-group-member" data-user-id="${userId}" data-user-name="${esc(userName)}" class="text-xs font-bold text-tertiary hover:underline">
                 Quitar del grupo actual
               </button>` : '<span></span>'}
             ${totalGlobal > 0 ? `
-              <button onclick="sendIndividualWhatsAppClaim('${esc(userName)}', ${totalGlobal}, 'Cuentas acumuladas')" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold">
+              <button data-act="whatsapp-claim" data-person="${esc(userName)}" data-amount="${totalGlobal}" data-note="Cuentas acumuladas" class="px-4 py-2 rounded-xl bg-secondary text-white text-xs font-bold">
                 Reclamar total por WhatsApp
               </button>` : ''}
           </div>
@@ -1251,22 +1429,22 @@ ALTER TABLE public.movimientos
                 <span class="text-[10px] font-extrabold uppercase text-on-surface-variant">Concepto Bizum</span>
                 <p class="font-label-lg text-xs font-bold text-on-surface truncate">${esc(bizumConcept)}</p>
               </div>
-              <button onclick="copySensitiveToClipboard('${esc(bizumConcept)}', 'Concepto Bizum')" class="py-1.5 px-2.5 rounded-xl bg-primary/15 text-primary text-xs font-extrabold hover:bg-primary/25 transition">
+              <button data-act="copy-sensitive" data-text="${esc(bizumConcept)}" data-label="Concepto Bizum" class="py-1.5 px-2.5 rounded-xl bg-primary/15 text-primary text-xs font-extrabold hover:bg-primary/25 transition">
                 Copiar concepto
               </button>
             </div>
           </div>
 
-          <button onclick="shareTextNatively('Recordatorio Bizum', '${esc(fullText)}')" class="w-full py-2.5 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-1.5 active-scale">
+          <button data-act="share-native" data-title="Recordatorio Bizum" data-text="${esc(fullText)}" class="w-full py-2.5 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-high transition flex items-center justify-center gap-1.5 active-scale">
             ${ico('ios_share', 'text-[17px]')}
             Compartir / Copiar recordatorio
           </button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="closeUniversalModal(); sendConfigurableReminder('${esc(personName)}', ${Money.toCents(amount)}, 'suave')" class="py-2.5 px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
+            <button data-act="send-reminder" data-close-modal="1" data-person="${esc(personName)}" data-cents="${Money.toCents(amount)}" data-tone="suave" class="py-2.5 px-3 rounded-xl bg-secondary text-on-secondary font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
               🙂 WhatsApp suave
             </button>
-            <button onclick="closeUniversalModal(); sendConfigurableReminder('${esc(personName)}', ${Money.toCents(amount)}, 'humor')" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
+            <button data-act="send-reminder" data-close-modal="1" data-person="${esc(personName)}" data-cents="${Money.toCents(amount)}" data-tone="humor" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-label-md text-xs font-extrabold hover:opacity-95 transition flex items-center justify-center gap-1.5 active-scale">
               ☕ Con humor
             </button>
           </div>
@@ -1366,6 +1544,374 @@ ALTER TABLE public.movimientos
               Ambos métodos categorizan el comercio automáticamente y sincronizan el gasto en tu cuenta de <strong>Supabase Cloud (#${uidNum})</strong> para que aparezca tanto en la web como en la app <code>.ipa</code>.
             </p>
           </div>
+        </div>
+      `);
+    }
+
+    // ============================================================================
+    // 15B. INVESTMENTS, SINKING FUNDS, PAYDAY RITUAL, P2P COMPENSATION,
+    //      MINIMUM BIZUM SETTLEMENTS, WEEKLY CHECK-IN & MONTHLY WRAPPED (0 €)
+    // ============================================================================
+    function openInvestmentModal(invId = null) {
+      const inv = invId ? (S.investments || []).find(x => x.id === invId) : null;
+      const baseCur = S?.settings?.currency || 'EUR';
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">${inv ? 'Editar activo' : 'Nuevo activo de inversión'}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-edit-id" value="${inv ? esc(inv.id) : ''}"/>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Nombre del activo / bolsa</label>
+            <input id="inv-name" type="text" value="${inv ? esc(inv.name) : ''}" placeholder="Ej. MSCI World ETF, Cuenta Remunerada..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Tipo</label>
+              <select id="inv-kind" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface">
+                ${INVESTMENT_KINDS.map(k => `<option value="${k.id}" ${(inv?.kind || 'etf') === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">DCA mensual (${esc(baseCur)})</label>
+              <input id="inv-dca" type="number" step="10" value="${inv?.dca_monthly_cents ? Money.fromCents(inv.dca_monthly_cents) : ''}" placeholder="Ej. 200" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-extrabold text-on-surface tabular-nums"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 items-center">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Día DCA (1-28)</label>
+              <input id="inv-dca-day" type="number" min="1" max="28" value="${inv?.dca_day || 5}" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface tabular-nums"/>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-on-surface mt-4 cursor-pointer">
+              <input id="inv-dca-auto" type="checkbox" ${inv?.dca_auto ? 'checked' : ''} class="w-4 h-4 rounded text-primary"/>
+              Incluir en Día de Nómina
+            </label>
+          </div>
+          <button onclick="saveInvestmentAsset()" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Guardar activo</button>
+          ${inv ? `<button data-act="inv-archive" data-inv-id="${esc(inv.id)}" class="w-full py-2 rounded-xl bg-tertiary/10 text-tertiary text-xs font-bold">Archivar activo</button>` : ''}
+        </div>
+      `);
+    }
+
+    function saveInvestmentAsset() {
+      const id = ($('#inv-edit-id')?.value || '').trim();
+      const name = ($('#inv-name')?.value || '').trim();
+      if (!name) { showToast('Escribe un nombre para el activo'); return; }
+      const kind = $('#inv-kind')?.value || 'etf';
+      const dcaCents = Math.max(0, Money.toCents(parseAmount($('#inv-dca')?.value)));
+      const dcaDay = Math.max(1, Math.min(28, parseInt($('#inv-dca-day')?.value || '5', 10) || 5));
+      const dcaAuto = !!$('#inv-dca-auto')?.checked;
+      const kObj = investmentKindById(kind);
+      if (!Array.isArray(S.investments)) S.investments = [];
+
+      if (id) {
+        const existing = S.investments.find(x => x.id === id);
+        if (existing) {
+          existing.name = name; existing.kind = kind; existing.dca_monthly_cents = dcaCents;
+          existing.dca_day = dcaDay; existing.dca_auto = dcaAuto; existing.color = kObj.color;
+        }
+      } else {
+        S.investments.push({
+          id: 'inv_' + uid(), name, kind, account_id: '', currency: S?.settings?.currency || 'EUR',
+          dca_monthly_cents: dcaCents, dca_day: dcaDay, dca_auto: dcaAuto,
+          current_value_cents: null, last_valued_at: null, color: kObj.color, archived: false
+        });
+      }
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Activo «${name}» guardado ✓`);
+    }
+
+    function deleteInvestmentAsset(invId) {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      inv.archived = true;
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast('Activo archivado');
+    }
+
+    function openInvestmentDepositModal(invId, defaultKind = 'deposit') {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">${esc(inv.name)}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-tx-id" value="${esc(inv.id)}"/>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="inv-tx-kind" class="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface">
+              <option value="deposit" ${defaultKind === 'deposit' ? 'selected' : ''}>Aportar a inversión</option>
+              <option value="withdraw" ${defaultKind === 'withdraw' ? 'selected' : ''}>Retirar a liquidez</option>
+            </select>
+            <input id="inv-tx-date" type="date" value="${todayStr()}" class="px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface"/>
+          </div>
+          <input id="inv-tx-amount" type="number" inputmode="decimal" step="0.01" value="${inv.dca_monthly_cents ? Money.fromCents(inv.dca_monthly_cents) : ''}" placeholder="0,00" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 text-2xl font-extrabold text-center text-secondary tabular-nums"/>
+          <input id="inv-tx-note" type="text" placeholder="Nota opcional (ej. Aportación mensual)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm text-on-surface"/>
+          <p class="text-[11px] text-on-surface-variant">Se descuenta del Safe-to-Spend pero <strong>no cuenta como gasto</strong>.</p>
+          <button onclick="submitInvestmentTransfer()" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Confirmar movimiento</button>
+        </div>
+      `);
+    }
+
+    async function submitInvestmentTransfer() {
+      const invId = $('#inv-tx-id')?.value || '';
+      const kind = $('#inv-tx-kind')?.value === 'withdraw' ? 'withdraw' : 'deposit';
+      const amountCents = Money.toCents(parseAmount($('#inv-tx-amount')?.value));
+      const date = $('#inv-tx-date')?.value || todayStr();
+      const note = ($('#inv-tx-note')?.value || '').trim() || (kind === 'withdraw' ? 'Retirada cartera' : 'Aportación cartera');
+      if (!invId || !(amountCents > 0)) { showToast('Introduce un importe válido'); return; }
+      const baseCur = S?.settings?.currency || 'EUR';
+      const tx = {
+        id: 'itx_' + uid(), db_id: null, investment_id: invId, from_account_id: 'acc_main',
+        kind, amount_cents: amountCents, amount_base_cents: amountCents, currency: baseCur,
+        date, note, autoDcaId: '', ts: Date.now()
+      };
+      if (!Array.isArray(S.investmentTransfers)) S.investmentTransfers = [];
+      S.investmentTransfers.push(tx);
+      closeUniversalModal();
+      viewMk = monthKey(date);
+      renderAllViews();
+      await dbUpsertPersonalInvestment(tx);
+      showToast(kind === 'withdraw' ? `Retirada registrada: +${fmt(Money.fromCents(amountCents))}` : `Aportación invertida: ${fmt(Money.fromCents(amountCents))} ✓`);
+    }
+
+    function openInvestmentValuateModal(invId) {
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      const curVal = inv.current_value_cents != null ? Money.fromCents(inv.current_value_cents) : '';
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Actualizar valor · ${esc(inv.name)}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <input type="hidden" id="inv-val-id" value="${esc(inv.id)}"/>
+          <p class="text-xs text-on-surface-variant">Introduce el saldo actual que muestra tu bróker o banco para calcular tu rentabilidad real (100 % offline, sin APIs).</p>
+          <input id="inv-val-amount" type="number" inputmode="decimal" step="0.01" value="${curVal}" placeholder="Valor actual (€)" class="w-full px-4 py-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 text-2xl font-extrabold text-center text-primary tabular-nums"/>
+          <button onclick="saveInvestmentValuation()" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Guardar valoración</button>
+        </div>
+      `);
+    }
+
+    function saveInvestmentValuation() {
+      const invId = $('#inv-val-id')?.value || '';
+      const inv = (S.investments || []).find(x => x.id === invId);
+      if (!inv) return;
+      const valCents = Math.max(0, Money.toCents(parseAmount($('#inv-val-amount')?.value)));
+      inv.current_value_cents = valCents;
+      inv.last_valued_at = todayStr();
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Valoración de ${inv.name} actualizada ✓`);
+    }
+
+    /** Sinking Funds (Fondos Previstos prorrateados antes del Safe-to-Spend) */
+    function openSinkingFundModal() {
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Nuevo Fondo Previsto / Meta</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Concepto (ej. Seguro coche, Vacaciones, IBI)</label>
+            <input id="sf-name" type="text" placeholder="Ej. Seguro del coche" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-bold text-on-surface"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Importe objetivo (€)</label>
+              <input id="sf-target" type="number" step="10" placeholder="600" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-sm font-extrabold text-on-surface tabular-nums"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Fecha prevista</label>
+              <input id="sf-deadline" type="date" value="${todayStr()}" class="w-full px-3 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-bold text-on-surface"/>
+            </div>
+          </div>
+          <p class="text-[11px] text-on-surface-variant">Prorratearemos automáticamente la cuota mensual y la reservaremos antes de tu Safe-to-Spend.</p>
+          <button onclick="saveSinkingFund()" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Crear fondo previsto</button>
+        </div>
+      `);
+    }
+
+    function saveSinkingFund() {
+      const name = ($('#sf-name')?.value || '').trim();
+      const targetCents = Money.toCents(parseAmount($('#sf-target')?.value));
+      const deadline = $('#sf-deadline')?.value || '';
+      if (!name || !(targetCents > 0)) { showToast('Indica nombre e importe objetivo'); return; }
+      if (!Array.isArray(S.goals)) S.goals = [];
+      S.goals.push({
+        id: 'sf_' + uid(), kind: 'sinking', name, target: Money.fromCents(targetCents),
+        saved: 0, deadline, color: '#1F5EFF', contributions: []
+      });
+      saveLocalState(true);
+      closeUniversalModal();
+      renderAllViews();
+      showToast(`Fondo previsto «${name}» creado ✓`);
+    }
+
+    /** P2P -> Bolsillo category compensation (offsets original expense category for true net spend) */
+    async function recordP2PCategoryCompensation(amountCents, categoryId, personName = 'Amigo', note = 'Reembolso P2P') {
+      const absCents = Math.abs(Math.round(Number(amountCents || 0)));
+      if (!(absCents > 0)) return null;
+      const cat = allCats().some(c => c.id === categoryId) ? categoryId : 'ocio';
+      const offsetExp = enrichTransactionMoney({
+        id: 'cmp_' + uid(),
+        amount_cents: -absCents,
+        amount: Money.fromCents(-absCents),
+        cat,
+        method: 'bizum',
+        note: `${note} · ${personName} #compensacion`,
+        date: todayStr(),
+        tripId: '',
+        refund: false,
+        isCompensation: true,
+        ts: Date.now()
+      }, 'exp');
+      if (!Array.isArray(S.expenses)) S.expenses = [];
+      S.expenses.push(offsetExp);
+      await dbUpsertPersonalExpense(offsetExp);
+      return offsetExp;
+    }
+
+    /** Minimum Bizum settlements wrapper (exact Subset-Sum DP) */
+    function computeMinimumBizumSettlements(balancesCents, concept = 'Liquidación grupo') {
+      const raw = typeof computeSimplifiedSettlementsCents === 'function' ? computeSimplifiedSettlementsCents(balancesCents) : [];
+      return raw.map(t => ({
+        ...t,
+        amount: Money.fromCents(t.amount_cents),
+        bizumText: `Hola ${t.from}, para cuadrar ${concept} sin transferencias extra toca ${fmt(Money.fromCents(t.amount_cents))} a ${t.to}.`
+      }));
+    }
+
+    /** Payday 1-Tap Ritual ("Día de Nómina") */
+    function hasPendingPaydayRitual(mk) {
+      const targetMk = mk || monthKey(todayStr());
+      const hasIncome = monthIncomeTotal(targetMk) > 0;
+      const dcaPend = upcomingDcaCents(targetMk);
+      return hasIncome && dcaPend > 0;
+    }
+
+    function renderPaydayRitualBannerHtml(mk) {
+      if (!hasPendingPaydayRitual(mk)) return '';
+      const dcaPend = upcomingDcaCents(mk);
+      return `
+        <div class="bento-card p-3.5 rounded-2xl border-l-4 border-l-secondary bg-secondary/5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-on-surface">Día de Nómina · Reparto en 1 toque</p>
+            <p class="text-[11px] text-on-surface-variant tabular-nums">Tienes <strong class="text-secondary">${fmt(Money.fromCents(dcaPend))}</strong> de DCA mensual pendiente de aportar.</p>
+          </div>
+          <button onclick="haptic('success'); executePaydayRitual('${mk}')" class="px-3.5 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-extrabold active-scale flex-shrink-0">
+            Ejecutar DCA ahora
+          </button>
+        </div>`;
+    }
+
+    async function executePaydayRitual(mk) {
+      const targetMk = mk || monthKey(todayStr());
+      const mTxs = monthInvestmentTransfers(targetMk).filter(t => t.kind !== 'withdraw');
+      let count = 0;
+      let totalCents = 0;
+      const baseCur = S?.settings?.currency || 'EUR';
+      for (const inv of (S.investments || [])) {
+        if (!inv || inv.archived || !(inv.dca_monthly_cents > 0)) continue;
+        const already = mTxs.filter(t => t.investment_id === inv.id).reduce((s, t) => s + Math.round(Number(t.amount_base_cents ?? t.amount_cents ?? 0)), 0);
+        const rem = Math.max(0, inv.dca_monthly_cents - already);
+        if (rem > 0) {
+          const tx = {
+            id: 'dca_' + uid(), db_id: null, investment_id: inv.id, from_account_id: 'acc_main',
+            kind: 'deposit', amount_cents: rem, amount_base_cents: rem, currency: baseCur,
+            date: todayStr(), note: `DCA mensual · ${inv.name}`, autoDcaId: inv.id, ts: Date.now()
+          };
+          S.investmentTransfers.push(tx);
+          await dbUpsertPersonalInvestment(tx);
+          count++;
+          totalCents += rem;
+        }
+      }
+      renderAllViews();
+      showToast(count > 0 ? `Día de Nómina listo: ${fmt(Money.fromCents(totalCents))} invertido en ${count} activo(s) ✓` : 'Tu DCA de este mes ya estaba al día ✓');
+    }
+
+    /** Guided 2-Minute Weekly Check-in (3 steps) */
+    function openWeeklyCheckinModal(step = 1) {
+      const mk = viewMk || monthKey(todayStr());
+      const recent = monthExpenses(mk).slice(-5).reverse();
+      const p2p = computeP2PMetrics();
+      const proj = computeEndOfMonthProjection(mk);
+      let body = '';
+      if (step === 1) {
+        body = `
+          <p class="text-xs font-bold text-primary uppercase">Paso 1 de 3 · Últimos gastos</p>
+          <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+            ${recent.map(e => `<div class="p-2.5 rounded-xl bg-surface-container-low flex justify-between text-xs"><span class="font-bold truncate">${esc(cleanNoteText(e.note, catById(e.cat).name))}</span><strong class="tabular-nums privacy-val">−${fmt(e.amount)}</strong></div>`).join('') || '<p class="text-xs text-on-surface-variant">Sin gastos recientes esta semana.</p>'}
+          </div>
+          <button onclick="openWeeklyCheckinModal(2)" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Siguiente: Deudas P2P →</button>`;
+      } else if (step === 2) {
+        body = `
+          <p class="text-xs font-bold text-primary uppercase">Paso 2 de 3 · Saldo con amigos</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-p2p-owed-soft"><p class="text-[10px] font-bold text-p2p-owed uppercase">Me deben</p><p class="text-base font-extrabold text-p2p-owed tabular-nums privacy-val">+${fmt(p2p.totalMeDeben)}</p></div>
+            <div class="p-3 rounded-2xl bg-p2p-owe-soft"><p class="text-[10px] font-bold text-p2p-owe uppercase">Debo</p><p class="text-base font-extrabold text-p2p-owe tabular-nums privacy-val">−${fmt(p2p.totalQueDebo)}</p></div>
+          </div>
+          <button onclick="openWeeklyCheckinModal(3)" class="w-full py-3 rounded-2xl bg-primary text-on-primary font-extrabold text-sm active-scale">Siguiente: Confirmar ritmo →</button>`;
+      } else {
+        body = `
+          <p class="text-xs font-bold text-secondary uppercase">Paso 3 de 3 · Ritmo seguro</p>
+          <div class="p-4 rounded-2xl bg-surface-container-low text-center">
+            <p class="text-xs text-on-surface-variant">Tu margen diario seguro</p>
+            <p class="text-2xl font-extrabold text-on-surface tabular-nums privacy-val mt-1">${fmt0(Money.fromCents(Math.max(0, proj.dailySafeCents)))} / día</p>
+          </div>
+          <button onclick="toggleTodayNoSpendCheckin(); closeUniversalModal();" class="w-full py-3 rounded-2xl bg-secondary text-on-secondary font-extrabold text-sm active-scale">Confirmar check-in semanal ✓</button>`;
+      }
+      openUniversalModal(`
+        <div class="flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface">Check-in semanal (2 min)</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          ${body}
+        </div>
+      `);
+    }
+
+    /** Monthly Financial Wrapped Summary Card */
+    function openMonthlyWrappedModal(mk) {
+      const targetMk = mk || viewMk || monthKey(todayStr());
+      const exps = monthExpenses(targetMk);
+      const totalExp = sumExp(exps);
+      const totalInc = monthIncomeTotal(targetMk);
+      const investedCents = monthInvestedNetCents(targetMk);
+      const topCat = byCat(exps)[0];
+      const sr = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+      const p2p = computeP2PMetrics();
+
+      openUniversalModal(`
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant/25">
+            <h3 class="font-headline-sm text-base font-extrabold text-on-surface capitalize">Resumen · ${esc(monthLabel(targetMk))}</h3>
+            <button onclick="closeUniversalModal()" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center">${ico('close', 'text-[18px]')}</button>
+          </div>
+          <div class="hero-calm text-white p-5 rounded-3xl flex flex-col gap-3">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-white/75">TU WRAPPED DEL MES</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div><p class="text-[11px] text-white/75">Ingresos</p><p class="text-lg font-extrabold tabular-nums privacy-val">+${fmt(totalInc)}</p></div>
+              <div><p class="text-[11px] text-white/75">Gasto neto</p><p class="text-lg font-extrabold tabular-nums privacy-val">−${fmt(totalExp)}</p></div>
+              <div><p class="text-[11px] text-white/75">Invertido</p><p class="text-lg font-extrabold text-emerald-200 tabular-nums privacy-val">${fmt(Money.fromCents(investedCents))}</p></div>
+              <div><p class="text-[11px] text-white/75">Tasa ahorro</p><p class="text-lg font-extrabold tabular-nums">${sr}%</p></div>
+            </div>
+            <div class="pt-2.5 border-t border-white/15 flex justify-between text-xs">
+              <span>Top categoría: <strong>${topCat ? esc(catById(topCat.cat).name) : '—'}</strong></span>
+              <span class="tabular-nums privacy-val">P2P: <strong>${fmtSigned(p2p.balanceNeto)}</strong></span>
+            </div>
+          </div>
+          <button onclick="closeUniversalModal()" class="w-full py-2.5 rounded-2xl bg-surface-container text-on-surface font-bold text-xs active-scale">Cerrar</button>
         </div>
       `);
     }
