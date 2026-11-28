@@ -371,18 +371,17 @@
         return;
       }
 
-      const hashedPin = await hashSecretSHA256(pin, 'user_' + user.id);
-      const isAlreadyHashed = userPass.startsWith('sha256:') || userPass.startsWith('fnv:');
-      const valid = isAlreadyHashed ? (hashedPin === userPass) : (pin === userPass);
+      const valid = await verifySecretHash(pin, userPass, 'user_' + user.id, true);
 
       if (!valid) {
         alert(`Contraseña / PIN incorrecto para ${user.nombre}.`);
         return;
       }
 
-      // Transparently upgrade legacy plaintext password to cryptographic hash
-      if (!isAlreadyHashed && supabaseClient) {
-        supabaseClient.from('usuarios').update({ password: hashedPin }).eq('id', user.id).then(() => {});
+      // Transparently upgrade legacy plaintext / SHA-256 / FNV password to salted PBKDF2-SHA256
+      if (!userPass.startsWith('pbkdf2:') && !userPass.startsWith('sha256_iter:') && supabaseClient) {
+        const upgradedHash = await hashSecretPBKDF2(pin);
+        supabaseClient.from('usuarios').update({ password: upgradedHash }).eq('id', user.id).then(() => {});
       }
 
       logAuditEvent('auth_login', 'session', user.nombre);
@@ -457,9 +456,10 @@
       }
 
       closeUniversalModal();
+      const hashedNewPin = await hashSecretPBKDF2(pin);
       const { data: created, error } = await supabaseClient
         .from('usuarios')
-        .insert([{ nombre: name, deuda: 0, password: pin }])
+        .insert([{ nombre: name, deuda: 0, password: hashedNewPin }])
         .select();
 
       if (error || !created || created.length === 0) {
@@ -468,9 +468,6 @@
       }
 
       const newUser = created[0];
-      // Upgrade freshly created account password to salted SHA-256 hash using its assigned ID
-      const hashedNewPin = await hashSecretSHA256(pin, 'user_' + newUser.id);
-      await supabaseClient.from('usuarios').update({ password: hashedNewPin }).eq('id', newUser.id);
       const genGroupId = window.generalGroupId || 1;
       if (joinGen && genGroupId) {
         await supabaseClient.from('grupo_usuarios').insert([{
@@ -495,9 +492,10 @@
     async function updateMySupabasePin() {
       const newPin = ($('#modal-new-pin')?.value || '').trim();
       if (!newPin || !loggedUserId || !supabaseClient) return;
-      await supabaseClient.from('usuarios').update({ password: newPin }).eq('id', loggedUserId);
+      const hashedPin = await hashSecretPBKDF2(newPin);
+      await supabaseClient.from('usuarios').update({ password: hashedPin }).eq('id', loggedUserId);
       closeUniversalModal();
-      showToast("PIN actualizado en Supabase ✓");
+      showToast("PIN actualizado de forma segura en Supabase ✓");
       await cargarDatosSupabase();
     }
 
@@ -507,9 +505,13 @@
       if (!u) return;
       const newName = prompt(`Nombre del usuario #${u.id}:`, u.nombre);
       if (newName === null) return;
-      const newPin = prompt(`PIN de acceso para ${newName}:`, u.password || '0000');
+      const newPin = prompt(`Nuevo PIN para ${newName} (déjalo vacío para mantener el actual):`, '');
       if (newPin === null) return;
-      await supabaseClient.from('usuarios').update({ nombre: newName.trim(), password: newPin.trim() }).eq('id', u.id);
+      const patch = { nombre: newName.trim() };
+      if (newPin.trim()) {
+        patch.password = await hashSecretPBKDF2(newPin.trim());
+      }
+      await supabaseClient.from('usuarios').update(patch).eq('id', u.id);
       showToast("Usuario actualizado ✓");
       await cargarDatosSupabase();
     }
@@ -786,10 +788,10 @@ ALTER TABLE public.movimientos
 
       if (globalSplitMode === 'exact') {
         const inputs = [...$$('[data-exact-member]')];
-        const items = inputs.map(inp => ({
-          uidNum: Number(inp.dataset.exactMember),
-          amt: Math.round(parseAmount(inp.value) * 100) / 100
-        })).filter(x => x.amt > 0);
+        const items = inputs.map(inp => {
+          const cents = Money.toCents(parseAmount(inp.value));
+          return { uidNum: Number(inp.dataset.exactMember), cents, amt: Money.fromCents(cents) };
+        }).filter(x => x.cents > 0);
 
         if (items.length === 0) return;
         closeUniversalModal();
@@ -797,7 +799,7 @@ ALTER TABLE public.movimientos
         for (const it of items) {
           const u = sbUsuariosGrupo.find(x => Number(x.id) === it.uidNum);
           if (!u) continue;
-          const nuevaDeuda = parseFloat(u.deuda || 0) + it.amt;
+          const nuevaDeuda = Money.fromCents(Money.toCents(u.deuda || 0) + it.cents);
           if (u.relacion_id) {
             await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
           } else {
@@ -819,16 +821,18 @@ ALTER TABLE public.movimientos
         return;
       }
 
-      const total = parseAmount($('#global-split-amount')?.value);
+      const totalCents = Money.toCents(parseAmount($('#global-split-amount')?.value));
       const checkedIds = [...$$('[data-split-member]:checked')].map(el => Number(el.dataset.splitMember));
-      if (!(total > 0) || checkedIds.length === 0) return;
+      if (!(totalCents > 0) || checkedIds.length === 0) return;
       closeUniversalModal();
 
-      const porCabeza = Math.round((total / checkedIds.length) * 100) / 100;
-      for (const uidNum of checkedIds) {
+      const sharesCents = Money.splitEqual(totalCents, checkedIds.length);
+      for (let i = 0; i < checkedIds.length; i++) {
+        const uidNum = checkedIds[i];
         const u = sbUsuariosGrupo.find(x => Number(x.id) === uidNum);
         if (!u) continue;
-        const nuevaDeuda = parseFloat(u.deuda || 0) + porCabeza;
+        const shareCents = sharesCents[i];
+        const nuevaDeuda = Money.fromCents(Money.toCents(u.deuda || 0) + shareCents);
         if (u.relacion_id) {
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
         } else {
@@ -837,7 +841,7 @@ ALTER TABLE public.movimientos
         nuevosMovs.push({
           usuario_id: u.id,
           tipo: 'cargo',
-          monto: porCabeza,
+          monto: Money.fromCents(shareCents),
           concepto: concept,
           estado: 'completado',
           categoria: categoria,
@@ -846,7 +850,7 @@ ALTER TABLE public.movimientos
       }
 
       await supabaseClient.from('movimientos').insert(nuevosMovs);
-      showToast(`Cargo repartido (${fmt(porCabeza)} c/u) ✓`);
+      showToast(`Cargo repartido (${fmt(Money.fromCents(sharesCents[0]))} c/u) ✓`);
       await cargarDatosSupabase();
     }
 
@@ -892,15 +896,16 @@ ALTER TABLE public.movimientos
         showToast("🔒 Vista de solo consulta. Inicia sesión para añadir cargos.");
         return;
       }
-      const amount = parseAmount($('#indiv-cloud-amount')?.value);
+      const amountCents = Money.toCents(parseAmount($('#indiv-cloud-amount')?.value));
+      const amount = Money.fromCents(amountCents);
       const concept = ($('#indiv-cloud-concept')?.value || '').trim() || 'Cargo Individual';
       const categoria = $('#indiv-cloud-cat')?.value || 'Individual';
-      if (!(amount > 0) || !supabaseClient) return;
+      if (!(amountCents > 0) || !supabaseClient) return;
       closeUniversalModal();
 
       const u = sbUsuariosGrupo.find(x => Number(x.id) === Number(userId));
       if (!u) return;
-      const nuevaDeuda = parseFloat(u.deuda || 0) + amount;
+      const nuevaDeuda = Money.fromCents(Money.toCents(u.deuda || 0) + amountCents);
       if (u.relacion_id) {
         await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
       } else {
@@ -988,9 +993,10 @@ ALTER TABLE public.movimientos
       if (canApproveDirectly) {
         const rel = sbAllGroupRelations.find(r => String(r.grupo_id) === String(currentGroupId) && Number(r.usuario_id) === Number(userId));
         if (rel) {
-          const nuevaDeuda = Math.max(0, parseFloat(rel.deuda || 0) - amount);
+          const nuevaDeudaCents = Math.max(0, Money.toCents(rel.deuda || 0) - Money.toCents(amount));
+          const nuevaDeuda = Money.fromCents(nuevaDeudaCents);
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', rel.id);
-          if (nuevaDeuda === 0 && typeof confetti === 'function') {
+          if (nuevaDeudaCents === 0 && typeof confetti === 'function') {
             confetti({ particleCount: 130, spread: 70, origin: { y: 0.6 } });
           }
         }
@@ -1034,13 +1040,14 @@ ALTER TABLE public.movimientos
       await supabaseClient.from('movimientos').update({ estado: 'completado' }).eq('id', movId);
       const u = sbUsuariosGrupo.find(x => Number(x.id) === Number(userId));
       if (u) {
-        const nuevaDeuda = Math.max(0, parseFloat(u.deuda || 0) - parseFloat(monto));
+        const nuevaDeudaCents = Math.max(0, Money.toCents(u.deuda || 0) - Money.toCents(monto));
+        const nuevaDeuda = Money.fromCents(nuevaDeudaCents);
         if (u.relacion_id) {
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);
         } else {
           await supabaseClient.from('usuarios').update({ deuda: nuevaDeuda }).eq('id', userId);
         }
-        if (nuevaDeuda === 0 && typeof confetti === 'function') {
+        if (nuevaDeudaCents === 0 && typeof confetti === 'function') {
           confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
         }
       }
@@ -1068,9 +1075,11 @@ ALTER TABLE public.movimientos
 
       const u = sbUsuariosGrupo.find(x => Number(x.id) === Number(userId));
       if (u) {
-        let nuevaDeuda = parseFloat(u.deuda || 0);
-        if (lastMov.tipo === 'cargo') nuevaDeuda = Math.max(0, nuevaDeuda - parseFloat(lastMov.monto));
-        else if (lastMov.tipo === 'pago') nuevaDeuda = nuevaDeuda + parseFloat(lastMov.monto);
+        let nuevaDeudaCents = Money.toCents(u.deuda || 0);
+        const movCents = Money.toCents(lastMov.monto || 0);
+        if (lastMov.tipo === 'cargo') nuevaDeudaCents = Math.max(0, nuevaDeudaCents - movCents);
+        else if (lastMov.tipo === 'pago') nuevaDeudaCents = nuevaDeudaCents + movCents;
+        const nuevaDeuda = Money.fromCents(nuevaDeudaCents);
 
         if (u.relacion_id) {
           await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', u.relacion_id);

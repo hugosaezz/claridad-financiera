@@ -202,12 +202,18 @@
     }
 
     async function callOpenBankingEdge(payload) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY
+      };
+      try {
+        const sessionResp = await supabaseClient?.auth?.getSession?.();
+        const token = sessionResp?.data?.session?.access_token;
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+      } catch (e) {}
       const res = await fetch(getOpenBankingEndpoint(), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY
-        },
+        headers,
         body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => ({}));

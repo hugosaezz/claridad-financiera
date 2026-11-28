@@ -192,12 +192,34 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
         }
     }
 
+    /// Safely invoke a JS function by serializing all arguments as JSON (prevents JS injection).
+    private func callJSFunction(_ fnName: String, args: [Any], completion: ((Any?, Error?) -> Void)? = nil) {
+        guard let data = try? JSONSerialization.data(withJSONObject: args, options: []),
+              let jsonArgs = String(data: data, encoding: .utf8) else {
+            completion?(nil, nil)
+            return
+        }
+        let script = "(function(fn, a){ if (typeof fn === 'function') { return fn.apply(window, a); } })(\(fnName), \(jsonArgs));"
+        webView.evaluateJavaScript(script, completionHandler: completion)
+    }
+
     @objc private func handlePullToRefresh() {
         triggerHaptic(style: "medium")
-        webView.evaluateJavaScript("window.cargarDatosSupabase && window.cargarDatosSupabase(true);") { [weak self] _, _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+        var finished = false
+        let finishRefresh = { [weak self] in
+            guard !finished else { return }
+            finished = true
+            DispatchQueue.main.async {
                 self?.refreshControl.endRefreshing()
             }
+        }
+        // Safety timeout in case network hangs
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+            finishRefresh()
+        }
+        let asyncScript = "if (typeof window.cargarDatosSupabase === 'function') { await window.cargarDatosSupabase(true); }"
+        webView.callAsyncJavaScript(asyncScript, arguments: [:], in: nil, in: .page) { _ in
+            finishRefresh()
         }
     }
 
@@ -270,13 +292,11 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
                 if ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &authErr) {
                     ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, _ in
                         DispatchQueue.main.async {
-                            let safeId = reqId.replacingOccurrences(of: "'", with: "")
-                            self.webView.evaluateJavaScript("window.__claridadBioResolve && window.__claridadBioResolve('\(safeId)', \(success ? "true" : "false"));", completionHandler: nil)
+                            self.callJSFunction("window.__claridadBioResolve", args: [reqId, success])
                         }
                     }
                 } else {
-                    let safeId = reqId.replacingOccurrences(of: "'", with: "")
-                    self.webView.evaluateJavaScript("window.__claridadBioResolve && window.__claridadBioResolve('\(safeId)', false);", completionHandler: nil)
+                    self.callJSFunction("window.__claridadBioResolve", args: [reqId, false])
                 }
             } else if type == "ocr" {
                 let reqId = body["id"] as? String ?? ""
@@ -286,8 +306,7 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
                 let reqId = body["id"] as? String ?? ""
                 UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
                     DispatchQueue.main.async {
-                        let safeId = reqId.replacingOccurrences(of: "'", with: "")
-                        self.webView.evaluateJavaScript("window.__claridadNotifResolve && window.__claridadNotifResolve('\(safeId)', \(granted ? "true" : "false"));", completionHandler: nil)
+                        self.callJSFunction("window.__claridadNotifResolve", args: [reqId, granted])
                     }
                 }
             } else if type == "notif_local" {
@@ -308,7 +327,11 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
                 if let urlStr = body["url"] as? String, let u = URL(string: urlStr) { items.append(u) }
                 if !items.isEmpty {
                     let activityVC = UIActivityViewController(activityItems: items, applicationActivities: nil)
-                    activityVC.popoverPresentationController?.sourceView = self.view
+                    if let pop = activityVC.popoverPresentationController {
+                        pop.sourceView = self.view
+                        pop.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
+                        pop.permittedArrowDirections = []
+                    }
                     self.present(activityVC, animated: true)
                 }
             }
@@ -317,13 +340,10 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
 
     // Native offline Apple Vision OCR (VNRecognizeTextRequest) for instant item-level ticket scanning
     private func performNativeVisionOCR(reqId: String, dataUrl: String) {
-        let safeId = reqId.replacingOccurrences(of: "'", with: "")
         let resolveJS: (String) -> Void = { [weak self] text in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                let jsonData = (try? JSONSerialization.data(withJSONObject: [text], options: [])) ?? Data()
-                let jsonArr = String(data: jsonData, encoding: .utf8) ?? "[\"\"]"
-                self.webView.evaluateJavaScript("window.__claridadOcrResolve && window.__claridadOcrResolve('\(safeId)', (\(jsonArr))[0]);", completionHandler: nil)
+                self.callJSFunction("window.__claridadOcrResolve", args: [reqId, text])
             }
         }
 
@@ -370,8 +390,7 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
     func handleIncomingURL(_ url: URL) {
         guard let query = url.query, !query.isEmpty else { return }
         if isPageLoaded {
-            let escaped = query.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-            webView.evaluateJavaScript("window.handleApplePayShortcutQuery && window.handleApplePayShortcutQuery('?\(escaped)');", completionHandler: nil)
+            callJSFunction("window.handleApplePayShortcutQuery", args: ["?\(query)"])
         } else {
             pendingQuery = query
         }
@@ -382,8 +401,7 @@ class ClaridadViewController: UIViewController, WKUIDelegate, WKNavigationDelega
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         if let q = pendingQuery {
             pendingQuery = nil
-            let escaped = q.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-            webView.evaluateJavaScript("window.handleApplePayShortcutQuery && window.handleApplePayShortcutQuery('?\(escaped)');", completionHandler: nil)
+            callJSFunction("window.handleApplePayShortcutQuery", args: ["?\(q)"])
         }
     }
 

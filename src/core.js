@@ -319,10 +319,15 @@
       return rows.sort((a, b) => b.date.localeCompare(a.date));
     }
     function monthIncomeTotal(mk) {
-      return incomeRows(mk).reduce((a, i) => a + (Number(i.amount) || 0), 0);
+      const cents = incomeRows(mk).reduce((a, i) => {
+        if (typeof i.amount_base_cents === 'number') return a + i.amount_base_cents;
+        if (typeof i.amount_cents === 'number') return a + i.amount_cents;
+        return a + Money.toCents(i.amount || 0);
+      }, 0);
+      return Money.fromCents(cents);
     }
     function monthBalance(mk) {
-      return monthIncomeTotal(mk) - sumExp(monthExpenses(mk));
+      return Money.fromCents(Money.toCents(monthIncomeTotal(mk)) - Money.toCents(sumExp(monthExpenses(mk))));
     }
     function recPaidThisMonth(r, mk) {
       const nm = String(r.name || '').toLowerCase();
@@ -334,19 +339,25 @@
       return (S.recurring || []).filter(r => !recPaidThisMonth(r, mk) && (!isCur || r.day == null || r.day >= today));
     }
     function upcomingRecurringTotal(mk) {
-      return upcomingRecurring(mk).reduce((a, r) => a + (Number(r.amount) || 0), 0);
+      const cents = upcomingRecurring(mk).reduce((a, r) => a + Money.toCents(r.amount || 0), 0);
+      return Money.fromCents(cents);
     }
     function goalsReserve() {
-      return (S.goals || []).reduce((a, g) => a + Math.max(0, (g.target - g.saved)) / 6, 0);
+      const cents = (S.goals || []).reduce((a, g) => a + Math.round(Math.max(0, Money.toCents(g.target || 0) - Money.toCents(g.saved || 0)) / 6), 0);
+      return Money.fromCents(cents);
     }
     function safeToSpend(mk) {
-      return monthIncomeTotal(mk) - sumExp(monthExpenses(mk)) - upcomingRecurringTotal(mk) - goalsReserve();
+      const netCents = Money.toCents(monthIncomeTotal(mk))
+        - Money.toCents(sumExp(monthExpenses(mk)))
+        - Money.toCents(upcomingRecurringTotal(mk))
+        - Money.toCents(goalsReserve());
+      return Money.fromCents(netCents);
     }
     // ============================================================================
-    // 4B. HEALTHY CONTROL STREAK ENGINE (Anti-anxiety: no-spend = positive,
+    // 4B. HEALTHY CONTROL STREAK ENGINE (Anti-anxiety: no-spend check-ins count,
     //     1 grace day/week, 2 automatic freezes/month, zero guilt messaging)
     // ============================================================================
-    function computeControlStreak() {
+    function computeControlStreak(refDate = new Date()) {
       if (!S) return { days: 0, best: 0, freezesRemaining: 2, freezesUsedThisMonth: 0, todayActive: false, todayFrozen: false, graceUsedThisWeek: false, statusText: 'Nueva racha empieza hoy 💪' };
       const st = S.streak || { best: 0, checkins: [], freezes: [] };
       const checkins = new Set(Array.isArray(st.checkins) ? st.checkins : []);
@@ -354,14 +365,12 @@
       const expDates = new Set((S.expenses || []).map(e => e.date).filter(Boolean));
       const incDates = new Set((S.incomes || []).map(i => i.date).filter(Boolean));
 
-      const today = todayStr();
+      const baseNow = refDate instanceof Date ? refDate : new Date();
+      const today = dstr(baseNow);
       const curMonthPrefix = today.slice(0, 7);
       const freezesUsedThisMonth = Array.from(freezes).filter(d => String(d).startsWith(curMonthPrefix)).length;
       const freezesRemaining = Math.max(0, 2 - freezesUsedThisMonth);
 
-      // Days with any activity (expense, income, check-in) or freeze count.
-      // Plus: days with NO expenses ALSO count as positive once the user has started tracking
-      // (createdAt / first activity / check-in) — zero punishment for no-spend days!
       const allKnownDates = [
         ...expDates,
         ...incDates,
@@ -389,24 +398,25 @@
       let days = 0;
       let graceUsedInWeek = {};
       let autoFreezeLeft = freezesRemaining;
-      const now = new Date();
-      let d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let autoFreezesUsed = 0;
+      let d = new Date(baseNow.getFullYear(), baseNow.getMonth(), baseNow.getDate());
 
       for (let guard = 0; guard < 365; guard++) {
         const ds = dstr(d);
         if (ds < firstTrackDate) break;
         const weekKey = `${d.getFullYear()}-W${Math.floor((d.getDate() - 1) / 7)}-${d.getMonth()}`;
         const hasActivity = expDates.has(ds) || incDates.has(ds) || checkins.has(ds) || freezes.has(ds);
-        // No-spend days count as positive days in control!
-        const isNoSpendDay = !expDates.has(ds);
 
-        if (hasActivity || isNoSpendDay) {
+        if (hasActivity) {
           days++;
+        } else if (ds === today) {
+          // Today is still in progress: don't break streak or spend grace/freeze yet
         } else if (!graceUsedInWeek[weekKey]) {
           graceUsedInWeek[weekKey] = true;
           days++;
         } else if (autoFreezeLeft > 0) {
           autoFreezeLeft--;
+          autoFreezesUsed++;
           days++;
         } else {
           break;
@@ -424,6 +434,7 @@
         best,
         freezesRemaining,
         freezesUsedThisMonth,
+        autoFreezesUsed,
         todayActive,
         todayFrozen,
         graceUsedThisWeek: Object.keys(graceUsedInWeek).length > 0,
@@ -484,11 +495,16 @@
       const pd = new Date();
       pd.setMonth(pd.getMonth() - 1);
       const pmk = pd.getFullYear() + "-" + String(pd.getMonth() + 1).padStart(2, "0");
-      const spent = {};
-      monthExpenses(pmk).forEach(e => spent[e.cat] = (spent[e.cat] || 0) + e.amount);
+      const spentCents = {};
+      monthExpenses(pmk).forEach(e => {
+        const c = (typeof e.amount_base_cents === 'number') ? e.amount_base_cents : Money.toCents(e.amount || 0);
+        spentCents[e.cat] = (spentCents[e.cat] || 0) + c;
+      });
       S.carried = {};
       Object.keys(S.rollover || {}).forEach(cat => {
-        if (S.rollover[cat]) S.carried[cat] = Math.round(((S.budgets[cat] || 0) - (spent[cat] || 0)) * 100) / 100;
+        if (S.rollover[cat]) {
+          S.carried[cat] = Money.fromCents(Money.toCents(S.budgets[cat] || 0) - (spentCents[cat] || 0));
+        }
       });
       S.carriedMk = cur;
       saveLocalState(false);
@@ -563,11 +579,13 @@
     // ============================================================================
     function computeP2PMetrics() {
       // 1. Personal P2P debts saved in this user's personal profile
-      const activeLocal = (S.debts || []).filter(d => !d.settled && d.amount > 0);
+      const activeLocal = (S.debts || []).filter(d => !d.settled && Money.toCents(d.amount || 0) > 0);
       const localOwed = activeLocal.filter(d => d.type === 'owed');
       const localOwe = activeLocal.filter(d => d.type === 'owe');
-      const localOwedSum = localOwed.reduce((a, d) => a + Number(d.amount || 0), 0);
-      const localOweSum = localOwe.reduce((a, d) => a + Number(d.amount || 0), 0);
+      const localOwedCents = localOwed.reduce((a, d) => a + (typeof d.amount_cents === 'number' ? d.amount_cents : Money.toCents(d.amount || 0)), 0);
+      const localOweCents = localOwe.reduce((a, d) => a + (typeof d.amount_cents === 'number' ? d.amount_cents : Money.toCents(d.amount || 0)), 0);
+      const localOwedSum = Money.fromCents(localOwedCents);
+      const localOweSum = Money.fromCents(localOweCents);
 
       // 2. Supabase Cloud group debts FROM THE PERSPECTIVE OF THE LOGGED-IN USER
       // - If loggedUserId is the Admin of a group (or Hugo on General/Deudas/Fantasy), members with deuda > 0 OWE THIS USER (cloudOwedItems).
@@ -612,14 +630,16 @@
         }
       });
 
-      const cloudOwedSum = cloudOwedItems.reduce((a, x) => a + x.deuda, 0);
-      const cloudOweSum = cloudOweItems.reduce((a, x) => a + x.deuda, 0);
+      const cloudOwedCents = cloudOwedItems.reduce((a, x) => a + Money.toCents(x.deuda || 0), 0);
+      const cloudOweCents = cloudOweItems.reduce((a, x) => a + Money.toCents(x.deuda || 0), 0);
+      const cloudOwedSum = Money.fromCents(cloudOwedCents);
+      const cloudOweSum = Money.fromCents(cloudOweCents);
 
-      const totalMeDeben = cloudOwedSum + localOwedSum;
+      const totalMeDeben = Money.fromCents(cloudOwedCents + localOwedCents);
       const countMeDeben = cloudOwedItems.length + localOwed.length;
-      const totalQueDebo = cloudOweSum + localOweSum;
+      const totalQueDebo = Money.fromCents(cloudOweCents + localOweCents);
       const countQueDebo = cloudOweItems.length + localOwe.length;
-      const balanceNeto = totalMeDeben - totalQueDebo;
+      const balanceNeto = Money.fromCents((cloudOwedCents + localOwedCents) - (cloudOweCents + localOweCents));
 
       return {
         totalMeDeben,
@@ -946,6 +966,155 @@
       }
     }
 
+    /**
+     * Pure hydration helper: combines Supabase personal rows with previous local state
+     * without losing local-only sections or transaction metadata (account_id, currency, amount_cents, source).
+     */
+    function hydratePersonalStateFromCloudRows(allPersonalRows, prevLocal = null) {
+      const rows = Array.isArray(allPersonalRows) ? allPersonalRows : [];
+      const local = (prevLocal && typeof prevLocal === 'object') ? prevLocal : null;
+
+      const expRows = rows.filter(r => r.tipo === 'gasto_personal');
+      const incRows = rows.filter(r => r.tipo === 'ingreso_personal');
+      const debtRows = rows.filter(r => r.tipo === 'deuda_personal');
+      const cfgRows = rows.filter(r => r.tipo === 'config_usuario');
+      const legacyBlobRows = rows.filter(r => r.tipo === 'sync_bolsillo');
+
+      let nextState = blankState(0);
+
+      // Hydrate config row (`config_usuario`) or legacy blob if present
+      if (cfgRows.length > 0) {
+        const latestCfgRow = cfgRows[cfgRows.length - 1];
+        const cfgObj = safeParseMeta(latestCfgRow.concepto);
+        nextState = normalizeStateObject({
+          ...nextState,
+          ...cfgObj,
+          _configDbId: latestCfgRow.id,
+          expenses: [],
+          incomes: [],
+          debts: []
+        });
+        if (typeof latestCfgRow.monto === 'number' && latestCfgRow.monto > 0 && !(nextState.settings.salary > 0)) {
+          nextState.settings.salary = Number(latestCfgRow.monto);
+        }
+      } else if (legacyBlobRows.length > 0) {
+        const latestBlob = safeParseMeta(legacyBlobRows[legacyBlobRows.length - 1].concepto);
+        nextState = normalizeStateObject(latestBlob);
+      }
+
+      // Lossless merge of local-only & device-enriched sections when cloud config does not carry them
+      if (local) {
+        const mergeArrayIfCloudEmpty = (key) => {
+          if ((!Array.isArray(nextState[key]) || nextState[key].length === 0) && Array.isArray(local[key]) && local[key].length > 0) {
+            nextState[key] = local[key];
+          }
+        };
+        if (Array.isArray(local.accounts) && local.accounts.length > 0) {
+          const cloudHasCustomAccounts = cfgRows.length > 0 && Array.isArray(safeParseMeta(cfgRows[cfgRows.length - 1].concepto).accounts);
+          if (!cloudHasCustomAccounts) nextState.accounts = local.accounts;
+        }
+        mergeArrayIfCloudEmpty('challenges');
+        mergeArrayIfCloudEmpty('receipts');
+        mergeArrayIfCloudEmpty('bankConnections');
+        mergeArrayIfCloudEmpty('pendingInbox');
+        mergeArrayIfCloudEmpty('dismissedDetectors');
+        mergeArrayIfCloudEmpty('savedViews');
+        mergeArrayIfCloudEmpty('trash');
+        mergeArrayIfCloudEmpty('syncQueue');
+        mergeArrayIfCloudEmpty('voiceHistory');
+        mergeArrayIfCloudEmpty('auditLog');
+
+        if (local.voiceSynonyms && typeof local.voiceSynonyms === 'object') {
+          nextState.voiceSynonyms = { ...local.voiceSynonyms, ...(nextState.voiceSynonyms || {}) };
+        }
+        if (local.notifState && typeof local.notifState === 'object') {
+          const ns = nextState.notifState || { readKeys: [], dismissedKeys: [], lastPushByKey: {} };
+          nextState.notifState = {
+            readKeys: Array.from(new Set([...(local.notifState.readKeys || []), ...(ns.readKeys || [])])),
+            dismissedKeys: Array.from(new Set([...(local.notifState.dismissedKeys || []), ...(ns.dismissedKeys || [])])),
+            lastPushByKey: { ...(local.notifState.lastPushByKey || {}), ...(ns.lastPushByKey || {}) }
+          };
+        }
+      }
+
+      // Hydrate relational expenses (`gasto_personal`) preserving all metadata fields
+      if (expRows.length > 0 || cfgRows.length > 0 || incRows.length > 0 || debtRows.length > 0) {
+        nextState.expenses = expRows.map(r => {
+          const meta = safeParseMeta(r.estado);
+          const amountCents = (typeof meta.amount_cents === 'number' && Number.isFinite(meta.amount_cents))
+            ? Math.round(meta.amount_cents)
+            : Money.toCents(r.monto || 0);
+          return {
+            id: meta.uid || ('db_' + r.id),
+            db_id: r.id,
+            amount_cents: amountCents,
+            amount: Money.fromCents(amountCents),
+            currency: meta.currency || nextState.settings?.currency || 'EUR',
+            account_id: meta.account_id || ((meta.method === 'efectivo') ? 'acc_cash' : 'acc_main'),
+            source: meta.source || 'manual',
+            cat: r.categoria || meta.cat || 'comida',
+            method: meta.method || 'tarjeta',
+            note: r.concepto || meta.note || '',
+            date: meta.date || (r.created_at ? r.created_at.slice(0, 10) : todayStr()),
+            tripId: meta.tripId || '',
+            refund: !!meta.refund,
+            autoRecurringId: meta.autoRecurringId || '',
+            ts: meta.ts || (r.created_at ? new Date(r.created_at).getTime() : Date.now())
+          };
+        });
+
+        // Hydrate relational incomes (`ingreso_personal`) preserving all metadata fields
+        nextState.incomes = incRows.map(r => {
+          const meta = safeParseMeta(r.estado);
+          const amountCents = (typeof meta.amount_cents === 'number' && Number.isFinite(meta.amount_cents))
+            ? Math.round(meta.amount_cents)
+            : Money.toCents(r.monto || 0);
+          return {
+            id: meta.uid || ('db_' + r.id),
+            db_id: r.id,
+            amount_cents: amountCents,
+            amount: Money.fromCents(amountCents),
+            currency: meta.currency || nextState.settings?.currency || 'EUR',
+            account_id: meta.account_id || 'acc_main',
+            cat: r.categoria || meta.cat || 'extra',
+            source: r.concepto || meta.source || 'Ingreso',
+            note: meta.note || '',
+            date: meta.date || (r.created_at ? r.created_at.slice(0, 10) : todayStr())
+          };
+        });
+
+        // Hydrate relational P2P personal debts (`deuda_personal`)
+        nextState.debts = debtRows.map(r => {
+          const meta = safeParseMeta(r.estado);
+          const amountCents = (typeof meta.amount_cents === 'number' && Number.isFinite(meta.amount_cents))
+            ? Math.round(meta.amount_cents)
+            : Money.toCents(r.monto || 0);
+          const initCents = (typeof meta.initial_amount_cents === 'number' && Number.isFinite(meta.initial_amount_cents))
+            ? Math.round(meta.initial_amount_cents)
+            : Money.toCents(meta.initialAmount ?? r.monto ?? 0);
+          return {
+            id: meta.uid || ('db_' + r.id),
+            db_id: r.id,
+            person: r.concepto || meta.person || 'Contacto',
+            type: (r.categoria === 'owe' || meta.type === 'owe') ? 'owe' : 'owed',
+            amount_cents: amountCents,
+            amount: Money.fromCents(amountCents),
+            initialAmount: Money.fromCents(initCents),
+            note: meta.note || '',
+            due: meta.due || '',
+            settled: !!meta.settled,
+            log: Array.isArray(meta.log) ? meta.log : []
+          };
+        });
+      }
+
+      return {
+        state: normalizeStateObject(nextState),
+        cfgRows,
+        legacyBlobRows
+      };
+    }
+
     async function loadUserPersonalDataFromCloud(uidNum) {
       if (!supabaseClient || !uidNum) return;
       try {
@@ -961,93 +1130,20 @@
         if (error) throw error;
         const allPersonalRows = rows || [];
 
-        const expRows = allPersonalRows.filter(r => r.tipo === 'gasto_personal');
-        const incRows = allPersonalRows.filter(r => r.tipo === 'ingreso_personal');
-        const debtRows = allPersonalRows.filter(r => r.tipo === 'deuda_personal');
-        const cfgRows = allPersonalRows.filter(r => r.tipo === 'config_usuario');
-        const legacyBlobRows = allPersonalRows.filter(r => r.tipo === 'sync_bolsillo');
-
-        // Start from a clean base state for this user and populate strictly from Supabase relational rows
-        let nextState = blankState(0);
-
-        // If user has a relational config row (`config_usuario`), hydrate budgets, salary, subscriptions, goals, trips, etc.
-        if (cfgRows.length > 0) {
-          const latestCfgRow = cfgRows[cfgRows.length - 1];
-          const cfgObj = safeParseMeta(latestCfgRow.concepto);
-          nextState = normalizeStateObject({
-            ...nextState,
-            ...cfgObj,
-            _configDbId: latestCfgRow.id,
-            expenses: [],
-            incomes: [],
-            debts: []
-          });
-          if (typeof latestCfgRow.monto === 'number' && latestCfgRow.monto > 0 && !(nextState.settings.salary > 0)) {
-            nextState.settings.salary = Number(latestCfgRow.monto);
-          }
-          // Clean duplicate config rows if any
-          if (cfgRows.length > 1) {
-            const oldCfgIds = cfgRows.slice(0, -1).map(r => r.id);
-            supabaseClient.from('movimientos').delete().in('id', oldCfgIds).then(() => {});
-          }
-        } else if (legacyBlobRows.length > 0) {
-          // Migrate legacy sync_bolsillo blob if present
-          const latestBlob = safeParseMeta(legacyBlobRows[legacyBlobRows.length - 1].concepto);
-          nextState = normalizeStateObject(latestBlob);
+        let prevLocal = S;
+        if (!prevLocal) {
+          try { prevLocal = JSON.parse(localStorage.getItem(userStorageKey(uidNum)) || 'null'); } catch (e) {}
         }
 
-        // Hydrate relational expenses (`gasto_personal`)
-        if (expRows.length > 0 || cfgRows.length > 0 || incRows.length > 0 || debtRows.length > 0) {
-          nextState.expenses = expRows.map(r => {
-            const meta = safeParseMeta(r.estado);
-            return {
-              id: meta.uid || ('db_' + r.id),
-              db_id: r.id,
-              amount: Math.round(Number(r.monto || 0) * 100) / 100,
-              cat: r.categoria || meta.cat || 'comida',
-              method: meta.method || 'tarjeta',
-              note: r.concepto || meta.note || '',
-              date: meta.date || (r.created_at ? r.created_at.slice(0, 10) : todayStr()),
-              tripId: meta.tripId || '',
-              refund: !!meta.refund,
-              autoRecurringId: meta.autoRecurringId || '',
-              ts: meta.ts || (r.created_at ? new Date(r.created_at).getTime() : Date.now())
-            };
-          });
+        const { state: hydrated, cfgRows, legacyBlobRows } = hydratePersonalStateFromCloudRows(allPersonalRows, prevLocal);
 
-          // Hydrate relational incomes (`ingreso_personal`)
-          nextState.incomes = incRows.map(r => {
-            const meta = safeParseMeta(r.estado);
-            return {
-              id: meta.uid || ('db_' + r.id),
-              db_id: r.id,
-              amount: Math.round(Number(r.monto || 0) * 100) / 100,
-              cat: r.categoria || meta.cat || 'extra',
-              source: r.concepto || meta.source || 'Ingreso',
-              note: meta.note || '',
-              date: meta.date || (r.created_at ? r.created_at.slice(0, 10) : todayStr())
-            };
-          });
-
-          // Hydrate relational P2P personal debts (`deuda_personal`)
-          nextState.debts = debtRows.map(r => {
-            const meta = safeParseMeta(r.estado);
-            return {
-              id: meta.uid || ('db_' + r.id),
-              db_id: r.id,
-              person: r.concepto || meta.person || 'Contacto',
-              type: (r.categoria === 'owe' || meta.type === 'owe') ? 'owe' : 'owed',
-              amount: Math.round(Number(r.monto || 0) * 100) / 100,
-              initialAmount: Math.round(Number(meta.initialAmount ?? r.monto ?? 0) * 100) / 100,
-              note: meta.note || '',
-              due: meta.due || '',
-              settled: !!meta.settled,
-              log: Array.isArray(meta.log) ? meta.log : []
-            };
-          });
+        // Clean duplicate config rows if any
+        if (cfgRows.length > 1) {
+          const oldCfgIds = cfgRows.slice(0, -1).map(r => r.id);
+          supabaseClient.from('movimientos').delete().in('id', oldCfgIds).then(() => {});
         }
 
-        S = normalizeStateObject(nextState);
+        S = hydrated;
         lastCloudSyncTime = new Date();
         localStorage.setItem(userStorageKey(uidNum), JSON.stringify(S));
         if (Number(uidNum) === 2) {
@@ -1234,16 +1330,24 @@
       }
     }
 
-    // Insert or update a single personal P2P debt row in Supabase `movimientos`
-    async function dbUpsertPersonalDebt(debt) {
-      if (!supabaseClient || !loggedUserId || !debt) return null;
+    // Insert or update a single personal P2P debt row in Supabase `movimientos` (with offline sync queue)
+    async function dbUpsertPersonalDebt(debt, fromQueue = false) {
+      if (!debt) return null;
+      debt.amount_cents = (typeof debt.amount_cents === 'number' && Number.isFinite(debt.amount_cents))
+        ? Math.round(debt.amount_cents)
+        : Money.toCents(debt.amount || 0);
+      debt.amount = Money.fromCents(debt.amount_cents);
       saveLocalState(false);
+      if (!supabaseClient || !loggedUserId) return debt;
       try {
+        const initCents = Money.toCents(debt.initialAmount ?? debt.amount ?? 0);
         const meta = JSON.stringify({
           uid: debt.id,
           person: debt.person || 'Contacto',
           type: debt.type || 'owed',
-          initialAmount: debt.initialAmount ?? debt.amount ?? 0,
+          amount_cents: debt.amount_cents,
+          initial_amount_cents: initCents,
+          initialAmount: Money.fromCents(initCents),
           note: debt.note || '',
           due: debt.due || '',
           settled: !!debt.settled,
@@ -1252,7 +1356,7 @@
         const rowPayload = {
           usuario_id: Number(loggedUserId),
           tipo: 'deuda_personal',
-          monto: Math.round(Number(debt.amount || 0) * 100) / 100,
+          monto: Money.fromCents(debt.amount_cents),
           concepto: String(debt.person || 'Contacto').trim(),
           categoria: debt.type === 'owe' ? 'owe' : 'owed',
           estado: meta,
@@ -1260,9 +1364,11 @@
         };
 
         if (debt.db_id) {
-          await supabaseClient.from('movimientos').update(rowPayload).eq('id', debt.db_id);
+          const { error } = await supabaseClient.from('movimientos').update(rowPayload).eq('id', debt.db_id);
+          if (error) throw error;
         } else {
-          const { data } = await supabaseClient.from('movimientos').insert([rowPayload]).select('id');
+          const { data, error } = await supabaseClient.from('movimientos').insert([rowPayload]).select('id');
+          if (error) throw error;
           if (data && data.length > 0) {
             debt.db_id = data[0].id;
             saveLocalState(false);
@@ -1270,12 +1376,17 @@
         }
         lastCloudSyncTime = new Date();
       } catch (e) {
-        console.warn("dbUpsertPersonalDebt error:", e);
+        console.warn("dbUpsertPersonalDebt queued offline:", e);
+        if (!fromQueue && typeof enqueueOfflineSyncOp === 'function') {
+          enqueueOfflineSyncOp('upsert', 'debt', debt.id, debt);
+        } else if (fromQueue) {
+          throw e;
+        }
       }
       return debt;
     }
 
-    async function dbDeletePersonalDebt(debtId) {
+    async function dbDeletePersonalDebt(debtId, fromQueue = false) {
       if (!S) return;
       const target = (S.debts || []).find(d => d.id === debtId);
       S.debts = (S.debts || []).filter(d => d.id !== debtId);
@@ -1283,28 +1394,39 @@
       if (!supabaseClient || !loggedUserId) return;
       try {
         if (target && target.db_id) {
-          await supabaseClient.from('movimientos').delete().eq('id', target.db_id);
+          const { error } = await supabaseClient.from('movimientos').delete().eq('id', target.db_id);
+          if (error) throw error;
         } else {
-          const { data: rows } = await supabaseClient
+          const { data: rows, error } = await supabaseClient
             .from('movimientos')
             .select('id, estado')
             .eq('usuario_id', loggedUserId)
             .eq('tipo', 'deuda_personal')
             .is('grupo_id', null);
+          if (error) throw error;
           const match = (rows || []).find(r => safeParseMeta(r.estado).uid === debtId);
-          if (match) await supabaseClient.from('movimientos').delete().eq('id', match.id);
+          if (match) {
+            const { error: delErr } = await supabaseClient.from('movimientos').delete().eq('id', match.id);
+            if (delErr) throw delErr;
+          }
         }
         lastCloudSyncTime = new Date();
       } catch (e) {
-        console.warn("dbDeletePersonalDebt error:", e);
+        console.warn("dbDeletePersonalDebt queued offline:", e);
+        if (!fromQueue && typeof enqueueOfflineSyncOp === 'function') {
+          enqueueOfflineSyncOp('delete', 'debt', debtId, { id: debtId });
+        } else if (fromQueue) {
+          throw e;
+        }
       }
     }
 
-    // Save user configuration (salary, budgets, rollover, recurring subscriptions, goals, trips, presets, rules)
+    // Save user configuration (salary, budgets, rollover, recurring subscriptions, goals, trips, presets, rules, accounts, etc.)
     async function dbSaveUserConfig() {
       if (!supabaseClient || !loggedUserId || !S) return;
       try {
         const configPayload = {
+          accounts: S.accounts || [],
           budgets: S.budgets || {},
           rollover: S.rollover || {},
           carried: S.carried || {},
@@ -1313,8 +1435,14 @@
           groups: S.groups || [],
           trips: S.trips || [],
           goals: S.goals || [],
+          challenges: S.challenges || [],
           quickPresets: S.quickPresets || DEFAULT_QUICK_PRESETS,
           rules: S.rules || [],
+          voiceSynonyms: S.voiceSynonyms || {},
+          dismissedDetectors: S.dismissedDetectors || [],
+          notifState: S.notifState || { readKeys: [], dismissedKeys: [], lastPushByKey: {} },
+          savedViews: S.savedViews || [],
+          trash: S.trash || [],
           streak: S.streak || { best: 0 },
           customCats: S.customCats || [],
           settings: S.settings || { salary: 0, salaryDay: 1, salaryAuto: false, dark: false },
@@ -1399,29 +1527,48 @@
       }
     }
 
-    // Subscribe to Supabase Realtime changes so any browser / iPhone app updates live
+    // Subscribe to Supabase Realtime changes filtered by active user & group
+    let personalRealtimeSig = null;
     function setupSupabaseRealtimeSubscription() {
-      if (!supabaseClient || personalRealtimeChannel) return;
+      if (!supabaseClient) return;
+      const nextSig = `${loggedUserId || 'guest'}:${currentGroupId || 'none'}`;
+      if (personalRealtimeChannel && personalRealtimeSig === nextSig) return;
       try {
-        personalRealtimeChannel = supabaseClient
-          .channel('claridad-live-db')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, () => {
-            if (!isHydratingFromCloud) {
-              clearTimeout(window._rtRefreshTimer);
-              window._rtRefreshTimer = setTimeout(() => {
-                cargarDatosSupabase(false);
-              }, 350);
-            }
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'grupo_usuarios' }, () => {
-            if (!isHydratingFromCloud) {
-              clearTimeout(window._rtRefreshTimer);
-              window._rtRefreshTimer = setTimeout(() => {
-                cargarDatosSupabase(false);
-              }, 350);
-            }
-          })
-          .subscribe();
+        if (personalRealtimeChannel && typeof supabaseClient.removeChannel === 'function') {
+          supabaseClient.removeChannel(personalRealtimeChannel);
+          personalRealtimeChannel = null;
+        }
+        const scheduleRefresh = () => {
+          if (!isHydratingFromCloud) {
+            clearTimeout(window._rtRefreshTimer);
+            window._rtRefreshTimer = setTimeout(() => {
+              cargarDatosSupabase(false);
+            }, 350);
+          }
+        };
+        let ch = supabaseClient.channel(`claridad-live-${nextSig}`);
+        if (loggedUserId) {
+          ch = ch.on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'movimientos', filter: `usuario_id=eq.${Number(loggedUserId)}` },
+            scheduleRefresh
+          );
+        }
+        if (currentGroupId) {
+          ch = ch
+            .on(
+              'postgres_changes',
+              { event: '*', schema: 'public', table: 'movimientos', filter: `grupo_id=eq.${Number(currentGroupId)}` },
+              scheduleRefresh
+            )
+            .on(
+              'postgres_changes',
+              { event: '*', schema: 'public', table: 'grupo_usuarios', filter: `grupo_id=eq.${Number(currentGroupId)}` },
+              scheduleRefresh
+            );
+        }
+        personalRealtimeChannel = ch.subscribe();
+        personalRealtimeSig = nextSig;
       } catch (e) {
         console.warn("Realtime subscription notice:", e);
       }
@@ -1712,26 +1859,49 @@
     }
 
     async function checkAutoCobroSpotify() {
+      // Security & Idempotency: ONLY authenticated group admin may trigger auto-billing
+      if (!loggedUserId || !isAdmin) return;
+      if (window._spotifyAutoChargeBusy) return;
       const today = new Date();
       if (today.getDate() < 30 || !supabaseClient || !currentGroupId) return;
       if (Number(currentGroupId) !== 1 && Number(currentGroupId) !== Number(window.generalGroupId)) return;
 
       const currentMonthYear = `${today.getMonth() + 1}-${today.getFullYear()}`;
-      const concept = `Spotify ${currentMonthYear}`;
-      const { data } = await supabaseClient.from('movimientos').select('id').eq('concepto', concept).eq('grupo_id', currentGroupId).limit(1);
-      if (data && data.length === 0) {
-        const totalSpotify = 21.00;
+      const periodKey = `claridad_spotify_charged_${currentGroupId}_${currentMonthYear}`;
+      if (localStorage.getItem(periodKey) === 'done') return;
+
+      window._spotifyAutoChargeBusy = true;
+      try {
+        const concept = `Spotify ${currentMonthYear}`;
+        const { data, error } = await supabaseClient
+          .from('movimientos')
+          .select('id')
+          .eq('concepto', concept)
+          .eq('grupo_id', currentGroupId)
+          .limit(1);
+        if (error) return;
+        if (data && data.length > 0) {
+          localStorage.setItem(periodKey, 'done');
+          return;
+        }
         const rels = sbAllGroupRelations.filter(r => String(r.grupo_id) === String(currentGroupId));
         if (rels.length === 0) return;
-        const porCabeza = totalSpotify / rels.length;
+
+        // Exact integer-cents split (21.00 € = 2100 cents) with zero float drift
+        const sharesCents = Money.splitEqual(2100, rels.length);
         const nuevos = [];
-        for (const rel of rels) {
-          const nuevaDeuda = parseFloat(rel.deuda || 0) + porCabeza;
-          await supabaseClient.from('grupo_usuarios').update({ deuda: nuevaDeuda }).eq('id', rel.id);
+        for (let idx = 0; idx < rels.length; idx++) {
+          const rel = rels[idx];
+          const shareCents = sharesCents[idx];
+          const nuevaDeudaCents = Money.toCents(rel.deuda || 0) + shareCents;
+          await supabaseClient
+            .from('grupo_usuarios')
+            .update({ deuda: Money.fromCents(nuevaDeudaCents) })
+            .eq('id', rel.id);
           nuevos.push({
             usuario_id: rel.usuario_id,
             tipo: 'cargo',
-            monto: porCabeza,
+            monto: Money.fromCents(shareCents),
             concepto: concept,
             estado: 'completado',
             categoria: 'Suscripción',
@@ -1739,6 +1909,9 @@
           });
         }
         await supabaseClient.from('movimientos').insert(nuevos);
+        localStorage.setItem(periodKey, 'done');
         await cargarDatosSupabase();
+      } finally {
+        window._spotifyAutoChargeBusy = false;
       }
     }

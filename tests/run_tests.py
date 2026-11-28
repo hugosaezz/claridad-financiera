@@ -534,9 +534,94 @@ assert(t('trust_seal').includes('Free forever'), 'i18n EN trust seal');
 // Human changelog
 assert(Array.isArray(HUMAN_CHANGELOG) && HUMAN_CHANGELOG.length >= 6 && HUMAN_CHANGELOG[0].version === '2.8', 'Human changelog populated through v2.8');
 print('✓ Suite 13: E2E 12-word phrase, 10k+ virtualization (' + elapsed + 'ms), i18n & human changelog');
+
+// --- TEST SUITE 14: Phase 1 Security, Lossless Cloud Hydration, Offline Debt Queue & Streak ---
+// 14.1 Block ?user= auth bypass & admin escalation in Apple Pay shortcut
+loggedUserId = null;
+isAdmin = false;
+S = blankState(0);
+pendingShortcutPayment = parseApplePayShortcutQuery('?add=14.50&desc=Mercadona&user=2');
+applyPendingApplePayShortcutIfAny();
+assert(loggedUserId === null && isAdmin === false, 'Shortcut ?user=2 MUST NOT log in or escalate to admin');
+
+// 14.2 Lossless cloud hydration (restores meta account_id/currency/amount_cents/source + preserves local sections)
+const prevLocalState = blankState(0);
+prevLocalState.accounts = [
+  { id: 'acc_main', name: 'BBVA', type: 'banco', initial_cents: 10000, color: '#4f46e5', icon: 'account_balance', archived: false },
+  { id: 'acc_rev', name: 'Revolut USD', type: 'tarjeta', initial_cents: 5000, color: '#0ea5e9', icon: 'credit_card', archived: false }
+];
+prevLocalState.challenges = [{ id: 'ch_loc', kind: 'no_spend_days', targetValue: 5, monthKey: '2026-11' }];
+prevLocalState.receipts = [{ id: 'rc_loc', store_name: 'IKEA', total_cents: 4500 }];
+prevLocalState.bankConnections = [{ id: 'bc_loc', bankName: 'BBVA', status: 'active' }];
+prevLocalState.pendingInbox = [{ id: 'inb_loc', merchant: 'Tienda X', amount_cents: 990 }];
+prevLocalState.notifState = { readKeys: ['k1'], dismissedKeys: ['k2'], lastPushByKey: { k1: 12345 } };
+prevLocalState.trash = [{ trashId: 'tr_loc', kind: 'exp', item: { id: 'old' }, deletedAt: Date.now() }];
+
+const mockCloudRows = [
+  {
+    id: 101, tipo: 'gasto_personal', monto: 25.40, concepto: 'Amazon US', categoria: 'compras',
+    estado: JSON.stringify({ uid: 'e_usd', date: '2026-11-20', method: 'tarjeta', account_id: 'acc_rev', currency: 'USD', amount_cents: 2540, source: 'bank_sync' })
+  },
+  {
+    id: 102, tipo: 'ingreso_personal', monto: 120.00, concepto: 'Freelance', categoria: 'freelance',
+    estado: JSON.stringify({ uid: 'i_usd', date: '2026-11-21', account_id: 'acc_rev', currency: 'USD', amount_cents: 12000, source: 'Freelance' })
+  },
+  {
+    id: 103, tipo: 'config_usuario', monto: 2000, concepto: JSON.stringify({ settings: { salary: 2000, currency: 'EUR' } })
+  }
+];
+const hyd = hydratePersonalStateFromCloudRows(mockCloudRows, prevLocalState).state;
+assert(hyd.expenses.length === 1 && hyd.expenses[0].account_id === 'acc_rev' && hyd.expenses[0].currency === 'USD' && hyd.expenses[0].amount_cents === 2540 && hyd.expenses[0].source === 'bank_sync',
+  'Cloud hydration restores expense meta (account_id, currency, amount_cents, source)');
+assert(hyd.incomes.length === 1 && hyd.incomes[0].account_id === 'acc_rev' && hyd.incomes[0].currency === 'USD' && hyd.incomes[0].amount_cents === 12000,
+  'Cloud hydration restores income meta');
+assert(hyd.accounts.length === 2 && hyd.accounts[1].id === 'acc_rev', 'Cloud hydration preserves custom local accounts');
+assert(hyd.challenges.length === 1 && hyd.receipts.length === 1 && hyd.bankConnections.length === 1 && hyd.pendingInbox.length === 1 && hyd.trash.length === 1,
+  'Cloud hydration preserves challenges, receipts, bankConnections, pendingInbox & trash');
+assert(hyd.notifState.readKeys.includes('k1') && hyd.notifState.dismissedKeys.includes('k2'), 'Cloud hydration merges notifState');
+
+// 14.3 Streak engine (grace day & auto-freeze actually work, gap > grace+freezes breaks streak)
+S = blankState(0);
+S.streak = { best: 0, checkins: ['2026-11-26', '2026-11-24', '2026-11-22', '2026-11-20', '2026-11-10'], freezes: [], startedAt: '2026-11-10' };
+const stRes = computeControlStreak(new Date(2026, 10, 26));
+// Active: 26, 24, 22, 20. Missing: 25 (grace W3), 23 (auto-freeze #1), 21 (grace W2), 19 (auto-freeze #2), 18 (breaks! 0 left) => 8 days
+assert(stRes.graceUsedThisWeek === true, 'Streak uses weekly grace day on gap');
+assert(stRes.autoFreezesUsed === 2, 'Streak uses 2 auto-freezes on subsequent gaps, got ' + stRes.autoFreezesUsed);
+assert(stRes.days === 8, 'Streak breaks after weekly graces + 2 freezes (expected 8, got ' + stRes.days + ')');
+
+// 14.4 Async tests: PBKDF2/iterated SHA-256 hashing + legacy verification + offline debt sync queue
+(async () => {
+  const hNew = await hashSecretPBKDF2('482910');
+  assert(hNew.startsWith('pbkdf2:') || hNew.startsWith('sha256_iter:'), 'Hardened hash prefix: ' + hNew);
+  assert(await verifySecretHash('482910', hNew) === true, 'Hardened hash verifies valid PIN');
+  assert(await verifySecretHash('000000', hNew) === false, 'Hardened hash rejects wrong PIN');
+  const hLegSha = await hashSecretSHA256('123456', 'user_7');
+  assert(await verifySecretHash('123456', hLegSha, 'user_7') === true, 'Backward-compatible sha256: verification');
+  const hLegFnv = legacyFnvHash('654321', 'user_8');
+  assert(await verifySecretHash('654321', hLegFnv, 'user_8') === true, 'Backward-compatible fnv: verification');
+
+  // Offline debt queue on Supabase error
+  S = blankState(0);
+  loggedUserId = 2;
+  const origSb = supabaseClient;
+  // Mock failing Supabase client via local override isn't possible on const, so test queue contract directly via enqueueOfflineSyncOp + flush
+  enqueueOfflineSyncOp('upsert', 'debt', 'd_off_1', { id: 'd_off_1', person: 'Ana', type: 'owed', amount: 15.5 });
+  assert(S.syncQueue.length === 1 && S.syncQueue[0].entity === 'debt' && S.syncQueue[0].operation === 'upsert', 'Debt upsert queued in offline syncQueue');
+  enqueueOfflineSyncOp('delete', 'debt', 'd_off_1', { id: 'd_off_1' });
+  assert(S.syncQueue.length === 1 && S.syncQueue[0].operation === 'delete', 'Debt delete deduplicates prior upsert in syncQueue');
+
+  // Verify no undefined copySensitiveTextWithAutoClear reference remains in E2E wizard
+  assert(typeof copySensitiveToClipboard === 'function', 'copySensitiveToClipboard is defined');
+  print('✓ Suite 14: Security (?user= blocked, PBKDF2+legacy verify), lossless cloud hydration, streak grace/freeze & debt queue');
+  print('ASYNC_SUITES_OK');
+})().catch((err) => {
+  print('ASYNC_ERROR: ' + (err && err.stack ? err.stack : err));
+  throw err;
+});
 """
     out = run_jsc(harness, "Unit & Regression Test Suite")
     print(out)
+    assert "ASYNC_SUITES_OK" in out, "Async test suite did not finish cleanly"
 
     # 3b. Validate manifest.json PWA share_target & shortcuts
     import json

@@ -32,16 +32,78 @@
       return next;
     }
 
-    /** Cryptographic SHA-256 digest (Web Crypto when available, deterministic fallback offline/file://) */
-    async function hashSecretSHA256(secret, salt = 'claridad_v1') {
-      const input = `${salt}::${String(secret || '')}`;
-      try {
-        if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
-          return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    /** Generate cryptographically random hex salt */
+    function generateRandomSaltHex(byteLen = 16) {
+      const bytes = new Uint8Array(byteLen);
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < byteLen; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    /** Constant-time string comparison to mitigate timing leaks */
+    function constantTimeEqual(a, b) {
+      const sa = String(a || '');
+      const sb = String(b || '');
+      if (sa.length !== sb.length) return false;
+      let diff = 0;
+      for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+      return diff === 0;
+    }
+
+    /** Compact pure-JS SHA-256 (FIPS 180-4) for offline/file:// fallback without Web Crypto */
+    function pureSHA256Hex(ascii) {
+      const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+      const maxWord = Math.pow(2, 32);
+      const words = [];
+      const utf8 = unescape(encodeURIComponent(String(ascii || '')));
+      const bitLen = utf8.length * 8;
+      const hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const k = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const msg = utf8 + '\x80';
+      for (let i = 0; i < msg.length; i++) {
+        words[i >> 2] = (words[i >> 2] || 0) | (msg.charCodeAt(i) << ((3 - (i % 4)) * 8));
+      }
+      const paddedLen = (((msg.length + 8) >> 6) + 1) * 16;
+      while (words.length < paddedLen) words.push(0);
+      words[paddedLen - 2] = Math.floor(bitLen / maxWord);
+      words[paddedLen - 1] = bitLen >>> 0;
+
+      const w = new Array(64);
+      for (let j = 0; j < words.length; j += 16) {
+        let [a, b, c, d, e, f, g, h] = hash;
+        for (let i = 0; i < 64; i++) {
+          if (i < 16) {
+            w[i] = words[j + i] | 0;
+          } else {
+            const s0 = rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+            const s1 = rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+          }
+          const t1 = (h + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & f) ^ (~e & g)) + k[i] + w[i]) | 0;
+          const t2 = ((rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
         }
-      } catch (e) {}
-      // Pure JS SHA-256 fallback (guaranteed consistent even on file:// or non-HTTPS)
+        hash[0] = (hash[0] + a) | 0; hash[1] = (hash[1] + b) | 0; hash[2] = (hash[2] + c) | 0; hash[3] = (hash[3] + d) | 0;
+        hash[4] = (hash[4] + e) | 0; hash[5] = (hash[5] + f) | 0; hash[6] = (hash[6] + g) | 0; hash[7] = (hash[7] + h) | 0;
+      }
+      return hash.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+    }
+
+    /** Legacy FNV verifier (read-only compatibility for pre-Phase-1 hashes, never used for new hashes) */
+    function legacyFnvHash(secret, salt = 'claridad_v1') {
+      const input = `${salt}::${String(secret || '')}`;
       let h1 = 0xdeadbeef ^ input.length, h2 = 0x41c6ce57 ^ input.length;
       for (let i = 0; i < input.length; i++) {
         const ch = input.charCodeAt(i);
@@ -51,6 +113,87 @@
       h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
       h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
       return 'fnv:' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    /** Cryptographic SHA-256 digest (Web Crypto when available, pure-JS SHA-256 fallback) */
+    async function hashSecretSHA256(secret, salt = 'claridad_v1') {
+      const input = `${salt}::${String(secret || '')}`;
+      try {
+        if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+          return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return 'sha256:' + pureSHA256Hex(input);
+    }
+
+    const PIN_PBKDF2_ITERATIONS = 150000;
+
+    /**
+     * Hardened KDF for PINs and account secrets:
+     * PBKDF2-SHA256 (>=150,000 iterations, random 128-bit salt) via Web Crypto,
+     * with iterated pure-JS SHA-256 fallback when Web Crypto is unavailable.
+     */
+    async function hashSecretPBKDF2(secret, saltHex = null, iterations = PIN_PBKDF2_ITERATIONS) {
+      const salt = saltHex || generateRandomSaltHex(16);
+      const iter = Math.max(1000, Math.floor(Number(iterations) || PIN_PBKDF2_ITERATIONS));
+      try {
+        if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const enc = new TextEncoder();
+          const keyMat = await crypto.subtle.importKey('raw', enc.encode(String(secret || '')), 'PBKDF2', false, ['deriveBits']);
+          const bits = await crypto.subtle.deriveBits(
+            { name: 'PBKDF2', salt: enc.encode(salt), iterations: iter, hash: 'SHA-256' },
+            keyMat,
+            256
+          );
+          const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+          return `pbkdf2:${iter}:${salt}:${hex}`;
+        }
+      } catch (e) {}
+      // Iterated pure-JS SHA-256 fallback (cryptographic, bounded rounds for non-WebCrypto runtimes)
+      const fbIter = Math.min(iter, 2000);
+      let acc = `${salt}::${String(secret || '')}`;
+      for (let i = 0; i < fbIter; i++) {
+        acc = pureSHA256Hex(`${salt}:${i}:${acc}`);
+      }
+      return `sha256_iter:${fbIter}:${salt}:${acc}`;
+    }
+
+    /**
+     * Backward-compatible secret verification supporting:
+     * pbkdf2:..., sha256_iter:..., legacy sha256:..., legacy fnv:..., and optional legacy plaintext.
+     */
+    async function verifySecretHash(secret, storedHash, legacySalt = 'claridad_v1', allowPlaintextLegacy = false) {
+      const stored = String(storedHash || '');
+      const candidate = String(secret || '');
+      if (!stored) return false;
+      if (stored.startsWith('pbkdf2:')) {
+        const parts = stored.split(':');
+        if (parts.length !== 4) return false;
+        const derived = await hashSecretPBKDF2(candidate, parts[2], Number(parts[1]));
+        return constantTimeEqual(derived, stored);
+      }
+      if (stored.startsWith('sha256_iter:')) {
+        const parts = stored.split(':');
+        if (parts.length !== 4) return false;
+        const fbIter = Math.max(1, Math.min(Number(parts[1]) || 2000, 10000));
+        let acc = `${parts[2]}::${candidate}`;
+        for (let i = 0; i < fbIter; i++) {
+          acc = pureSHA256Hex(`${parts[2]}:${i}:${acc}`);
+        }
+        return constantTimeEqual(`sha256_iter:${fbIter}:${parts[2]}:${acc}`, stored);
+      }
+      if (stored.startsWith('sha256:')) {
+        const derived = await hashSecretSHA256(candidate, legacySalt);
+        return constantTimeEqual(derived, stored);
+      }
+      if (stored.startsWith('fnv:')) {
+        return constantTimeEqual(legacyFnvHash(candidate, legacySalt), stored);
+      }
+      if (allowPlaintextLegacy) {
+        return constantTimeEqual(candidate, stored);
+      }
+      return false;
     }
 
     function computePinCooldownMs(failedAttempts) {
@@ -209,10 +352,10 @@
         showToast('Los dos PIN no coinciden');
         return;
       }
-      const salt = 'salt_' + uid() + Date.now().toString(36);
-      const pinHash = await hashSecretSHA256(p1, salt);
+      const salt = generateRandomSaltHex(16);
+      const pinHash = await hashSecretPBKDF2(p1, salt);
       saveSecurityConfig({ pinHash, pinSalt: salt, failedAttempts: 0, lockedUntilTs: 0 });
-      logAuditEvent('security_pin_set', 'security', 'PIN 6 dígitos configurado');
+      logAuditEvent('security_pin_set', 'security', 'PIN 6 dígitos configurado (PBKDF2-SHA256)');
       saveLocalState(false);
       closeUniversalModal();
       renderAllViews();
@@ -282,8 +425,14 @@
       renderAppLockScreen();
 
       if (appLockPinBuffer.length === 6) {
-        const candidateHash = await hashSecretSHA256(appLockPinBuffer, sec.pinSalt || 'claridad_v1');
-        if (candidateHash === sec.pinHash) {
+        const ok = await verifySecretHash(appLockPinBuffer, sec.pinHash, sec.pinSalt || 'claridad_v1', false);
+        if (ok) {
+          // Transparently upgrade legacy sha256:/fnv: local PIN hash to PBKDF2-SHA256
+          if (sec.pinHash && !sec.pinHash.startsWith('pbkdf2:') && !sec.pinHash.startsWith('sha256_iter:')) {
+            const newSalt = generateRandomSaltHex(16);
+            const upgraded = await hashSecretPBKDF2(appLockPinBuffer, newSalt);
+            saveSecurityConfig({ pinHash: upgraded, pinSalt: newSalt });
+          }
           unlockAppSuccess();
         } else {
           haptic('heavy');

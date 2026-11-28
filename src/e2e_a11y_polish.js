@@ -197,10 +197,10 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="copySensitiveTextWithAutoClear('${esc(st.phrase)}', 'Frase copiada (se borra del portapapeles en 60s)')" class="py-2 px-3 rounded-xl bg-surface-container text-on-surface text-xs font-extrabold active-scale">
+              <button onclick="copySensitiveToClipboard(e2eWizardState?.phrase || '', 'Frase de recuperación')" class="py-2 px-3 rounded-xl bg-surface-container text-on-surface text-xs font-extrabold active-scale">
                 📋 Copiar (60s)
               </button>
-              <button onclick="exportE2ERecoveryKitHTML('${esc(st.phrase)}')" class="py-2 px-3 rounded-xl bg-secondary/15 text-secondary text-xs font-extrabold active-scale">
+              <button onclick="exportE2ERecoveryKitHTML(e2eWizardState?.phrase || '')" class="py-2 px-3 rounded-xl bg-secondary/15 text-secondary text-xs font-extrabold active-scale">
                 🖨️ Kit recuperación
               </button>
             </div>
@@ -258,7 +258,7 @@
       const fp = computePhraseFingerprint(st.phrase);
       saveE2EConfig({ enabled: true, fingerprint: fp, enabledAt: Date.now() });
       window.__claridadSessionE2EPhrase = st.phrase; // Held in RAM only during active session
-      if (typeof logAuditEvent === 'function') logAuditEvent('e2e_enabled', 'Cifrado E2E AES-256-GCM activado');
+      if (typeof logAuditEvent === 'function') logAuditEvent('e2e_enabled', 'security', 'Cifrado E2E AES-256-GCM activado');
       closeUniversalModal();
       renderAllViews();
       showToast('🛡️ Cifrado E2E AES-256-GCM activado ✓');
